@@ -3,7 +3,7 @@ import {ElMessage} from 'element-plus'
 import router from '@/router'
 
 const request = axios.create({
-    baseURL: 'http://192.168.0.103:9199', timeout: 10 * 60 * 1000 // 10分钟
+     timeout: 10 * 60 * 1000 // 10分钟
 })
 
 // 请求拦截器：自动加 token
