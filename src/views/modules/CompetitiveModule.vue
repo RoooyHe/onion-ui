@@ -1,0 +1,478 @@
+<template>
+  <div class="competitive-module">
+    <el-card>
+      <template #header>
+        <div class="card-header">
+          <span>竞品数据管理</span>
+          <div class="action-buttons">
+            <el-button type="success" @click="exportExcel">导出Excel</el-button>
+            <el-button type="primary" @click="tagRubbishRow">标记垃圾数据</el-button>
+            <el-button type="primary" @click="showDataDialog = true">获取数据</el-button>
+            <el-button type="primary" @click="goToReport">查看报表</el-button>
+          </div>
+        </div>
+      </template>
+
+      <!-- 搜索条件 -->
+      <div class="search-form">
+        <div class="search-form-left">
+          <el-form :model="searchForm" inline>
+            <el-form-item label="产品ID">
+              <el-input v-model="searchForm.productId" placeholder="请输入产品ID" clearable/>
+            </el-form-item>
+            <el-form-item label="产品名称">
+              <el-select v-model="productNameQueryType" style="width: 120px; margin-right: 8px;">
+                <el-option label="包含全部" value="and" />
+                <el-option label="包含任一" value="or" />
+                <el-option label="不包含" value="not" />
+              </el-select>
+              <el-input v-model="searchForm.productName" placeholder="多个关键词用逗号分隔" style="width: 220px;" clearable />
+            </el-form-item>
+            <el-form-item label="品牌名称">
+              <el-input v-model="searchForm.brandName" placeholder="请输入品牌名称" clearable/>
+            </el-form-item>
+            <el-form-item label="关键词">
+              <el-select
+                  v-model="searchForm.keyword"
+                  placeholder="请选择关键词"
+                  filterable
+                  remote
+                  :remote-method="fetchKeywordOptions"
+                  :loading="keywordLoading"
+                  style="width: 200px"
+                  clearable
+                  @focus="fetchKeywordOptions('')"
+              >
+                <el-option v-for="item in keywordOptions" :key="item.id" :label="item.keyword" :value="item.keyword"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="最小销量">
+              <el-input-number v-model="searchForm.salesLast28d" :min="0" :step="1" placeholder="0"
+                               style="width: 120px;"/>
+            </el-form-item>
+            <el-form-item label="最小访问量">
+              <el-input-number v-model="searchForm.pvLast28Day" :min="0" :step="1" placeholder="0"
+                               style="width: 120px;"/>
+            </el-form-item>
+            <el-form-item label="售价区间">
+              <el-input v-model.number="searchForm.minSalePrice" type="number" placeholder="最低" style="width: 100px;" clearable />
+              <span style="margin: 0 8px;">~</span>
+              <el-input v-model.number="searchForm.maxSalePrice" type="number" placeholder="最高" style="width: 100px;" clearable />
+            </el-form-item>
+            <el-form-item label="时间范围">
+              <el-date-picker
+                  v-model="dateRange"
+                  type="datetimerange"
+                  range-separator="至"
+                  start-placeholder="开始时间"
+                  end-placeholder="结束时间"
+                  format="YYYY-MM-DD HH:mm:ss"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+              />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="searchData">搜索</el-button>
+              <el-button @click="resetSearch">重置</el-button>
+            </el-form-item>
+          </el-form>
+        </div>
+        <div class="search-form-right action-buttons">
+          <!-- 右侧按钮组如有可放这里 -->
+        </div>
+      </div>
+
+      <!-- 数据表格 -->
+      <el-table
+          :data="tableData"
+          height="500px"
+          style="width: 100%; margin-top: 20px;"
+          v-loading="loading"
+          @sort-change="handleSortChange"
+          @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="55"/>
+        <el-table-column label="图片" width="80">
+          <template #default="scope">
+            <el-image
+                :src="scope.row.imagePath"
+                fit="cover"
+                style="width: 50px; height: 50px; border-radius: 4px"
+                :preview-src-list="[scope.row.imagePath]"
+                :preview-teleported="true"
+            />
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="productName" label="产品名称" min-width="200" show-overflow-tooltip sortable="custom">
+          <template #default="scope">
+            <a :href="scope.row.url" style="color: #409EFF; text-decoration: underline;" target="_blank"
+               rel="noopener noreferrer">
+              {{ scope.row.productName }}
+            </a>
+          </template>
+        </el-table-column>
+        <el-table-column prop="salesLast28d" label="最近28天销量" width="140" sortable="custom"/>
+        <el-table-column prop="pvLast28Day" label="最近28天访问量" width="150" sortable="custom"/>
+        <el-table-column prop="conversionRate" label="转化率" width="100" sortable="custom">
+          <template #default="scope">
+            {{ formatPercentage(scope.row.conversionRate) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="salePrice" label="售价" width="100" sortable="custom">
+          <template #default="scope">
+            {{ scope.row.salePrice }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="rating" label="评分" width="80" sortable="custom"/>
+        <el-table-column prop="ratingCount" label="评分数量" width="120" sortable="custom"/>
+        <el-table-column prop="ratingAdd" label="评分增量" width="120" sortable="custom"/>
+        <el-table-column prop="brandName" label="品牌名称" width="120" sortable="custom"/>
+        <el-table-column prop="vendorName" label="厂商" width="120"/>
+        <el-table-column prop="productId" label="产品ID" width="120" sortable="custom"/>
+        <el-table-column prop="deliveryMethod" label="配送方式" width="100"/>
+        <el-table-column prop="createTime" label="抓取时间" width="160" sortable="custom"/>
+        <el-table-column prop="keyword" label="关键词" width="120" fixed="right"/>
+      </el-table>
+
+      <!-- 分页 -->
+      <div class="pagination-container">
+        <el-pagination
+            v-model:current-page="pagination.pageNum"
+            v-model:page-size="pagination.pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="pagination.total"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            background
+            style="width: 100%;"
+        />
+      </div>
+    </el-card>
+
+    <!-- 获取数据对话框 -->
+    <el-dialog v-model="showDataDialog" title="获取竞品数据" width="500px">
+      <el-form :model="dataForm" label-width="100px">
+        <el-form-item label="关键词">
+          <el-select v-model="dataForm.keyword" placeholder="请选择关键词" style="width: 100%">
+            <el-option v-for="item in keywordOptions" :key="item.id" :label="item.content" :value="item.content"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="搜索页数">
+          <el-input-number v-model="dataForm.searchPage" :min="0" :max="100" style="width: 100%"/>
+        </el-form-item>
+        <el-form-item label="排序方式">
+          <el-select v-model="dataForm.searchOrder" placeholder="请选择排序方式" style="width: 100%">
+            <el-option label="销量排序" value="BEST_SELLING"/>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showDataDialog = false">取消</el-button>
+          <el-button type="primary" @click="getData" :loading="dataLoading">开始获取</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 导出loading弹窗 -->
+    <el-dialog v-model="exportLoading" title="导出中" width="300px" :close-on-click-modal="false" :show-close="false">
+      <div style="text-align:center;">
+        <el-icon style="font-size:32px;">
+          <Loading/>
+        </el-icon>
+        <div style="margin-top:12px;">正在导出，请稍候...</div>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import {ref, onMounted, watch} from 'vue'
+import {ElMessage} from 'element-plus'
+import {Loading} from '@element-plus/icons-vue'
+import request from '@/api/request'
+import '@/components/common/CommonStyle.css'
+import { useRouter } from 'vue-router'
+
+// 搜索表单
+const searchForm = ref({
+  productId: '',
+  productName: '',
+  brandName: '',
+  keyword: '',
+  salesLast28d: null,
+  pvLast28Day: null,
+  minSalePrice: null,
+  maxSalePrice: null,
+  startTime: null,
+  endTime: null
+})
+// 本地时间范围变量
+const dateRange = ref([])
+
+// 分页信息
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10,
+  total: 0
+})
+
+// 表格数据
+const tableData = ref([])
+const loading = ref(false)
+
+// 关键词选项
+const keywordOptions = ref([])
+const keywordLoading = ref(false)
+const productNameQueryType = ref('and')
+
+const fetchKeywordOptions = async (query) => {
+  keywordLoading.value = true
+  try {
+    const params = {}
+    // query 为空时查全部，否则查模糊
+    if (query) {
+      params.type = 1
+      params.content = query
+    }
+    const response = await request.get('/api/v1/wing/dict/list', {params})
+    if (response.data.code === 200) {
+      keywordOptions.value = response.data.data
+    }
+  } finally {
+    keywordLoading.value = false
+  }
+}
+
+// 获取数据对话框
+const showDataDialog = ref(false)
+const dataForm = ref({
+  keyword: '',
+  searchPage: 0,
+  searchOrder: 'BEST_SELLING'
+})
+const dataLoading = ref(false)
+const exportLoading = ref(false)
+// 排序参数
+const sortBy = ref(undefined)
+const sortOrder = ref(undefined)
+
+// 多选相关
+const selectedRows = ref([])
+const handleSelectionChange = (selection) => {
+  selectedRows.value = selection
+}
+
+// 标记垃圾数据
+const tagRubbishRow = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据标记');
+    return;
+  }
+  try {
+    // 传递 productId + keyword
+    const rubbishList = selectedRows.value.map(row => ({
+      productId: row.productId,
+      keyword: row.keyword
+    }));
+    const response = await request.post('/api/v1/wing/rubbish/tag', rubbishList);
+    if (response.data.code === 200) {
+      ElMessage.success(`标记${selectedRows.value.length}条`);
+      searchData();
+    } else {
+      ElMessage.error(response.data.message || '标记失败');
+    }
+  } catch (error) {
+    ElMessage.error('标记失败：' + error.message);
+  }
+}
+
+// 获取关键词列表
+const getKeywordOptions = async () => {
+  try {
+    const response = await request.get('/api/v1/wing/dict/list')
+    if (response.data.code === 200) {
+      keywordOptions.value = response.data.data
+    }
+  } catch (error) {
+    console.error('获取关键词列表失败:', error)
+  }
+}
+
+// 搜索数据
+const searchData = async () => {
+  loading.value = true
+  try {
+    // 拆分时间范围到startTime和endTime
+    if (dateRange.value && dateRange.value.length === 2) {
+      searchForm.value.startTime = dateRange.value[0]
+      searchForm.value.endTime = dateRange.value[1]
+    } else {
+      searchForm.value.startTime = null
+      searchForm.value.endTime = null
+    }
+    const params = {
+      ...searchForm.value,
+      productNameQueryType: productNameQueryType.value,
+      pageNum: pagination.value.pageNum - 1,
+      pageSize: pagination.value.pageSize,
+      sortBy: sortBy.value,
+      order: sortOrder.value
+    }
+
+    const response = await request.get('/api/v1/wing/pk/page', {params})
+    if (response.data.code === 200) {
+      tableData.value = response.data.data.content
+      pagination.value.total = response.data.data.totalElements
+    }
+  } catch (error) {
+    ElMessage.error('搜索失败')
+    console.error('搜索失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+// 重置搜索
+const resetSearch = () => {
+  searchForm.value = {
+    productId: '',
+    productName: '',
+    brandName: '',
+    keyword: '',
+    salesLast28d: null,
+    pvLast28Day: null,
+    minSalePrice: null,
+    maxSalePrice: null,
+    startTime: null,
+    endTime: null
+  }
+  dateRange.value = []
+  pagination.value.pageNum = 1
+  searchData()
+  productNameQueryType.value = 'and'
+}
+
+// 获取数据
+const getData = async () => {
+  if (!dataForm.value.keyword) {
+    ElMessage.warning('请选择关键词')
+    return
+  }
+
+  dataLoading.value = true
+  try {
+    const response = await request.post('/api/v1/wing/pk/data', {
+      keyword: dataForm.value.keyword,
+      searchOrder: dataForm.value.searchOrder,
+      searchPage: dataForm.value.searchPage
+
+    })
+    if (response.data.code === 200) {
+      ElMessage.success('数据获取成功')
+      showDataDialog.value = false
+      searchData()
+    }
+  } catch (error) {
+    ElMessage.error('数据获取失败')
+    console.error('获取数据失败:', error)
+  } finally {
+    dataLoading.value = false
+  }
+}
+
+// 导出数据
+const exportExcel = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据导出');
+    return;
+  }
+  try {
+    exportLoading.value = true
+    const productIds = selectedRows.value.map(row => row.id);
+    const params = new URLSearchParams();
+    productIds.forEach(productId => params.append('ids', productId));
+    await request.get(`/api/v1/wing/pk/exportWithImg?${params.toString()}`, {
+      responseType: 'blob'
+    })
+    // 可在此处加下载逻辑
+  } catch (error) {
+    ElMessage.error('导出失败：' + error.message);
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pagination.value.pageSize = size
+  pagination.value.pageNum = 1
+  searchData()
+}
+
+const handleCurrentChange = (page) => {
+  pagination.value.pageNum = page
+  searchData()
+}
+
+// 表格排序事件
+const handleSortChange = ({prop, order}) => {
+  sortBy.value = prop
+  sortOrder.value = order === 'ascending' ? 'ASC' : order === 'descending' ? 'DESC' : undefined
+  pagination.value.pageNum = 1
+  searchData()
+}
+
+// 转化率格式化
+const formatPercentage = (val) => {
+  if (val === null || val === undefined || isNaN(val)) return '-';
+  return (val * 100).toFixed(2) + '%';
+}
+
+// 双向同步dateRange和searchForm.startTime/endTime
+watch(
+    () => [searchForm.value.startTime, searchForm.value.endTime],
+    ([start, end]) => {
+      if (start && end) {
+        dateRange.value = [start, end]
+      } else {
+        dateRange.value = []
+      }
+    },
+    {immediate: true}
+)
+watch(
+    dateRange,
+    (val) => {
+      if (val && val.length === 2) {
+        searchForm.value.startTime = val[0]
+        searchForm.value.endTime = val[1]
+      } else {
+        searchForm.value.startTime = null
+        searchForm.value.endTime = null
+      }
+    }
+)
+
+const router = useRouter()
+
+const goToReport = () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据查看报表');
+    return;
+  }
+  // 获取所有选中行的 productId
+  const ids = selectedRows.value.map(row => row.productId)
+  // 跳转到报表页面，并通过 query 传递（用path方式更稳妥）
+  router.push({ path: '/wing/report', query: { productIds: ids.join(',') } })
+}
+
+onMounted(() => {
+  getKeywordOptions()
+  searchData()
+})
+</script>
+
+<style scoped>
+</style> 
