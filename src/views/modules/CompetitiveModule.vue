@@ -234,7 +234,7 @@ const fetchKeywordOptions = async (query) => {
     // query 为空时查全部，否则查模糊
     if (query) {
       params.type = 1
-      params.content = query
+      params.keyword = query
     }
     const response = await request.get('/api/v1/wing/dict/list', {params})
     if (response.data.code === 200) {
