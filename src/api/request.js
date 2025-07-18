@@ -135,4 +135,44 @@ function getErrorMessageByStatus(status) {
     return errorMessages[status] || '请求失败'
 }
 
+// Django后端请求配置
+const djangoRequest = axios.create({
+    baseURL: 'http://localhost:8000', // Django后端地址
+    timeout: 10 * 60 * 1000
+})
+
+// Django请求拦截器
+djangoRequest.interceptors.request.use(config => {
+    const token = localStorage.getItem('token')
+    if (token) {
+        config.headers['Authorization'] = 'Bearer ' + token
+    }
+    return config
+}, error => {
+    return Promise.reject(error)
+})
+
+// Django响应拦截器
+djangoRequest.interceptors.response.use(response => {
+    return response
+}, error => {
+    if (error.response) {
+        const {status} = error.response
+        switch (status) {
+            case 401:
+                localStorage.removeItem('token')
+                ElMessage.error('登录已过期，请重新登录')
+                router.replace('/login')
+                break
+            case 403:
+                ElMessage.error('权限不足')
+                break
+            default:
+                ElMessage.error('请求失败')
+        }
+    }
+    return Promise.reject(error)
+})
+
+export { djangoRequest }
 export default request
