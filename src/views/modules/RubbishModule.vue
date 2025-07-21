@@ -7,6 +7,15 @@
           <div style="display: flex; align-items: center; gap: 16px;">
             <el-input v-model="searchKeyword" placeholder="关键词筛选" style="width:200px" />
             <el-input v-model="searchProductId" placeholder="产品ID筛选" style="width:200px; margin-left:8px;" />
+            <el-date-picker
+              v-model="searchDateRange"
+              type="daterange"
+              range-separator="至"
+              start-placeholder="开始时间"
+              end-placeholder="结束时间"
+              style="width: 260px; margin-left:8px;"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
             <div class="action-buttons">
               <el-button type="primary" @click="fetchData">搜索</el-button>
             </div>
@@ -28,6 +37,7 @@
         <el-table-column prop="productName" label="产品名称" min-width="120"/>
         <el-table-column prop="productId" label="产品ID" min-width="180"/>
         <el-table-column prop="keyword" label="关键词" min-width="180"/>
+        <el-table-column prop="createTime" label="创建时间" min-width="180"/>
         <el-table-column label="操作" width="120">
           <template #default="scope">
             <el-button type="danger" size="small" @click="remove(scope.row)">回滚</el-button>
@@ -60,12 +70,15 @@ const searchProductId = ref('')
 const pageNum = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const searchDateRange = ref([])
 
 const fetchData = async () => {
   const res = await request.get('/api/v1/wing/rubbish/listWithImage', {
     params: {
       keyword: searchKeyword.value,
       productId: searchProductId?.value || '',
+      startTime: searchDateRange.value?.[0] || '',
+      endTime: searchDateRange.value?.[1] || '',
       pageNum: pageNum.value,
       pageSize: pageSize.value
     }

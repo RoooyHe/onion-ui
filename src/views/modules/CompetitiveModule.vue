@@ -7,7 +7,7 @@
           <div class="action-buttons">
             <el-button type="success" @click="exportExcel">导出Excel</el-button>
             <el-button type="primary" @click="tagRubbishRow">标记垃圾数据</el-button>
-            <el-button type="primary" @click="showDataDialog = true">获取数据</el-button>
+            <!--<el-button type="primary" @click="showDataDialog = true">获取数据</el-button> -->
             <el-button type="primary" @click="goToReport">查看报表</el-button>
           </div>
         </div>
@@ -70,6 +70,10 @@
                   value-format="YYYY-MM-DD HH:mm:ss"
               />
             </el-form-item>
+            <el-form-item>
+              <el-checkbox v-model="onlyLatest">只看最晚数据</el-checkbox>
+            </el-form-item>
+            
             <el-form-item>
               <el-button type="primary" @click="searchData">搜索</el-button>
               <el-button @click="resetSearch">重置</el-button>
@@ -155,7 +159,7 @@
       <el-form :model="dataForm" label-width="100px">
         <el-form-item label="关键词">
           <el-select v-model="dataForm.keyword" placeholder="请选择关键词" style="width: 100%">
-            <el-option v-for="item in keywordOptions" :key="item.id" :label="item.content" :value="item.content"/>
+            <el-option v-for="item in keywordOptions" :key="item.id" :label="item.keyword" :value="item.keyword"/>
           </el-select>
         </el-form-item>
         <el-form-item label="搜索页数">
@@ -226,6 +230,7 @@ const loading = ref(false)
 const keywordOptions = ref([])
 const keywordLoading = ref(false)
 const productNameQueryType = ref('and')
+const onlyLatest = ref(false)
 
 const fetchKeywordOptions = async (query) => {
   keywordLoading.value = true
@@ -291,7 +296,7 @@ const tagRubbishRow = async () => {
 // 获取关键词列表
 const getKeywordOptions = async () => {
   try {
-    const response = await request.get('/api/v1/wing/dict/list')
+    const response = await request.get('/api/v1/wing/dict/list?type=1')
     if (response.data.code === 200) {
       keywordOptions.value = response.data.data
     }
@@ -318,7 +323,8 @@ const searchData = async () => {
       pageNum: pagination.value.pageNum - 1,
       pageSize: pagination.value.pageSize,
       sortBy: sortBy.value,
-      order: sortOrder.value
+      order: sortOrder.value,
+      onlyLatest: onlyLatest.value
     }
 
     const response = await request.get('/api/v1/wing/pk/page', {params})

@@ -13,6 +13,7 @@
             </el-button>
             <el-button type="info" @click="exportTemplate">导出模板</el-button>
             <el-button type="warning" @click="refreshTasks">刷新定时任务</el-button>
+            <el-button type="primary" @click="getData">获取数据</el-button>
           </div>
         </div>
       </template>
@@ -49,8 +50,8 @@
       </div>
 
       <!-- 数据表格 -->
-      <el-table :data="tableData" height="500px" style="width: 100%; margin-top: 20px;" v-loading="loading">
-        <el-table-column prop="id" label="ID" width="80"/>
+      <el-table :data="tableData" height="500px" style="width: 100%; margin-top: 20px;" v-loading="loading" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" />
         <el-table-column prop="keyword" label="关键词内容" min-width="140"/>
         <el-table-column prop="linkKeyword" label="关联关键词" min-width="120"/>
         <el-table-column prop="type" label="类型" width="100">
@@ -146,6 +147,19 @@
         <el-button @click="importDialogVisible = false">关闭</el-button>
       </template>
     </el-dialog>
+
+    <!-- 在el-table下方添加分页控件 -->
+    <div class="pagination-container">
+      <el-pagination
+        v-model:current-page="pagination.pageNum"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="pagination.total"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
   </div>
 </template>
 
@@ -162,7 +176,7 @@ const hasPermission = userStore.hasPermission
 const importDialogVisible = ref(false)
 // 搜索表单
 const searchForm = ref({
-  type: '',
+  type: 1, // 默认查询type=1
   keyword: ''
 })
 
@@ -175,6 +189,13 @@ const showDialog = ref(false)
 const formRef = ref(null)
 const saveLoading = ref(false)
 const isEdit = ref(false)
+
+// 分页信息
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10,
+  total: 0
+})
 
 // 表单数据
 const form = ref({
@@ -255,10 +276,13 @@ const searchData = async () => {
     if (searchForm.value.keyword) {
       params.keyword = searchForm.value.keyword
     }
+    params.pageNum = pagination.value.pageNum - 1
+    params.pageSize = pagination.value.pageSize
 
-    const response = await request.get('/api/v1/wing/dict/list', {params})
+    const response = await request.get('/api/v1/wing/dict/page', {params})
     if (response.data.code === 200) {
-      tableData.value = response.data.data
+      tableData.value = response.data.data.content
+      pagination.value.total = response.data.data.totalElements
       // 获取任务运行状态
       await getTaskStatus()
     }
@@ -288,7 +312,19 @@ const getTaskStatus = async () => {
 
 // 重置搜索
 const resetSearch = () => {
-  searchForm.value = {type: '', keyword: ''}
+  searchForm.value = {type: 1, keyword: ''}
+  pagination.value.pageNum = 1
+  searchData()
+}
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pagination.value.pageSize = size
+  pagination.value.pageNum = 1
+  searchData()
+}
+const handleCurrentChange = (page) => {
+  pagination.value.pageNum = page
   searchData()
 }
 
@@ -393,6 +429,31 @@ const cronOptions = [
 ]
 
 const cronLabelMap = Object.fromEntries(cronOptions.map(item => [item.value, item.label]))
+
+const selectedRows = ref([])
+const handleSelectionChange = (selection) => {
+  selectedRows.value = selection
+}
+
+const getData = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行关键词')
+    return
+  }
+  const keywords = selectedRows.value.map(row => row.keyword)
+  try {
+    const response = await request.post('/api/v1/wing/pk/multiData', {
+      keywords
+    })
+    if (response.data.code === 200) {
+      ElMessage.success('数据获取成功')
+      searchData()
+    }
+  } catch (error) {
+    ElMessage.error('数据获取失败')
+    console.error('获取数据失败:', error)
+  }
+}
 
 onMounted(() => {
   searchData()
