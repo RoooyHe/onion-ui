@@ -1,6 +1,7 @@
 <template>
   <div class="keyword-module">
     <el-card>
+      <!-- 卡片头部 -->
       <template #header>
         <div class="card-header">
           <span>关键词字典管理</span>
@@ -18,7 +19,7 @@
         </div>
       </template>
 
-      <!-- 搜索条件 -->
+      <!-- 搜索条件表单 -->
       <div class="search-form">
         <el-form :model="searchForm" inline>
           <el-form-item label="类型" style="width: 10%">
@@ -135,6 +136,7 @@
       </template>
     </el-dialog>
 
+    <!-- 导入Excel对话框 -->
     <el-dialog v-model="importDialogVisible" title="导入Excel" width="400px">
       <el-upload
           :http-request="handleImport"
@@ -148,7 +150,7 @@
       </template>
     </el-dialog>
 
-    <!-- 在el-table下方添加分页控件 -->
+    <!-- 分页控件 -->
     <div class="pagination-container">
       <el-pagination
         v-model:current-page="pagination.pageNum"
@@ -164,57 +166,54 @@
 </template>
 
 <script setup>
-import {ref, onMounted, computed} from 'vue'
-import {ElMessage, ElMessageBox} from 'element-plus'
+import { ref, onMounted, computed } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api/request'
-import {useUserStore} from "@/store/user";
+import { useUserStore } from '@/store/user'
 import '@/components/common/CommonStyle.css'
 
+// ===================== 权限相关 =====================
 const userStore = useUserStore()
 const hasPermission = userStore.hasPermission
 
+// ===================== 响应式数据 =====================
 const importDialogVisible = ref(false)
 // 搜索表单
 const searchForm = ref({
   type: 1, // 默认查询type=1
   keyword: ''
 })
-
 // 表格数据
 const tableData = ref([])
 const loading = ref(false)
-
 // 对话框相关
 const showDialog = ref(false)
 const formRef = ref(null)
 const saveLoading = ref(false)
 const isEdit = ref(false)
-
 // 分页信息
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
   total: 0
 })
-
 // 表单数据
 const form = ref({
   id: null,
   keyword: '',
-  linkKeyword: '', // 新增
+  linkKeyword: '',
   type: 1,
   definCron: '',
   customCron: '',
   enabled: true
 })
-
 // 表单验证规则
 const rules = {
   keyword: [
-    {required: true, message: '请输入关键词内容', trigger: 'blur'}
+    { required: true, message: '请输入关键词内容', trigger: 'blur' }
   ],
   type: [
-    {required: true, message: '请选择类型', trigger: 'change'}
+    { required: true, message: '请选择类型', trigger: 'change' }
   ],
   linkKeyword: [
     {
@@ -228,15 +227,26 @@ const rules = {
       },
       trigger: 'change'
     }
+  ],
+  definCron: [
+    { required: true, message: '请选择自动化配置', trigger: 'change' }
   ]
 }
+const keywordOptions = ref([])
+const keywordLoading = ref(false)
+const selectedRows = ref([])
 
+// ===================== 计算属性 =====================
+const dialogTitle = computed(() => isEdit.value ? '编辑关键词' : '新增关键词')
+
+// ===================== 方法 =====================
+// 导入Excel
 const handleImport = async (option) => {
   const formData = new FormData()
   formData.append('file', option.file)
   try {
     const response = await request.post('/api/v1/wing/dict/import', formData, {
-      headers: {'Content-Type': 'multipart/form-data'}
+      headers: { 'Content-Type': 'multipart/form-data' }
     })
     if (response.data.code === 200) {
       ElMessage.success('导入成功')
@@ -249,22 +259,18 @@ const handleImport = async (option) => {
     ElMessage.error('导入失败')
   }
 }
-
-// 对话框标题
-const dialogTitle = computed(() => isEdit.value ? '编辑关键词' : '新增关键词')
-
+// 刷新定时任务
 const refreshTasks = async () => {
   try {
     const response = await request.post('/api/v1/wing/dict/refreshTasks')
     if (response.data.code === 200) {
       ElMessage.success('定时任务已刷新')
-      searchData() // 刷新表格数据
+      searchData()
     }
   } catch (error) {
     ElMessage.error('刷新定时任务失败')
   }
 }
-
 // 获取数据
 const searchData = async () => {
   loading.value = true
@@ -278,12 +284,10 @@ const searchData = async () => {
     }
     params.pageNum = pagination.value.pageNum - 1
     params.pageSize = pagination.value.pageSize
-
-    const response = await request.get('/api/v1/wing/dict/page', {params})
+    const response = await request.get('/api/v1/wing/dict/page', { params })
     if (response.data.code === 200) {
       tableData.value = response.data.data.content
       pagination.value.total = response.data.data.totalElements
-      // 获取任务运行状态
       await getTaskStatus()
     }
   } catch (error) {
@@ -293,14 +297,12 @@ const searchData = async () => {
     loading.value = false
   }
 }
-
 // 获取任务运行状态
 const getTaskStatus = async () => {
   try {
     const response = await request.get('/api/v1/wing/dict/runningTasks')
     if (response.data.code === 200) {
       const runningTaskIds = response.data.data
-      // 更新表格数据的任务运行状态
       tableData.value.forEach(item => {
         item.taskRunning = runningTaskIds.includes(String(item.id))
       })
@@ -309,15 +311,13 @@ const getTaskStatus = async () => {
     console.error('获取任务状态失败:', error)
   }
 }
-
 // 重置搜索
 const resetSearch = () => {
-  searchForm.value = {type: 1, keyword: ''}
+  searchForm.value = { type: 1, keyword: '' }
   pagination.value.pageNum = 1
   searchData()
 }
-
-// 分页处理
+// 分页事件
 const handleSizeChange = (size) => {
   pagination.value.pageSize = size
   pagination.value.pageNum = 1
@@ -327,15 +327,13 @@ const handleCurrentChange = (page) => {
   pagination.value.pageNum = page
   searchData()
 }
-
 // 编辑关键词
 const editItem = (row) => {
   isEdit.value = true
-  form.value = {...row}
+  form.value = { ...row }
   if (!form.value.linkKeyword) form.value.linkKeyword = ''
   showDialog.value = true
 }
-
 // 删除关键词
 const deleteItem = async (row) => {
   try {
@@ -344,9 +342,8 @@ const deleteItem = async (row) => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-
     const response = await request.delete('/api/v1/wing/dict/delete', {
-      params: {id: row.id}
+      params: { id: row.id }
     })
     if (response.data.code === 200) {
       ElMessage.success('删除成功')
@@ -359,15 +356,12 @@ const deleteItem = async (row) => {
     }
   }
 }
-
 // 保存关键词
 const saveItem = async () => {
   if (!formRef.value) return
-
   try {
     await formRef.value.validate()
     saveLoading.value = true
-
     const response = await request.post('/api/v1/wing/dict/save', form.value)
     if (response.data.code === 200) {
       ElMessage.success('保存成功')
@@ -383,19 +377,15 @@ const saveItem = async () => {
     saveLoading.value = false
   }
 }
-
-const keywordOptions = ref([])
-const keywordLoading = ref(false)
-
+// 关键词下拉远程搜索
 const fetchKeywordOptions = async (query) => {
   keywordLoading.value = true
   try {
-    const params = {}
-    // query 为空时查全部，否则查模糊
+    const params = { type: searchForm.value.type || 1 }
     if (query) {
       params.keyword = query
     }
-    const response = await request.get('/api/v1/wing/dict/list', {params})
+    const response = await request.get('/api/v1/wing/dict/list', { params })
     if (response.data.code === 200) {
       keywordOptions.value = response.data.data
     }
@@ -403,7 +393,7 @@ const fetchKeywordOptions = async (query) => {
     keywordLoading.value = false
   }
 }
-
+// 导出模板
 const exportTemplate = async () => {
   try {
     await request.get('/api/v1/wing/dict/exportTemplate', {
@@ -413,8 +403,7 @@ const exportTemplate = async () => {
     ElMessage.error('模板导出失败');
   }
 }
-
-// 自动化配置选项（中英文）
+// 自动化配置选项
 const cronOptions = [
   { label: '每3天', value: 'EVERY_3_DAYS' },
   { label: '每5天', value: 'EVERY_5_DAYS' },
@@ -427,14 +416,12 @@ const cronOptions = [
   { label: '每周六', value: 'EVERY_SATURDAY' },
   { label: '每周日', value: 'EVERY_SUNDAY' }
 ]
-
 const cronLabelMap = Object.fromEntries(cronOptions.map(item => [item.value, item.label]))
-
-const selectedRows = ref([])
+// 多选
 const handleSelectionChange = (selection) => {
   selectedRows.value = selection
 }
-
+// 获取数据（多选）
 const getData = async () => {
   if (selectedRows.value.length === 0) {
     ElMessage.warning('请至少选择一行关键词')
@@ -455,10 +442,12 @@ const getData = async () => {
   }
 }
 
+// ===================== 生命周期钩子 =====================
 onMounted(() => {
   searchData()
 })
 </script>
 
 <style scoped>
+/* 可根据需要添加样式 */
 </style> 

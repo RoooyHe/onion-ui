@@ -1,25 +1,28 @@
 <template>
   <div class="competitive-module">
     <el-card>
+      <!-- 卡片头部 -->
       <template #header>
         <div class="card-header">
           <span>竞品数据管理</span>
           <div class="action-buttons">
             <el-button type="success" @click="exportExcel">导出Excel</el-button>
             <el-button type="primary" @click="tagRubbishRow">标记垃圾数据</el-button>
-            <!--<el-button type="primary" @click="showDataDialog = true">获取数据</el-button> -->
+            <el-button type="primary" @click="tagSpareRow">标记选品</el-button>
             <el-button type="primary" @click="goToReport">查看报表</el-button>
           </div>
         </div>
       </template>
 
-      <!-- 搜索条件 -->
+      <!-- 搜索条件表单 -->
       <div class="search-form">
         <div class="search-form-left">
           <el-form :model="searchForm" inline>
+            <!-- 产品ID -->
             <el-form-item label="产品ID">
               <el-input v-model="searchForm.productId" placeholder="请输入产品ID" clearable/>
             </el-form-item>
+            <!-- 产品名称 -->
             <el-form-item label="产品名称">
               <el-select v-model="productNameQueryType" style="width: 120px; margin-right: 8px;">
                 <el-option label="包含全部" value="and" />
@@ -28,9 +31,11 @@
               </el-select>
               <el-input v-model="searchForm.productName" placeholder="多个关键词用逗号分隔" style="width: 220px;" clearable />
             </el-form-item>
+            <!-- 品牌名称 -->
             <el-form-item label="品牌名称">
               <el-input v-model="searchForm.brandName" placeholder="请输入品牌名称" clearable/>
             </el-form-item>
+            <!-- 关键词 -->
             <el-form-item label="关键词">
               <el-select
                   v-model="searchForm.keyword"
@@ -46,34 +51,54 @@
                 <el-option v-for="item in keywordOptions" :key="item.id" :label="item.keyword" :value="item.keyword"/>
               </el-select>
             </el-form-item>
+            <!-- 最小销量 -->
             <el-form-item label="最小销量">
               <el-input-number v-model="searchForm.salesLast28d" :min="0" :step="1" placeholder="0"
                                style="width: 120px;"/>
             </el-form-item>
+            <!-- 最小访问量 -->
             <el-form-item label="最小访问量">
               <el-input-number v-model="searchForm.pvLast28Day" :min="0" :step="1" placeholder="0"
                                style="width: 120px;"/>
             </el-form-item>
+            <!-- 售价区间 -->
             <el-form-item label="售价区间">
               <el-input v-model.number="searchForm.minSalePrice" type="number" placeholder="最低" style="width: 100px;" clearable />
               <span style="margin: 0 8px;">~</span>
               <el-input v-model.number="searchForm.maxSalePrice" type="number" placeholder="最高" style="width: 100px;" clearable />
             </el-form-item>
-            <el-form-item label="时间范围">
+            <!-- 开始周 -->
+            <el-form-item label="开始周">
               <el-date-picker
-                  v-model="dateRange"
-                  type="datetimerange"
-                  range-separator="至"
-                  start-placeholder="开始时间"
-                  end-placeholder="结束时间"
-                  format="YYYY-MM-DD HH:mm:ss"
-                  value-format="YYYY-MM-DD HH:mm:ss"
+                v-model="startWeek"
+                type="week"
+                format="第 WW 周"
+                value-format="YYYY-MM-DD"
+                placeholder="选择开始周"
+                first-day-of-week=1
+                style="width: 160px"
+                @change="handleStartWeekChange"
               />
             </el-form-item>
+            <!-- 结束周 -->
+            <el-form-item label="结束周">
+              <el-date-picker
+                v-model="endWeek"
+                type="week"
+                format="第 WW 周"
+                value-format="YYYY-MM-DD"
+                :first-day-of-week="1"
+                placeholder="选择结束周"
+                style="width: 160px"
+                @change="handleEndWeekChange"
+                :disabled-date="disableEndWeek"
+              />
+            </el-form-item>
+            <!-- 只看最晚数据 -->
             <el-form-item>
               <el-checkbox v-model="onlyLatest">只看最晚数据</el-checkbox>
             </el-form-item>
-            
+            <!-- 搜索/重置按钮 -->
             <el-form-item>
               <el-button type="primary" @click="searchData">搜索</el-button>
               <el-button @click="resetSearch">重置</el-button>
@@ -106,7 +131,6 @@
             />
           </template>
         </el-table-column>
-
         <el-table-column prop="productName" label="产品名称" min-width="200" show-overflow-tooltip sortable="custom">
           <template #default="scope">
             <a :href="scope.row.url" style="color: #409EFF; text-decoration: underline;" target="_blank"
@@ -192,13 +216,14 @@
 </template>
 
 <script setup>
-import {ref, onMounted, watch} from 'vue'
-import {ElMessage} from 'element-plus'
-import {Loading} from '@element-plus/icons-vue'
+import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { Loading } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import '@/components/common/CommonStyle.css'
 import { useRouter } from 'vue-router'
 
+// ===================== 响应式数据 =====================
 // 搜索表单
 const searchForm = ref({
   productId: '',
@@ -212,36 +237,45 @@ const searchForm = ref({
   startTime: null,
   endTime: null
 })
-// 本地时间范围变量
-const dateRange = ref([])
-
 // 分页信息
 const pagination = ref({
   pageNum: 1,
   pageSize: 10,
   total: 0
 })
-
 // 表格数据
 const tableData = ref([])
 const loading = ref(false)
-
 // 关键词选项
 const keywordOptions = ref([])
 const keywordLoading = ref(false)
 const productNameQueryType = ref('and')
 const onlyLatest = ref(false)
+// 多选相关
+const selectedRows = ref([])
+// 排序参数
+const sortBy = ref(undefined)
+const sortOrder = ref(undefined)
+// 导出/数据获取 loading
+const dataLoading = ref(false)
+const exportLoading = ref(false)
+// 路由
+const router = useRouter()
 
+// 开始周和结束周
+const startWeek = ref(null)
+const endWeek = ref(null)
+
+// ===================== 方法 =====================
+// 获取关键词选项（远程搜索/下拉）
 const fetchKeywordOptions = async (query) => {
   keywordLoading.value = true
   try {
-    const params = {}
-    // query 为空时查全部，否则查模糊
+    const params = { type: 1 }
     if (query) {
-      params.type = 1
       params.keyword = query
     }
-    const response = await request.get('/api/v1/wing/dict/list', {params})
+    const response = await request.get('/api/v1/wing/dict/list', { params })
     if (response.data.code === 200) {
       keywordOptions.value = response.data.data
     }
@@ -249,51 +283,7 @@ const fetchKeywordOptions = async (query) => {
     keywordLoading.value = false
   }
 }
-
-// 获取数据对话框
-const showDataDialog = ref(false)
-const dataForm = ref({
-  keyword: '',
-  searchPage: 0,
-  searchOrder: 'BEST_SELLING'
-})
-const dataLoading = ref(false)
-const exportLoading = ref(false)
-// 排序参数
-const sortBy = ref(undefined)
-const sortOrder = ref(undefined)
-
-// 多选相关
-const selectedRows = ref([])
-const handleSelectionChange = (selection) => {
-  selectedRows.value = selection
-}
-
-// 标记垃圾数据
-const tagRubbishRow = async () => {
-  if (selectedRows.value.length === 0) {
-    ElMessage.warning('请至少选择一行数据标记');
-    return;
-  }
-  try {
-    // 传递 productId + keyword
-    const rubbishList = selectedRows.value.map(row => ({
-      productId: row.productId,
-      keyword: row.keyword
-    }));
-    const response = await request.post('/api/v1/wing/rubbish/tag', rubbishList);
-    if (response.data.code === 200) {
-      ElMessage.success(`标记${selectedRows.value.length}条`);
-      searchData();
-    } else {
-      ElMessage.error(response.data.message || '标记失败');
-    }
-  } catch (error) {
-    ElMessage.error('标记失败：' + error.message);
-  }
-}
-
-// 获取关键词列表
+// 获取关键词列表（初始化）
 const getKeywordOptions = async () => {
   try {
     const response = await request.get('/api/v1/wing/dict/list?type=1')
@@ -304,30 +294,20 @@ const getKeywordOptions = async () => {
     console.error('获取关键词列表失败:', error)
   }
 }
-
 // 搜索数据
 const searchData = async () => {
   loading.value = true
   try {
-    // 拆分时间范围到startTime和endTime
-    if (dateRange.value && dateRange.value.length === 2) {
-      searchForm.value.startTime = dateRange.value[0]
-      searchForm.value.endTime = dateRange.value[1]
-    } else {
-      searchForm.value.startTime = null
-      searchForm.value.endTime = null
-    }
     const params = {
       ...searchForm.value,
       productNameQueryType: productNameQueryType.value,
-      pageNum: pagination.value.pageNum - 1,
+      pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize,
       sortBy: sortBy.value,
       order: sortOrder.value,
       onlyLatest: onlyLatest.value
     }
-
-    const response = await request.get('/api/v1/wing/pk/page', {params})
+    const response = await request.get('/api/v1/wing/pk/page', { params })
     if (response.data.code === 200) {
       tableData.value = response.data.data.content
       pagination.value.total = response.data.data.totalElements
@@ -339,7 +319,34 @@ const searchData = async () => {
     loading.value = false
   }
 }
-
+// 选择开始周
+const handleStartWeekChange = (val) => {
+  searchForm.value.startTime = val ? `${val}T00:00:00` : null
+}
+// 选择结束周
+const handleEndWeekChange = (val) => {
+  if (!val) {
+    searchForm.value.endTime = null
+    return
+  }
+  const monday = new Date(val)
+  if (isNaN(monday.getTime())) {
+    searchForm.value.endTime = null
+    return
+  }
+  const sunday = new Date(monday)
+  sunday.setDate(monday.getDate() + 6)
+  // 格式化为 YYYY-MM-DD
+  const yyyy = sunday.getFullYear()
+  const mm = String(sunday.getMonth() + 1).padStart(2, '0')
+  const dd = String(sunday.getDate()).padStart(2, '0')
+  searchForm.value.endTime = `${yyyy}-${mm}-${dd}T23:59:59`
+}
+// 禁止选择早于开始周的结束周
+const disableEndWeek = (date) => {
+  if (!startWeek.value) return false
+  return date < new Date(startWeek.value)
+}
 // 重置搜索
 const resetSearch = () => {
   searchForm.value = {
@@ -354,40 +361,12 @@ const resetSearch = () => {
     startTime: null,
     endTime: null
   }
-  dateRange.value = []
+  startWeek.value = null
+  endWeek.value = null
   pagination.value.pageNum = 1
   searchData()
   productNameQueryType.value = 'and'
 }
-
-// 获取数据
-const getData = async () => {
-  if (!dataForm.value.keyword) {
-    ElMessage.warning('请选择关键词')
-    return
-  }
-
-  dataLoading.value = true
-  try {
-    const response = await request.post('/api/v1/wing/pk/data', {
-      keyword: dataForm.value.keyword,
-      searchOrder: dataForm.value.searchOrder,
-      searchPage: dataForm.value.searchPage
-
-    })
-    if (response.data.code === 200) {
-      ElMessage.success('数据获取成功')
-      showDataDialog.value = false
-      searchData()
-    }
-  } catch (error) {
-    ElMessage.error('数据获取失败')
-    console.error('获取数据失败:', error)
-  } finally {
-    dataLoading.value = false
-  }
-}
-
 // 导出数据
 const exportExcel = async () => {
   if (selectedRows.value.length === 0) {
@@ -409,71 +388,89 @@ const exportExcel = async () => {
     exportLoading.value = false
   }
 }
-
-// 分页处理
+// 标记垃圾数据
+const tagRubbishRow = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据标记');
+    return;
+  }
+  try {
+    const rubbishList = selectedRows.value.map(row => ({
+      productId: row.productId,
+      keyword: row.keyword,
+      type: 1
+    }));
+    const response = await request.post('/api/v1/wing/rubbish/tag', rubbishList);
+    if (response.data.code === 200) {
+      ElMessage.success(`标记${selectedRows.value.length}条`);
+      searchData();
+    } else {
+      ElMessage.error(response.data.message || '标记失败');
+    }
+  } catch (error) {
+    ElMessage.error('标记失败：' + error.message);
+  }
+}
+// 标记选品
+const tagSpareRow = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据标记');
+    return;
+  }
+  try {
+    const spareList = selectedRows.value.map(row => ({
+      productId: row.productId,
+      keyword: row.keyword,
+      type: 2
+    }));
+    const response = await request.post('/api/v1/wing/rubbish/tag', spareList);
+    if (response.data.code === 200) {
+      ElMessage.success(`标记${selectedRows.value.length}条`);
+      searchData();
+    } else {
+      ElMessage.error(response.data.message || '标记失败');
+    }
+  } catch (error) {
+    ElMessage.error('标记失败：' + error.message);
+  }
+}
+// 跳转到报表页面
+const goToReport = () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据查看报表');
+    return;
+  }
+  const ids = selectedRows.value.map(row => row.productId)
+  router.push({ path: '/wing/report', query: { productIds: ids.join(',') } })
+}
+// 表格多选事件
+const handleSelectionChange = (selection) => {
+  selectedRows.value = selection
+}
+// 分页事件
 const handleSizeChange = (size) => {
   pagination.value.pageSize = size
   pagination.value.pageNum = 1
   searchData()
 }
-
 const handleCurrentChange = (page) => {
   pagination.value.pageNum = page
   searchData()
 }
-
-// 表格排序事件
-const handleSortChange = ({prop, order}) => {
+// 排序事件
+const handleSortChange = ({ prop, order }) => {
   sortBy.value = prop
   sortOrder.value = order === 'ascending' ? 'ASC' : order === 'descending' ? 'DESC' : undefined
   pagination.value.pageNum = 1
   searchData()
 }
-
 // 转化率格式化
 const formatPercentage = (val) => {
   if (val === null || val === undefined || isNaN(val)) return '-';
   return (val * 100).toFixed(2) + '%';
 }
 
-// 双向同步dateRange和searchForm.startTime/endTime
-watch(
-    () => [searchForm.value.startTime, searchForm.value.endTime],
-    ([start, end]) => {
-      if (start && end) {
-        dateRange.value = [start, end]
-      } else {
-        dateRange.value = []
-      }
-    },
-    {immediate: true}
-)
-watch(
-    dateRange,
-    (val) => {
-      if (val && val.length === 2) {
-        searchForm.value.startTime = val[0]
-        searchForm.value.endTime = val[1]
-      } else {
-        searchForm.value.startTime = null
-        searchForm.value.endTime = null
-      }
-    }
-)
-
-const router = useRouter()
-
-const goToReport = () => {
-  if (selectedRows.value.length === 0) {
-    ElMessage.warning('请至少选择一行数据查看报表');
-    return;
-  }
-  // 获取所有选中行的 productId
-  const ids = selectedRows.value.map(row => row.productId)
-  // 跳转到报表页面，并通过 query 传递（用path方式更稳妥）
-  router.push({ path: '/wing/report', query: { productIds: ids.join(',') } })
-}
-
+// ===================== 生命周期钩子 =====================
 onMounted(() => {
   getKeywordOptions()
   searchData()
@@ -481,4 +478,31 @@ onMounted(() => {
 </script>
 
 <style scoped>
-</style> 
+/* 表格样式优化，与主流模块保持一致 */
+.el-table td {
+  padding: 0 !important;
+  border: none !important;
+}
+.el-table th {
+  font-weight: 500;
+  color: #606266;
+  background: #f5f7fa;
+  font-size: 13px;
+  border: none !important;
+}
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.search-form {
+  margin-bottom: 12px;
+}
+.pagination-container {
+  margin-top: 16px;
+}
+</style>
