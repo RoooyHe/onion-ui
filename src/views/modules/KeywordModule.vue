@@ -43,6 +43,11 @@
               <el-option v-for="item in keywordOptions" :key="item.id" :label="item.keyword" :value="item.keyword"/>
             </el-select>
           </el-form-item>
+          <el-form-item label="自动化配置">
+            <el-select v-model="searchForm.definCron" placeholder="请选择自动化配置" clearable>
+              <el-option v-for="item in cronOptions" :key="item.value" :label="item.label" :value="item.value"/>
+            </el-select>
+          </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="searchData">搜索</el-button>
             <el-button @click="resetSearch">重置</el-button>
@@ -51,8 +56,9 @@
       </div>
 
       <!-- 数据表格 -->
-      <el-table :data="tableData" height="500px" style="width: 100%; margin-top: 20px;" v-loading="loading" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" />
+      <el-table :data="tableData" height="500px" style="width: 100%; margin-top: 20px;" v-loading="loading"
+                @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55"/>
         <el-table-column prop="keyword" label="关键词内容" min-width="140"/>
         <el-table-column prop="linkKeyword" label="关联关键词" min-width="120"/>
         <el-table-column prop="type" label="类型" width="100">
@@ -153,23 +159,23 @@
     <!-- 分页控件 -->
     <div class="pagination-container">
       <el-pagination
-        v-model:current-page="pagination.pageNum"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="pagination.total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
+          v-model:current-page="pagination.pageNum"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
       />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import {ref, onMounted, computed} from 'vue'
+import {ElMessage, ElMessageBox} from 'element-plus'
 import request from '@/api/request'
-import { useUserStore } from '@/store/user'
+import {useUserStore} from '@/store/user'
 import '@/components/common/CommonStyle.css'
 
 // ===================== 权限相关 =====================
@@ -181,7 +187,8 @@ const importDialogVisible = ref(false)
 // 搜索表单
 const searchForm = ref({
   type: 1, // 默认查询type=1
-  keyword: ''
+  keyword: '',
+  definCron: ''
 })
 // 表格数据
 const tableData = ref([])
@@ -210,10 +217,10 @@ const form = ref({
 // 表单验证规则
 const rules = {
   keyword: [
-    { required: true, message: '请输入关键词内容', trigger: 'blur' }
+    {required: true, message: '请输入关键词内容', trigger: 'blur'}
   ],
   type: [
-    { required: true, message: '请选择类型', trigger: 'change' }
+    {required: true, message: '请选择类型', trigger: 'change'}
   ],
   linkKeyword: [
     {
@@ -229,7 +236,7 @@ const rules = {
     }
   ],
   definCron: [
-    { required: true, message: '请选择自动化配置', trigger: 'change' }
+    {required: true, message: '请选择自动化配置', trigger: 'change'}
   ]
 }
 const keywordOptions = ref([])
@@ -246,7 +253,7 @@ const handleImport = async (option) => {
   formData.append('file', option.file)
   try {
     const response = await request.post('/api/v1/wing/dict/import', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: {'Content-Type': 'multipart/form-data'}
     })
     if (response.data.code === 200) {
       ElMessage.success('导入成功')
@@ -282,9 +289,12 @@ const searchData = async () => {
     if (searchForm.value.keyword) {
       params.keyword = searchForm.value.keyword
     }
+    if (searchForm.value.definCron) {
+      params.definCron = searchForm.value.definCron
+    }
     params.pageNum = pagination.value.pageNum - 1
     params.pageSize = pagination.value.pageSize
-    const response = await request.get('/api/v1/wing/dict/page', { params })
+    const response = await request.get('/api/v1/wing/dict/page', {params})
     if (response.data.code === 200) {
       tableData.value = response.data.data.content
       pagination.value.total = response.data.data.totalElements
@@ -313,7 +323,7 @@ const getTaskStatus = async () => {
 }
 // 重置搜索
 const resetSearch = () => {
-  searchForm.value = { type: 1, keyword: '' }
+  searchForm.value = {type: 1, keyword: ''}
   pagination.value.pageNum = 1
   searchData()
 }
@@ -330,7 +340,7 @@ const handleCurrentChange = (page) => {
 // 编辑关键词
 const editItem = (row) => {
   isEdit.value = true
-  form.value = { ...row }
+  form.value = {...row}
   if (!form.value.linkKeyword) form.value.linkKeyword = ''
   showDialog.value = true
 }
@@ -343,7 +353,7 @@ const deleteItem = async (row) => {
       type: 'warning'
     })
     const response = await request.delete('/api/v1/wing/dict/delete', {
-      params: { id: row.id }
+      params: {id: row.id}
     })
     if (response.data.code === 200) {
       ElMessage.success('删除成功')
@@ -381,11 +391,11 @@ const saveItem = async () => {
 const fetchKeywordOptions = async (query) => {
   keywordLoading.value = true
   try {
-    const params = { type: searchForm.value.type || 1 }
+    const params = {type: searchForm.value.type || 1}
     if (query) {
       params.keyword = query
     }
-    const response = await request.get('/api/v1/wing/dict/list', { params })
+    const response = await request.get('/api/v1/wing/dict/list', {params})
     if (response.data.code === 200) {
       keywordOptions.value = response.data.data
     }
@@ -405,16 +415,16 @@ const exportTemplate = async () => {
 }
 // 自动化配置选项
 const cronOptions = [
-  { label: '每3天', value: 'EVERY_3_DAYS' },
-  { label: '每5天', value: 'EVERY_5_DAYS' },
-  { label: '每7天', value: 'EVERY_7_DAYS' },
-  { label: '每周一', value: 'EVERY_MONDAY' },
-  { label: '每周二', value: 'EVERY_TUESDAY' },
-  { label: '每周三', value: 'EVERY_WEDNESDAY' },
-  { label: '每周四', value: 'EVERY_THURSDAY' },
-  { label: '每周五', value: 'EVERY_FRIDAY' },
-  { label: '每周六', value: 'EVERY_SATURDAY' },
-  { label: '每周日', value: 'EVERY_SUNDAY' }
+  {label: '每3天', value: 'EVERY_3_DAYS'},
+  {label: '每5天', value: 'EVERY_5_DAYS'},
+  {label: '每7天', value: 'EVERY_7_DAYS'},
+  {label: '每周一', value: 'EVERY_MONDAY'},
+  {label: '每周二', value: 'EVERY_TUESDAY'},
+  {label: '每周三', value: 'EVERY_WEDNESDAY'},
+  {label: '每周四', value: 'EVERY_THURSDAY'},
+  {label: '每周五', value: 'EVERY_FRIDAY'},
+  {label: '每周六', value: 'EVERY_SATURDAY'},
+  {label: '每周日', value: 'EVERY_SUNDAY'}
 ]
 const cronLabelMap = Object.fromEntries(cronOptions.map(item => [item.value, item.label]))
 // 多选
