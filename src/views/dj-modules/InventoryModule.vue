@@ -186,18 +186,18 @@ const fetchInventoryData = async () => {
   error.value = ''
   
   try {
-    // 使用djangoRequest替代axios
+    
     const response = await djangoRequest.get('/inventory/api/mabang/', {
       params: searchParams.value
     })
     
-    // 修改：检查code而不是success
+    
     if (response.data && response.data.code === 200) {
       const data = response.data.data
       skuGroups.value = data.sku_groups || []
       totalCount.value = data.total_count || 0
       
-      // 修改：处理销售周转率数据结构
+      
       const turnoverData = data.sales_turnover_rate || {}
       salesTurnoverRate.value = turnoverData.weekly_rate || 0
       
@@ -242,7 +242,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Django Admin 样式 */
+
 #content-main {
   padding: 20px;
   background: white;

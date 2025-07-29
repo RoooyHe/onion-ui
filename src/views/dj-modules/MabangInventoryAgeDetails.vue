@@ -121,12 +121,12 @@ const loadDetailsData = async (bracket) => {
 const handleSizeChange = (val) => {
   pageSize.value = val
   currentPage.value = 1
-  // 这里可以添加重新加载数据的逻辑
+  
 }
 
 const handleCurrentChange = (val) => {
   currentPage.value = val
-  // 这里可以添加重新加载数据的逻辑
+  
 }
 
 onMounted(() => {
@@ -137,7 +137,7 @@ onMounted(() => {
     return
   }
   
-  // 更新页面标题
+
   const bracketName = bracketNames[bracket] || bracket
   pageTitle.value = `'${bracketName}'库龄区间的SKU库存排行`
   
