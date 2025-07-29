@@ -1,6 +1,7 @@
 import {defineStore} from 'pinia'
 import {ref, computed} from 'vue'
 import request from '@/api/request'
+import { djangoRequest } from '@/api/request'
 import {useUserStore} from '@/store/user'
 import {APP_CONFIG} from '@/config'
 
@@ -31,23 +32,41 @@ export const useMenuStore = defineStore('menu', () => {
         }
         loading.value = true
         try {
-
-            const response = await request.get('/api/v1/sys/perm/list')
-            if (response.data.code === 200) {
-                const userStore = useUserStore()
-                console.log(userStore.permissions)
-                // 只保留 type=1/2
-                const menus = response.data.data.filter(item => item.type === 1 || item.type === 2)
-                // 按权限过滤
-                const filtered = filterMenuByPerm(menus, userStore.permissions)
-                console.log(filtered)
-                menuTree.value = buildTree(filtered)
-                console.log(menuTree.value)
-                lastFetchTime.value = now
-                return menuTree.value
-            } else {
-                throw new Error(response.data.message || '获取菜单失败')
+            // 原有菜单获取逻辑
+            let originalMenus = []
+            try {
+                const response = await request.get('/api/v1/sys/perm/list')
+                if (response.data.code === 200) {
+                    originalMenus = response.data.data.filter(item => item.type === 1 || item.type === 2)
+                }
+            } catch (error) {
+                console.log('原有后端菜单获取失败，继续获取Django菜单')
             }
+
+            // Django菜单获取逻辑（使用新的API路径）
+            let djangoMenus = []
+            try {
+                const djangoResponse = await djangoRequest.get('/django-api/v1/sys/perm/list/')
+                if (djangoResponse.data.code === 200) {
+                    djangoMenus = djangoResponse.data.data.filter(item => item.type === 1 || item.type === 2)
+                    // 为Django菜单添加唯一ID前缀，避免冲突
+                    djangoMenus = djangoMenus.map(item => ({
+                        ...item,
+                        id: `django_${item.id}`,
+                        parentId: item.parentId ? `django_${item.parentId}` : null
+                    }))
+                }
+            } catch (error) {
+                console.log('Django后端菜单获取失败')
+            }
+
+            // 合并两个后端的菜单
+            const allMenus = [...originalMenus, ...djangoMenus]
+            const userStore = useUserStore()
+            const filtered = filterMenuByPerm(allMenus, userStore.permissions)
+            menuTree.value = buildTree(filtered)
+            lastFetchTime.value = now
+            return menuTree.value
         } catch (error) {
             console.error('获取菜单失败:', error)
             menuTree.value = []
