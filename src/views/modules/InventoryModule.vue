@@ -5,7 +5,6 @@
         <div class="card-header">
           <span>库存管理</span>
           <div class="action-buttons">
-            <el-button type="success" @click="exportExcel">导出Excel</el-button>
             <el-button type="primary" @click="refreshData">刷新数据</el-button>
           </div>
         </div>
@@ -131,21 +130,6 @@ const searchData = async () => {
   }
 }
 
-
-// 将 request 改为 djangoRequest
-const exportExcel = async () => {
-  try {
-    // eslint-disable-next-line no-unused-vars
-    const response = await djangoRequest.get('/inventory/api/inventory/export/', {
-      params: searchForm.value,
-      responseType: 'blob'
-    })
-    
-  } catch (error) {
-    ElMessage.error('导出失败')
-  }
-}
-
 // 重置搜索
 const resetSearch = () => {
   searchForm.value = { sku: '', warehouse: '', ageRange: '' }
@@ -158,7 +142,6 @@ const viewDetail = (row) => {
   console.log('查看详情:', row)
   // 可以打开详情对话框或跳转到详情页面
 }
-
 
 // 刷新数据
 const refreshData = () => {

@@ -103,15 +103,15 @@
         </div>
         
         <!-- SKU分组列表 -->
-        <div v-for="item in skuGroups" :key="item.sku" class="sku-group">
+        <div v-for="item in skuGroups" :key="item.sku_number" class="sku-group">
           <div class="sku-header">
             <div>
               <h4>
-                <strong>{{ item.sku }}</strong>
+                <strong>{{ item.sku_number }}</strong>
                 - {{ item.chinese_name }}
                 <span class="badge">{{ item.warehouse_count }} 个仓库</span>
                 <button 
-                  @click="viewDetails(item.sku)"
+                  @click="viewDetails(item.sku_number)"
                   class="button" 
                   style="margin-left: 10px; color: white !important;"
                 >
@@ -119,46 +119,34 @@
                 </button>
               </h4>
               <p>
-                <span class="text-muted">热门仓库: {{ item.top_warehouse }}</span> |
-                <span class="text-muted">销售状态: {{ item.sales_status }}</span> |
-                <span class="text-muted">活跃度: {{ item.activity_level }}</span>
+                <!-- 添加缺失的字段显示 -->
+                <span class="text-muted">平均库龄: {{ item.avg_inventory_age }}天</span> |
+                <span class="text-muted">7天平均销量: {{ item.avg_7_days_sales }}</span> |
+                <span class="text-muted">28天平均销量: {{ item.avg_28_days_sales }}</span>
               </p>
             </div>
             
             <!-- SKU统计数据 -->
             <div class="sku-stats">
               <div class="stat-item">
-                <div class="text-success">{{ item.sales_7_days }}</div>
+                <div class="text-success">{{ item.total_7_days }}</div>
                 <small>7天总销量</small>
               </div>
               <div class="stat-item">
-                <div class="text-info">{{ item.sales_28_days }}</div>
+                <div class="text-info">{{ item.total_28_days }}</div>
                 <small>28天总销量</small>
               </div>
               <div class="stat-item">
-                <div class="text-warning">{{ item.available_stock }}</div>
+                <div class="text-warning">{{ item.total_available_stock }}</div>
                 <small>可用库存</small>
               </div>
               <div class="stat-item">
-                <div>{{ item.warehouse_stock }}</div>
+                <div>{{ item.total_storage_stock }}</div>
                 <small>仓位库存</small>
               </div>
               <div class="stat-item">
                 <div class="text-danger">{{ item.avg_inventory_age }}</div>
-                <small>库龄(天)</small>
-              </div>
-              <div class="stat-item">
-                <div class="text-muted">{{ item.age_category }}</div>
-                <small>库龄分类</small>
-              </div>
-              <!-- 周转率显示 -->
-              <div class="stat-item">
-                <div class="text-primary">{{ item.turnover_rate_7_days }}</div>
-                <small>7天周转率</small>
-              </div>
-              <div class="stat-item">
-                <div class="text-info">{{ item.turnover_days_7_days }}天</div>
-                <small>7天周转天数</small>
+                <small>平均库龄(天)</small>
               </div>
             </div>
           </div>
@@ -171,7 +159,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+// 修改：使用djangoRequest而不是axios
+import { djangoRequest } from '@/api/request'
 
 const router = useRouter()
 
@@ -192,22 +181,26 @@ const searchParams = ref({
 })
 
 // 获取库存数据
-// 在 fetchInventoryData 函数中修改API路径
 const fetchInventoryData = async () => {
   loading.value = true
   error.value = ''
   
   try {
-    // 修改API路径从 '/api/inventory/mabang/' 到 '/inventory/api/mabang/'
-    const response = await axios.get('/inventory/api/mabang/', {
+    // 使用djangoRequest替代axios
+    const response = await djangoRequest.get('/inventory/api/mabang/', {
       params: searchParams.value
     })
     
-    if (response.data && response.data.success) {
+    // 修改：检查code而不是success
+    if (response.data && response.data.code === 200) {
       const data = response.data.data
       skuGroups.value = data.sku_groups || []
       totalCount.value = data.total_count || 0
-      salesTurnoverRate.value = data.sales_turnover_rate || 0
+      
+      // 修改：处理销售周转率数据结构
+      const turnoverData = data.sales_turnover_rate || {}
+      salesTurnoverRate.value = turnoverData.weekly_rate || 0
+      
       activeSku.value = data.active_sku || 0
       validSku.value = data.valid_sku || 0
     } else {
