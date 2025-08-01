@@ -50,7 +50,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { djangoRequest } from '@/api/request'
+import { djangoRequest } from '@utils/request.ts'
 import * as echarts from 'echarts'
 import { useRouter } from 'vue-router'
 

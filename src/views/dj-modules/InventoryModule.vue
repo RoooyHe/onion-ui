@@ -160,7 +160,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 // 修改：使用djangoRequest而不是axios
-import { djangoRequest } from '@/api/request'
+import { djangoRequest } from '@utils/request.ts'
 
 const router = useRouter()
 

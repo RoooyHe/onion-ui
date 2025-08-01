@@ -61,8 +61,8 @@
 import {ref, onMounted, computed, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import MenuItem from './MenuItem.vue'
-import { useUserStore } from '@/store/user'
-import { useMenuStore } from '@/store/menu'
+import { useUserStore } from '@store/user'
+import { useMenuStore } from '@store/menu'
 import { THEME_CONFIG } from '@/config'
 import {
   CaretBottom

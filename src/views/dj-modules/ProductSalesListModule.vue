@@ -119,7 +119,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { djangoRequest } from '@/api/request'
+import { djangoRequest } from '@utils/request.ts'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()

@@ -1,0 +1,45 @@
+// src/style/utilities.scss
+// 工具类
+
+// 文本工具类
+.text-primary { color: #1890ff !important; }
+.text-success { color: #52c41a !important; }
+.text-warning { color: #faad14 !important; }
+.text-error { color: #f5222d !important; }
+.text-muted { color: #999 !important; }
+
+// 背景工具类
+.bg-primary { background-color: #1890ff !important; }
+.bg-success { background-color: #52c41a !important; }
+.bg-warning { background-color: #faad14 !important; }
+.bg-error { background-color: #f5222d !important; }
+.bg-muted { background-color: #f5f5f5 !important; }
+
+// 文本大小
+.text-xs { font-size: 12px !important; }
+.text-sm { font-size: 14px !important; }
+.text-base { font-size: 16px !important; }
+.text-lg { font-size: 18px !important; }
+.text-xl { font-size: 20px !important; }
+
+// 字体粗细
+.font-light { font-weight: 300 !important; }
+.font-normal { font-weight: 400 !important; }
+.font-medium { font-weight: 500 !important; }
+.font-bold { font-weight: 700 !important; }
+
+// 圆角工具类
+.rounded { border-radius: 4px !important; }
+.rounded-lg { border-radius: 8px !important; }
+.rounded-full { border-radius: 50% !important; }
+
+// 阴影工具类
+.shadow-sm { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important; }
+.shadow { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important; }
+.shadow-lg { box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important; }
+
+// 宽度工具类
+.w-full { width: 100% !important; }
+.w-half { width: 50% !important; }
+.h-full { height: 100% !important; }
+.min-h-screen { min-height: 100vh !important; }

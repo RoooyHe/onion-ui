@@ -22,7 +22,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '@/store/user'
+import { useUserStore } from '@store/user'
 
 const router = useRouter()
 const userStore = useUserStore()
