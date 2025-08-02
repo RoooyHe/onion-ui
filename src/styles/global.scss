@@ -1,95 +1,118 @@
-/* 全局样式 */
+// src/styles/global.scss
+// 全局样式
 
-/* 登录页面样式 */
-.login-container {
+@import './variables.scss';
+
+// 注意：大部分样式已移至 components.scss
+// 此文件仅保留一些特定的全局样式，不适合放在组件样式中的内容
+
+// ==================== 全局布局样式 ====================
+html, body, #app {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+// ==================== 全局动画效果 ====================
+// 页面切换动画
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+// 列表项动画
+.list-item-enter-active,
+.list-item-leave-active {
+  transition: all 0.3s;
+}
+
+.list-item-enter-from,
+.list-item-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+// ==================== 全局覆盖样式 ====================
+// Element Plus 组件全局覆盖样式
+.el-message {
+  min-width: 300px;
+  padding: 12px 20px;
+  border-radius: $border-radius-base;
+}
+
+.el-notification {
+  padding: 16px;
+  border-radius: $border-radius-base;
+}
+
+.el-dialog {
+  border-radius: $border-radius-large;
+  overflow: hidden;
+
+  .el-dialog__header {
+    padding: 16px 20px;
+    border-bottom: 1px solid $border-color-light;
+    margin-right: 0;
+  }
+
+  .el-dialog__body {
+    padding: 20px;
+  }
+
+  .el-dialog__footer {
+    padding: 16px 20px;
+    border-top: 1px solid $border-color-light;
+  }
+}
+
+// ==================== 全局辅助类 ====================
+// 页面容器
+.page-container {
+  padding: $spacing-md;
+  height: 100%;
+  overflow: auto;
+}
+
+// 内容卡片
+.content-card {
+  background: $bg-color-primary;
+  border-radius: $border-radius-base;
+  box-shadow: $shadow-1;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+// 页面标题
+.page-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: $text-color-primary;
+  margin-bottom: $spacing-lg;
+  padding-bottom: $spacing-sm;
+  border-bottom: 1px solid $border-color-light;
+}
+
+// 空状态
+.empty-state {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  align-items: center;
-  height: 100vh;
-  background-color: #f0f2f5;
-}
+  padding: $spacing-xl 0;
+  color: $text-color-disabled;
 
-.login-card {
-  width: 400px;
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 4px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: $spacing-md;
+  }
 
-.login-card h2 {
-  text-align: center;
-  margin-bottom: 20px;
-  color: #303133;
-}
-
-/* 布局相关 */
-.layout-container {
-  height: 100%;
-}
-
-.el-aside {
-  background-color: #304156;
-}
-
-.el-menu-vertical {
-  border-right: none;
-}
-
-.el-header {
-  background-color: #fff;
-  border-bottom: 1px solid #e6e6e6;
-  padding: 0 20px;
-}
-
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 100%;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
-
-.user-profile {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  color: #606266;
-}
-
-.user-profile .el-icon {
-  margin-left: 5px;
-}
-
-.el-main {
-  background-color: #f0f2f5;
-  padding: 20px;
-}
-
-/* API 响应样式 */
-.api-response {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
-}
-
-.api-response h3 {
-  margin-top: 0;
-  margin-bottom: 16px;
-  color: #303133;
-}
-
-.api-response pre {
-  margin: 0;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  background-color: #f5f7fa;
-  padding: 12px;
-  border-radius: 4px;
-  color: #606266;
+  .empty-text {
+    font-size: $font-size-base;
+  }
 }

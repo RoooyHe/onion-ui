@@ -34,7 +34,7 @@ export default defineConfig({
             ],
             dts: './src/types/auto-imports.d.ts',
             dirs: [
-                './src/composables',
+                './src/composable',
                 './src/utils',
                 './src/store',
             ],
@@ -83,7 +83,7 @@ export default defineConfig({
             '@api': resolve(__dirname, 'src/api'),
             '@assets': resolve(__dirname, 'src/assets'),
             '@components': resolve(__dirname, 'src/components'),
-            '@composables': resolve(__dirname, 'src/composables'),
+            '@composable': resolve(__dirname, 'src/composable'),
             '@layout': resolve(__dirname, 'src/layout'),
             '@router': resolve(__dirname, 'src/router'),
             '@store': resolve(__dirname, 'src/store'),
@@ -105,7 +105,7 @@ export default defineConfig({
 
     server: {
         host: '0.0.0.0',
-        port: 3000,
+        port: 7777,
         open: true,
         //https: false,
         proxy: {
@@ -113,28 +113,12 @@ export default defineConfig({
                 target: 'http://localhost:9199',
                 changeOrigin: true,
                 secure: false,
-                rewrite: (path) => path.replace(/^\/api/, ''),
             },
             '/auth': {
                 target: 'http://localhost:9199',
                 changeOrigin: true,
                 secure: false,
-            },
-            '/logout': {
-                target: 'http://localhost:9199',
-                changeOrigin: true,
-                secure: false,
-            },
-            '/register': {
-                target: 'http://localhost:9199',
-                changeOrigin: true,
-                secure: false,
-            },
-            '/system': {
-                target: 'http://localhost:9199',
-                changeOrigin: true,
-                secure: false,
-            },
+            }
         },
     },
 

@@ -1,10 +1,6 @@
 // src/api/customer/customer.ts
 import request from '@utils/request'
-import type {
-    CustomerServiceItem,
-    QueryParams,
-    ApiResponse
-} from '@/types/customer/customer'
+import type {ApiResponse, CustomerServiceItem, QueryParams} from '@/types/customer/customer'
 
 // ==================== 客服服务API ====================
 

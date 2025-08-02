@@ -1,10 +1,7 @@
 // @/api/customerSys/answer.ts
 import request from '@utils/request'
-import type {
-    QAItem,
-    QueryParams,
-    ApiResponse,
-} from '@/types/customer/answer.ts'
+import type {ApiResponse, QAItem, QueryParams,} from '@/types/customer/answer.ts'
+
 // 查询商品咨询列表
 export function listQA(params: QueryParams) {
     return request({

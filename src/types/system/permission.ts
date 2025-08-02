@@ -1,33 +1,29 @@
-// customer.ts
+// src/types/system/permission.ts
 export interface PermissionItem {
-    id?: number
+    id: number
     permName: string
     permKey: string
-    type: number // 1: 目录, 2: 菜单, 3: 按钮
+    type: number          // 1: 目录, 2: 菜单, 3: 按钮
     parentId?: number
     path?: string
     icon?: string
     sort: number
     component?: string
-    status: number // 0: 禁用, 1: 启用
     children?: PermissionItem[]
-    createTime?: string
-    updateTime?: string
 
     [key: string]: any
 }
 
 export interface PermissionForm {
-    id?: number
+    id: number
     permName: string
     permKey: string
-    type: number
+    type: number          // 1: 目录, 2: 菜单, 3: 按钮
     parentId?: number
     path?: string
     icon?: string
     sort: number
     component?: string
-    status: number
 }
 
 export interface MovePermissionParams {
@@ -36,9 +32,7 @@ export interface MovePermissionParams {
     dropType: string
 }
 
-export interface ApiResponse<T = any> {
-    code: number
-    msg: string
-    data?: T
-    total?: number
+export interface assignMissionParam {
+    id: number
+    permIds: number[]
 }

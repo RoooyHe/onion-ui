@@ -53,7 +53,7 @@
     <!-- 分配角色对话框 -->
     <el-dialog v-model="assignRoleDialogVisible" title="分配角色" width="400px">
       <el-checkbox-group v-model="selectedRoleIds">
-        <el-checkbox v-for="role in roleList" :key="role.id" :label="role.id">{{ role.roleName }}</el-checkbox>
+        <el-checkbox v-for="role in roleList2" :key="role.id" :label="role.id">{{ role.roleName }}</el-checkbox>
       </el-checkbox-group>
       <template #footer>
         <el-button @click="assignRoleDialogVisible = false">取消</el-button>
@@ -64,10 +64,11 @@
 </template>
 
 <script setup>
-import {ref, reactive, onMounted} from 'vue'
+import {onMounted, reactive, ref} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import request from '@utils/request.ts'
-import '@/components/common/CommonStyle.css'
+import {addUser, deleteUser, getUserList, updateUser} from "@api/system/user";
+import {roleList, userRole} from "@api/system/role";
+import {assignPermissions} from "@api/system/premission";
 
 const userList = ref([])
 const dialogVisible = ref(false)
@@ -88,9 +89,9 @@ const rules = {
 
 // 用户列表
 const fetchUsers = async () => {
-  const res = await request.get('/api/v1/sys/user/list')
-  if (res.data.code === 200) {
-    userList.value = res.data.data
+  const res = await getUserList()
+  if (res.code === 200) {
+    userList.value = res.data
   }
 }
 onMounted(fetchUsers)
@@ -109,10 +110,10 @@ const handleSubmit = () => {
   formRef.value.validate(async (valid) => {
     if (!valid) return
     if (form.id) {
-      await request.post('/api/v1/sys/user/edit', form)
+      await updateUser(form)
       ElMessage.success('编辑成功')
     } else {
-      await request.post('/api/v1/sys/user/add', form)
+      await addUser(form)
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false
@@ -122,7 +123,7 @@ const handleSubmit = () => {
 const handleDelete = (row) => {
   ElMessageBox.confirm('确定要删除该用户吗？', '提示', {type: 'warning'})
       .then(async () => {
-        await request.delete(`/api/v1/sys/user/delete/${row.id}`)
+        await deleteUser(row.id)
         ElMessage.success('删除成功')
         fetchUsers()
       })
@@ -131,30 +132,29 @@ const handleDelete = (row) => {
 // 分配角色相关
 const assignRoleDialogVisible = ref(false)
 const selectedUser = ref(null)
-const roleList = ref([])
+const roleList2 = ref([])
 const selectedRoleIds = ref([])
 
 const openAssignRoleDialog = async (user) => {
   selectedUser.value = user
   assignRoleDialogVisible.value = true
   // 获取所有角色
-  const res = await request.get('/api/v1/sys/role/list')
-  if (res.data.code === 200) {
-    roleList.value = res.data.data
+  const res = await roleList()
+  if (res.code === 200) {
+    roleList2.value = res.data
   }
   // 获取用户已有角色
-  const res2 = await request.get('/api/v1/sys/role/userRoles', {params: {userId: user.id}})
-  if (res2.data.code === 200) {
-    selectedRoleIds.value = res2.data.data.map(r => r.id)
+  const res2 = await userRole(user.id)
+  if (res2.code === 200) {
+    selectedRoleIds.value = res2.data
   }
 }
 const handleAssignRoles = async () => {
-  await request.post('/api/v1/sys/user/assignRoles', selectedRoleIds.value, {params: {userId: selectedUser.value.id}})
+  await assignPermissions(selectedRoleIds.value, {params: {userId: selectedUser.value.id}})
   ElMessage.success('分配成功')
   assignRoleDialogVisible.value = false
 }
 </script>
 
 <style scoped>
-/* 移除与公共样式重复的部分，仅保留页面独有样式 */
 </style>

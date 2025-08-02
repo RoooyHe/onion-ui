@@ -128,20 +128,6 @@ export interface ApiResponse<T = any> {
     timestamp?: number
 }
 
-// ==================== 分页结果 ====================
-export interface PageResult<T = QAItem> {
-    /** 当前页数据 */
-    records: T[]
-    /** 总数 */
-    total: number
-    /** 每页大小 */
-    size: number
-    /** 当前页码 */
-    current: number
-    /** 总页数 */
-    pages: number
-}
-
 // ==================== 操作参数 ====================
 export interface AnswerParams {
     /** 询价ID */
@@ -226,12 +212,4 @@ export type PartialQAItem = Partial<QAItem>
 export const DEFAULT_QUERY_PARAMS: QueryParams = {
     pageNum: 1,
     pageSize: 10
-}
-
-export const DEFAULT_PAGE_RESULT: PageResult = {
-    records: [],
-    total: 0,
-    size: 10,
-    current: 1,
-    pages: 0
 }

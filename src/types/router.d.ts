@@ -1,16 +1,4 @@
 // src/types/router.d.ts
-export interface MenuItem {
-    id?: number
-    name?: string
-    path?: string
-    component?: string
-    permName?: string
-    permKey?: string
-    icon?: string
-    type?: number
-    children?: MenuItem[]
-    meta?: RouteMeta
-}
 
 export interface RouteMeta {
     title?: string
@@ -27,4 +15,17 @@ export interface DynamicRouteConfig {
     component: () => Promise<any>
     meta?: RouteMeta
     children?: DynamicRouteConfig[]
+}
+
+// 类型定义
+export interface MenuItem {
+    id?: number
+    path?: string
+    component?: string
+    permName?: string
+    permKey?: string
+    icon?: string
+    type?: number
+    children?: MenuItem[]
+    meta?: RouteMeta
 }

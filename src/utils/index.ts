@@ -15,8 +15,8 @@ export * from './common'
 export * from './request'
 
 // ==================== 存储相关工具 ====================
-// 如果您有本地存储相关的工具函数，可以在这里导出
-// export * from './storage'
+// 本地存储相关的工具函数
+export * from './storage'
 
 // ==================== 验证相关工具 ====================
 // 如果您有表单验证等工具函数，可以在这里导出
@@ -31,8 +31,8 @@ export * from './request'
 // export * from './math'
 
 // ==================== 字符串处理工具 ====================
-// 如果您有字符串处理相关的工具函数，可以在这里导出
-// export * from './string'
+// 字符串处理相关的工具函数
+export * from './format'
 
 // ==================== 日期时间工具 ====================
 // 日期相关的工具函数已在 common 中导出
@@ -42,8 +42,12 @@ export * from './request'
 // ==================== 默认导出 ====================
 import * as authUtils from './auth'
 import * as commonUtils from './common'
+import * as storageUtils from './storage'
+import * as formatUtils from './format'
 
 export default {
     ...authUtils,
-    ...commonUtils
+    ...commonUtils,
+    ...storageUtils,
+    ...formatUtils
 }

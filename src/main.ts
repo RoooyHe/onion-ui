@@ -13,11 +13,14 @@ import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 // 样式文件
 import 'uno.css'
 import './styles/index.scss'
+import {checkRouteExists, printAllRoutes} from "@utils/debug.ts";
 
 // 创建 Pinia 实例
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
-
+// 在控制台测试
+printAllRoutes() // 打印所有路由
+checkRouteExists('/cate/name') // 检查特定路由是否存在
 // 创建应用
 const app = createApp(App)
 

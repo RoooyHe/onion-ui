@@ -1,16 +1,10 @@
 // src/utils/request.ts
+import type {AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse, CancelTokenSource, Method} from 'axios'
 import axios from 'axios'
-import type {
-    AxiosError,
-    AxiosInstance,
-    AxiosRequestConfig,
-    AxiosResponse,
-    CancelTokenSource,
-    Method
-} from 'axios'
-import { ElMessage } from 'element-plus'
+import {ElMessage} from 'element-plus'
 import router from '@/router'
-import type { ApiResponse } from '@/types/request'
+import type {ApiResponse} from '@/types/global'
+import {getToken, removeToken} from '@/utils/auth'
 
 // ==================== 类型定义 ====================
 interface PendingRequest {
@@ -63,7 +57,7 @@ const ERROR_MESSAGES: Record<number, string> = {
  * 生成请求唯一标识
  */
 function generateRequestKey(config: HttpRequestConfig): string {
-    const { method = 'GET', url = '', params, data } = config
+    const {method = 'GET', url = '', params, data} = config
     return [
         method.toUpperCase(),
         url,
@@ -209,7 +203,7 @@ class RequestManager {
         // 创建下载链接
         triggerDownload(new Blob([response.data]), filename)
 
-        return { autoDownloaded: true }
+        return {autoDownloaded: true}
     }
 
     // ==================== 错误处理 ====================
@@ -219,12 +213,12 @@ class RequestManager {
 
     private handleErrorResponse(error: AxiosError): Promise<never> {
         if (error.response) {
-            const { status, data } = error.response
+            const {status, data} = error.response
             const errorMessage = (data as any)?.message || this.getErrorMessageByStatus(status)
 
             switch (status) {
                 case 401:
-                    localStorage.removeItem('token')
+                    removeToken()
                     ElMessage.error('登录已过期，请重新登录')
                     router.replace('/login')
                     break
@@ -287,7 +281,7 @@ class RequestManager {
                 }
 
                 // 添加认证token
-                const token = localStorage.getItem('access_token') // 使用标准token key
+                const token = getToken()
                 if (token) {
                     config.headers = config.headers || {}
                     config.headers['Authorization'] = `Bearer ${token}`
@@ -319,18 +313,23 @@ class RequestManager {
                 }
 
                 // 处理业务错误
-                if (response.data && response.data.code !== 200) {
-                    ElMessage.error(response.data.message || '操作失败')
+                if (response.data) {
+                    console.log('🚀 接收响应:', response.data);
+                    // 使用success字段判断请求是否成功
+                    if (response.data.code !== 200) {
+                        const errorMsg = response.data.msg || '操作失败';
+                        ElMessage.error(errorMsg)
 
-                    if (response.data.code === 401 || response.data.code === 1001) {
-                        localStorage.removeItem('access_token')
-                        router.replace('/login')
+                        if (response.data.code === 401 || response.data.code === 1001) {
+                            removeToken()
+                            router.replace('/login')
+                        }
+
+                        return Promise.reject(new Error(errorMsg))
                     }
-
-                    return Promise.reject(new Error(response.data.message || '操作失败'))
                 }
 
-                return response
+                return response.data
             },
             async (error: AxiosError) => {
                 // 移除失败的请求
@@ -389,13 +388,6 @@ class RequestManager {
     }
 
     /**
-     * 使类实例可以像函数一样调用（兼容性处理）
-     */
-    public __call__<T = any>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> {
-        return this.instance.request<T>(config)
-    }
-
-    /**
      * 文件下载方法
      */
     public async download(
@@ -431,7 +423,7 @@ const mainRequest = new RequestManager({
  */
 function createCallableRequest(manager: RequestManager): any {
     // 使manager实例可以像函数一样调用
-    const requestFunction = function(config: AxiosRequestConfig) {
+    const requestFunction = function (config: AxiosRequestConfig) {
         return manager.request(config)
     }
 

@@ -6,10 +6,10 @@
         <div class="card-header">
           <span>关键词字典管理</span>
           <div class="action-buttons">
-            <el-button type="primary" @click="showDialog = true" v-if="hasPermission('wing:dict:add')">
+            <el-button type="primary" @click="showDialog = true">
               新增关键词
             </el-button>
-            <el-button type="success" @click="importDialogVisible = true" v-if="hasPermission('wing:dict:import')">
+            <el-button type="success" @click="importDialogVisible = true">
               导入Excel
             </el-button>
             <el-button type="info" @click="exportTemplate">导出模板</el-button>
@@ -172,15 +172,10 @@
 </template>
 
 <script setup>
-import {ref, onMounted, computed} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import request from '@utils/request.ts'
-import {useUserStore} from '@store/user'
-import '@/components/common/CommonStyle.css'
-
-// ===================== 权限相关 =====================
-const userStore = useUserStore()
-const hasPermission = userStore.hasPermission
+import {getRunningTasks, keywordAdd, keywordDelete, keywordImport, keywordList, keywordPage} from "@api/wing/keyword";
 
 // ===================== 响应式数据 =====================
 const importDialogVisible = ref(false)
@@ -249,78 +244,75 @@ const dialogTitle = computed(() => isEdit.value ? '编辑关键词' : '新增关
 // ===================== 方法 =====================
 // 导入Excel
 const handleImport = async (option) => {
-  const formData = new FormData()
-  formData.append('file', option.file)
   try {
-    const response = await request.post('/api/v1/wing/dict/import', formData, {
-      headers: {'Content-Type': 'multipart/form-data'}
-    })
-    if (response.data.code === 200) {
-      ElMessage.success('导入成功')
-      importDialogVisible.value = false
-      searchData()
+    const response = await keywordImport(option.file);
+    if (response.success) {
+      ElMessage.success('导入成功');
+      importDialogVisible.value = false;
+      searchData();
     } else {
-      ElMessage.error(response.data.message || '导入失败')
+      ElMessage.error(response.message || '导入失败');
     }
   } catch (e) {
-    ElMessage.error('导入失败')
+    ElMessage.error('上传异常');
   }
-}
-// 刷新定时任务
+};
 const refreshTasks = async () => {
   try {
-    const response = await request.post('/api/v1/wing/dict/refreshTasks')
-    if (response.data.code === 200) {
-      ElMessage.success('定时任务已刷新')
-      searchData()
+    const response = await refreshTasks();
+    if (response.success) {
+      ElMessage.success('定时任务已刷新');
+      searchData();
+    } else {
+      ElMessage.error(response.message || '刷新失败');
     }
   } catch (error) {
-    ElMessage.error('刷新定时任务失败')
+    ElMessage.error('请求异常');
+    console.error('刷新任务失败:', error);
   }
-}
-// 获取数据
+};
+// 搜索数据
 const searchData = async () => {
-  loading.value = true
+  loading.value = true;
   try {
-    const params = {}
-    if (searchForm.value.type) {
-      params.type = searchForm.value.type
-    }
-    if (searchForm.value.keyword) {
-      params.keyword = searchForm.value.keyword
-    }
-    if (searchForm.value.definCron) {
-      params.definCron = searchForm.value.definCron
-    }
-    params.pageNum = pagination.value.pageNum - 1
-    params.pageSize = pagination.value.pageSize
-    const response = await request.get('/api/v1/wing/dict/page', {params})
-    if (response.data.code === 200) {
-      tableData.value = response.data.data.content
-      pagination.value.total = response.data.data.totalElements
-      await getTaskStatus()
+    const params = {
+      type: searchForm.value.type || undefined,
+      keyword: searchForm.value.keyword || undefined,
+      definCron: searchForm.value.definCron || undefined,
+      pageNum: pagination.value.pageNum - 1,
+      pageSize: pagination.value.pageSize,
+    };
+
+    const response = await keywordPage(params);
+    if (response.success) {
+      tableData.value = response.data.content;
+      pagination.value.total = response.data.totalElements;
+      await getTaskStatus();
+    } else {
+      ElMessage.error(response.message || '获取数据失败');
     }
   } catch (error) {
-    ElMessage.error('获取数据失败')
-    console.error('获取数据失败:', error)
+    ElMessage.error('服务异常');
+    console.error('分页查询失败:', error);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
-// 获取任务运行状态
+};
+
 const getTaskStatus = async () => {
   try {
-    const response = await request.get('/api/v1/wing/dict/runningTasks')
-    if (response.data.code === 200) {
-      const runningTaskIds = response.data.data
-      tableData.value.forEach(item => {
-        item.taskRunning = runningTaskIds.includes(String(item.id))
-      })
+    const response = await getRunningTasks();
+    if (response.success) {
+      const runningTaskIds = new Set(response.data); // 假设后端返回 string[] ID 列表
+      tableData.value.forEach((item) => {
+        item.taskRunning = runningTaskIds.has(String(item.id));
+      });
     }
   } catch (error) {
-    console.error('获取任务状态失败:', error)
+    console.warn('获取任务状态失败:', error);
   }
-}
+};
+
 // 重置搜索
 const resetSearch = () => {
   searchForm.value = {type: 1, keyword: ''}
@@ -344,75 +336,85 @@ const editItem = (row) => {
   if (!form.value.linkKeyword) form.value.linkKeyword = ''
   showDialog.value = true
 }
-// 删除关键词
 const deleteItem = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要删除这个关键词吗？', '提示', {
+    await ElMessageBox.confirm('确定要删除该关键词吗？', '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
-      type: 'warning'
-    })
-    const response = await request.delete('/api/v1/wing/dict/delete', {
-      params: {id: row.id}
-    })
-    if (response.data.code === 200) {
-      ElMessage.success('删除成功')
-      searchData()
+      type: 'warning',
+    });
+
+    const response = await keywordDelete(row.id);
+    if (response.success) {
+      ElMessage.success('删除成功');
+      searchData();
+    } else {
+      ElMessage.error(response.message || '删除失败');
     }
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('删除失败:', error)
+      ElMessage.error('删除失败');
+      console.error('删除失败:', error);
     }
   }
-}
-// 保存关键词
+};
+
 const saveItem = async () => {
-  if (!formRef.value) return
+  if (!formRef.value) return;
   try {
-    await formRef.value.validate()
-    saveLoading.value = true
-    const response = await request.post('/api/v1/wing/dict/save', form.value)
-    if (response.data.code === 200) {
-      ElMessage.success('保存成功')
-      showDialog.value = false
-      searchData()
+    await formRef.value.validate();
+
+    saveLoading.value = true;
+
+    const response = await keywordAdd(form.value);
+    if (response.success) {
+      ElMessage.success('保存成功');
+      showDialog.value = false;
+      searchData();
+    } else {
+      ElMessage.error(response.message || '保存失败');
     }
   } catch (error) {
     if (error !== false) {
-      ElMessage.error('保存失败')
-      console.error('保存失败:', error)
+      ElMessage.error('网络异常或校验失败');
+      console.error('保存失败:', error);
     }
   } finally {
-    saveLoading.value = false
+    saveLoading.value = false;
   }
-}
-// 关键词下拉远程搜索
+};
 const fetchKeywordOptions = async (query) => {
-  keywordLoading.value = true
+  keywordLoading.value = true;
   try {
-    const params = {type: searchForm.value.type || 1}
-    if (query) {
-      params.keyword = query
-    }
-    const response = await request.get('/api/v1/wing/dict/list', {params})
-    if (response.data.code === 200) {
-      keywordOptions.value = response.data.data
+    const params = {
+      type: searchForm.value.type ?? 1,
+      keyword: query || undefined,
+    };
+
+    const response = await keywordList(params);
+    if (response.success) {
+      keywordOptions.value = response.data.map(item => ({
+        id: item.id,
+        keyword: item.keyword
+      }));
     }
   } finally {
-    keywordLoading.value = false
+    keywordLoading.value = false;
   }
-}
-// 导出模板
+};
 const exportTemplate = async () => {
   try {
-    await request.get('/api/v1/wing/dict/exportTemplate', {
-      responseType: 'blob'
-    });
+    const blob = await exportTemplate(); // 直接返回 Blob
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'template.xlsx';
+    link.click();
+    URL.revokeObjectURL(url);
   } catch (e) {
     ElMessage.error('模板导出失败');
   }
-}
+};
 // 自动化配置选项
 const cronOptions = [
   {label: '每3天', value: 'EVERY_3_DAYS'},

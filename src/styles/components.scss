@@ -1,0 +1,367 @@
+// src/styles/components.scss
+// 组件相关全局样式
+
+@import './variables.scss';
+
+// ==================== 卡片相关样式 ====================
+// 卡片头部统一样式
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  color: $text-color-primary;
+  padding: 0 $spacing-sm;
+}
+
+// 卡片内容区域
+.card-content {
+  padding: $spacing-sm 0;
+}
+
+// 基础卡片样式
+.base-card {
+  margin-bottom: $spacing-md;
+  border-radius: $border-radius-large;
+  box-shadow: $shadow-1;
+
+  &.hover-effect:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-2;
+    transition: all 0.3s ease;
+  }
+}
+
+// ==================== 按钮相关样式 ====================
+// 按钮组统一样式
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+// 弹窗footer按钮统一样式
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+// ==================== 表单相关样式 ====================
+// 搜索表单统一样式
+.search-form {
+  margin-bottom: $spacing-lg;
+  padding: $spacing-lg;
+  background-color: #f8f9fa;
+  border-radius: $border-radius-base;
+}
+
+.el-form .el-form-item {
+  margin-bottom: $spacing-md;
+}
+
+// ==================== 表格相关样式 ====================
+// 表格统一样式
+.el-table th {
+  font-weight: bold;
+  color: $text-color-primary;
+}
+
+// 分页统一样式
+.pagination-container {
+  margin-top: $spacing-lg;
+  min-height: 60px;
+  background: $bg-color-primary;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+// ==================== 标签相关样式 ====================
+// 状态标签统一样式
+.el-tag {
+  &.success {
+    background: #f0f9eb;
+    color: $success-color;
+  }
+
+  &.info {
+    background: #f4f4f5;
+    color: #909399;
+  }
+}
+
+// 多标签页样式
+.tags-view {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 0;
+  background: #f5f7fa;
+  padding: 0 $spacing-md;
+  border-bottom: 1px solid $header-border-color;
+  overflow-x: auto;
+  white-space: nowrap;
+  
+  // 隐藏滚动条但保留滚动功能
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+
+  .el-tag {
+    height: 36px;
+    line-height: 36px;
+    font-size: $font-size-large;
+    margin-right: $spacing-md;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    padding: 0 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #e3eaff;
+    color: $primary-color;
+    border: none;
+    transition: all 0.2s;
+
+    &.el-tag--dark {
+      background: $primary-color !important;
+      color: #fff !important;
+      font-weight: bold;
+      box-shadow: 0 2px 8px rgba(64, 158, 255, 0.12);
+    }
+    
+    // 关闭图标样式
+    .el-icon {
+      margin-left: 5px;
+      border-radius: 50%;
+      text-align: center;
+      transition: all .3s;
+      
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.1);
+        color: #fff;
+      }
+    }
+  }
+  
+  // 标签操作菜单
+  .tags-view-menu {
+    position: absolute;
+    top: 44px;
+    right: 15px;
+    z-index: 100;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    
+    .menu-item {
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #606266;
+      
+      &:hover {
+        background: #f5f7fa;
+      }
+    }
+  }
+}
+
+// ==================== 布局相关样式 ====================
+// 布局容器
+.layout-container {
+  height: 100vh;
+}
+
+// 侧边栏
+.sidebar {
+  background-color: $sidebar-bg-color;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+  transition: width 0.3s ease;
+
+  &-header {
+    padding: $spacing-md;
+    text-align: center;
+    border-bottom: 1px solid #435266;
+    cursor: pointer;
+
+    h3 {
+      color: $sidebar-text-color;
+      margin: 0;
+      font-size: $font-size-large;
+      font-weight: 500;
+    }
+  }
+  
+  // 折叠按钮样式
+  .collapse-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 40px;
+    background-color: #1f2d3d;
+    color: #bfcbd9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 10;
+    
+    &:hover {
+      background-color: #263445;
+      color: #fff;
+    }
+  }
+}
+
+// Element Plus 组件样式覆盖
+.el-aside {
+  background-color: $sidebar-bg-color;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.el-menu-vertical {
+  border-right: none;
+  height: 100%;
+
+  .el-menu-item {
+    height: 50px;
+    line-height: 50px;
+    border-radius: $border-radius-base;
+    margin: 4px 8px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background-color: $sidebar-hover-color !important;
+    }
+
+    &.is-active {
+      background-color: $sidebar-active-color !important;
+      color: #fff !important;
+    }
+  }
+
+  .el-sub-menu__title {
+    height: 50px;
+    line-height: 50px;
+    border-radius: $border-radius-base;
+    margin: 4px 8px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background-color: $sidebar-hover-color !important;
+    }
+  }
+}
+
+// 折叠状态下的样式
+.el-menu--collapse {
+  .el-menu-item,
+  .el-sub-menu__title {
+    margin-left: 4px;
+    margin-right: 4px;
+  }
+}
+
+.el-header {
+  background-color: $header-bg-color;
+  border-bottom: 1px solid $header-border-color;
+  padding: 0 $spacing-lg;
+  box-shadow: $header-shadow;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: $text-color-secondary;
+
+  .el-icon {
+    margin-left: 5px;
+  }
+}
+
+.el-main {
+  background-color: $main-bg-color;
+  padding: $main-padding;
+  overflow: auto;
+  height: 100%;
+  min-height: 0;
+}
+
+// ==================== API响应样式 ====================
+.api-response {
+  background: $bg-color-primary;
+  padding: $spacing-lg;
+  border-radius: $border-radius-base;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: $spacing-md;
+    color: $text-color-primary;
+  }
+
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background-color: #f5f7fa;
+    padding: 12px;
+    border-radius: $border-radius-base;
+    color: $text-color-secondary;
+  }
+}
+
+// ==================== 登录页面样式 ====================
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f0f2f5;
+}
+
+.login-card {
+  width: 400px;
+  padding: $spacing-lg;
+  background-color: $bg-color-primary;
+  border-radius: $border-radius-base;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+
+  h2 {
+    text-align: center;
+    margin-bottom: $spacing-lg;
+    color: $text-color-primary;
+  }
+}
+
+// ==================== 路由过渡效果 ====================
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

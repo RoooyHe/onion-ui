@@ -1,27 +1,5 @@
 // src/utils/common.ts
-/**
- * 格式化日期
- * @param date 日期对象或日期字符串
- * @param format 格式化模板，默认 'YYYY-MM-DD'
- * @returns 格式化后的日期字符串
- */
-export function formatDate(date: Date | string | number | null | undefined, format: string = 'YYYY-MM-DD'): string {
-  if (!date) return ''
 
-  const d = new Date(date)
-
-  // 检查是否为有效日期
-  if (isNaN(d.getTime())) return ''
-
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-
-  return format
-      .replace('YYYY', year.toString())
-      .replace('MM', month)
-      .replace('DD', day)
-}
 
 /**
  * 格式化日期时间

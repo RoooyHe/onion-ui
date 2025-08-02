@@ -1,179 +1,96 @@
-// @/store/modules/user.ts
-import {defineStore} from 'pinia'
-import {getUserInfo as getUserInfoApi, login as loginApi} from '@/api/system/user.ts'
-import {getToken, removeToken, setToken} from '@/utils/auth'
-import {resetRouter} from '@/router/index.ts'
-import type {UserInfo} from '@/types/system/user.ts'
+// src/store/modules/user.ts - 确保 isLoggedIn 计算属性正确
 
-// 定义登录表单接口
-interface LoginForm {
-    username: string
-    password: string
-    code?: string
-    uuid?: string
-}
+import {defineStore} from 'pinia'
+import {login} from '@/api/system/user'
+import {
+    getToken,
+    getUserInfo,
+    getUserPermissions,
+    removeToken,
+    setToken,
+    setUserInfo,
+    setUserPermissions
+} from '@/utils/auth'
+import type {UserInfo} from '@/types/system/user'
 
 interface UserState {
+    token: string
     userInfo: UserInfo | null
-    token: string | null
     permissions: string[]
+    isLogin: boolean
 }
 
 export const useUserStore = defineStore('user', {
     state: (): UserState => ({
-        userInfo: null,
-        token: getToken(),
-        permissions: []
+        token: getToken() || '',
+        userInfo: getUserInfo() || null,
+        permissions: getUserPermissions() || [],
+        isLogin: !!getToken()
     }),
 
     getters: {
-        // 添加 isLoggedIn getter
         isLoggedIn: (state): boolean => {
-            return !!state.token && state.token !== ''
+            const hasToken = !!state.token
+            const hasUserInfo = !!state.userInfo
+            const loginStatus = hasToken && hasUserInfo
+            console.log('🔐 登录状态计算:', {hasToken, hasUserInfo, loginStatus})
+            return loginStatus
         },
-
         getUserInfo: (state): UserInfo | null => state.userInfo,
-
-        getPermissions: (state): string[] => state.permissions,
-
-        hasPermission: (state) => (permission: string): boolean => {
-            return state.permissions.includes(permission)
-        },
-
-        // 添加其他有用的 getters
-        userId: (state): string | null => {
-            return state.userInfo?.userId || null
-        },
-
-        userName: (state): string | null => {
-            return state.userInfo?.userName || null
-        },
-
-        avatar: (state): string | null => {
-            return state.userInfo?.avatar || null
-        }
+        getPermissions: (state): string[] => state.permissions
     },
 
     actions: {
         /**
-         * 用户登录（新增方法）
+         * 用户登录
          */
-        async login(loginForm: LoginForm): Promise<void> {
+        async login(loginForm: { username: string, password: string }): Promise<string> {
             try {
-                const response = await loginApi(loginForm)
+                const response = await login(loginForm)
+                const {data} = response
+                console.log('🔑 登录响应:', response)
+
                 if (response.code === 200) {
-                    // 保存 token
-                    const token = response.data.token
-                    this.token = token
+                    const token = data.token
                     setToken(token)
-
-                    // 可选：保存用户信息（如果登录接口返回了）
-                    if (response.data.user) {
-                        this.userInfo = response.data.user
-                    }
-
-                    // 可选：保存权限信息（如果登录接口返回了）
-                    if (response.data.permissions) {
-                        this.permissions = response.data.permissions
-                    }
+                    setUserInfo(data.user)
+                    setUserPermissions(data.permissions)
+                    this.isLogin = true
+                    console.log('✅ 登录成功，token已设置')
+                    return '登录成功'
                 } else {
-                    throw new Error(response.msg || '登录失败')
+                    throw new Error(data.msg || '登录失败')
                 }
             } catch (error) {
-                console.error('登录失败:', error)
+                console.error('❌ 登录失败:', error)
                 throw error
             }
         },
 
         /**
-         * 获取用户信息
+         * 增强版登出
          */
-        async getUserInfo(): Promise<UserInfo> {
-            try {
-                const response = await getUserInfoApi()
-                if (response.code === 200) {
-                    this.userInfo = response.data
-                    this.permissions = response.data.permissions || []
-                    return response.data
-                } else {
-                    throw new Error(response.msg || '获取用户信息失败')
-                }
-            } catch (error) {
-                console.error('获取用户信息失败:', error)
-                throw error
-            }
+        async enhancedLogout(): Promise<void> {
+            console.log('🚀 执行增强版登出')
+
+            // 清除本地状态
+            this.resetState()
+
+            // 清除token
+            removeToken()
+
+            console.log('✅ 增强版登出完成')
         },
 
         /**
-         * 登出
+         * 重置用户状态
          */
-        async logout(): Promise<void> {
-            try {
-                // 调用登出API（如果有的话）
-                // await logoutApi()
-            } catch (error) {
-                console.error('登出API调用失败:', error)
-            } finally {
-                // 清除本地状态
-                this.$reset()
-                removeToken()
-                resetRouter()
-
-                // 跳转到登录页
-                // window.location.href = '/login' // 这行可能导致问题
-            }
-        },
-
-        /**
-         * 设置用户信息
-         */
-        setUserInfo(userInfo: UserInfo): void {
-            this.userInfo = userInfo
-            this.permissions = userInfo.permissions || []
-        },
-
-        /**
-         * 设置权限
-         */
-        setPermissions(permissions: string[]): void {
-            this.permissions = permissions
-        },
-
-        /**
-         * 设置登录状态（新增方法）
-         */
-        setLoginStatus(status: boolean): void {
-            if (status) {
-                this.token = getToken()
-            } else {
-                this.token = null
-                this.userInfo = null
-                this.permissions = []
-            }
-        },
-
-        /**
-         * 设置 Token（新增方法）
-         */
-        setToken(token: string): void {
-            this.token = token
-        },
-
-        /**
-         * 刷新 Token（新增方法）
-         */
-        async refreshToken(): Promise<void> {
-            try {
-                // 这里可以调用刷新 token 的 API
-                // const response = await refreshTokenApi()
-                // if (response.code === 200) {
-                //     this.setToken(response.data.token)
-                //     setToken(response.data.token)
-                // }
-            } catch (error) {
-                console.error('刷新 token 失败:', error)
-                await this.logout()
-            }
+        resetState(): void {
+            this.token = ''
+            this.userInfo = null
+            this.permissions = []
+            this.isLogin = false
+            console.log('🔄 用户状态已重置')
         }
     }
 })
