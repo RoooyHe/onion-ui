@@ -46,4 +46,8 @@ coverage/
 
 # Temporary folders
 tmp/
-temp/ 
+temp/
+
+#vite
+/src/types/auto-imports.d.ts
+/src/types/components.d.ts
