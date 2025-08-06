@@ -1,6 +1,7 @@
 // src/api/customer/customer.ts
 import request from '@utils/request'
-import type {ApiResponse, CustomerServiceItem, QueryParams} from '@/types/customer/customer'
+import type {CustomerServiceItem, QueryParams} from '@/types/customer/customer'
+import type {BaseResponse} from "@/types/global";
 
 // ==================== 客服服务API ====================
 
@@ -11,9 +12,9 @@ import type {ApiResponse, CustomerServiceItem, QueryParams} from '@/types/custom
  */
 export function listCustomerService(
     params: QueryParams
-): Promise<ApiResponse<CustomerServiceItem[]>> {
+): Promise<BaseResponse<CustomerServiceItem[]>> {
     return request({
-        url: '/customerSys/CustomerService/list',
+        url: '/api/v1/customer/customer/list',
         method: 'get',
         params
     })
@@ -26,10 +27,11 @@ export function listCustomerService(
  */
 export function getCustomerService(
     id: number
-): Promise<ApiResponse<CustomerServiceItem>> {
+): Promise<BaseResponse<CustomerServiceItem>> {
     return request({
-        url: `/customerSys/CustomerService/${id}`,
-        method: 'get'
+        url: `/api/v1/customer/customer/detail`,
+        method: 'get',
+        params: id
     })
 }
 
@@ -40,9 +42,9 @@ export function getCustomerService(
  */
 export function addCustomerService(
     data: CustomerServiceItem
-): Promise<ApiResponse<void>> {
+): Promise<BaseResponse<void>> {
     return request({
-        url: '/customerSys/CustomerService',
+        url: '/api/v1/customer/customer/save',
         method: 'post',
         data
     })
@@ -55,9 +57,9 @@ export function addCustomerService(
  */
 export function updateCustomerService(
     data: CustomerServiceItem
-): Promise<ApiResponse<void>> {
+): Promise<BaseResponse<void>> {
     return request({
-        url: '/customerSys/CustomerService',
+        url: '/api/v1/customer/customer/update',
         method: 'put',
         data
     })
@@ -70,9 +72,9 @@ export function updateCustomerService(
  */
 export function delCustomerService(
     ids: number | number[]
-): Promise<ApiResponse<void>> {
+): Promise<BaseResponse<void>> {
     return request({
-        url: `/customerSys/CustomerService/${Array.isArray(ids) ? ids.join(',') : ids}`,
+        url: `/api/v1/customer/customer/list/delete/${Array.isArray(ids) ? ids.join(',') : ids}`,
         method: 'delete'
     })
 }
@@ -81,7 +83,7 @@ export function delCustomerService(
  * 手动刷新客服数据
  * @returns 操作结果响应
  */
-export function manualRefresh(): Promise<ApiResponse<void>> {
+export function manualRefresh(): Promise<BaseResponse<void>> {
     return request({
         url: '/customerSys/CustomerService/refresh',
         method: 'post'
@@ -95,7 +97,7 @@ export function manualRefresh(): Promise<ApiResponse<void>> {
  */
 export function exportCustomerService(
     params: QueryParams
-): Promise<ApiResponse<string>> {
+): Promise<BaseResponse<string>> {
     return request({
         url: '/customerSys/CustomerService/export',
         method: 'get',
@@ -113,7 +115,7 @@ export function exportCustomerService(
 export function batchCustomerService(
     ids: number[],
     action: 'enable' | 'disable' | 'delete'
-): Promise<ApiResponse<void>> {
+): Promise<BaseResponse<void>> {
     return request({
         url: '/customerSys/CustomerService/batch',
         method: 'post',

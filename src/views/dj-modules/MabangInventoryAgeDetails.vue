@@ -66,7 +66,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { djangoRequest } from '@utils/request.ts'
+
 import { useRouter, useRoute } from 'vue-router'
 
 const router = useRouter()
@@ -98,7 +98,7 @@ const goBack = () => {
 const loadDetailsData = async (bracket) => {
   loading.value = true
   try {
-    const response = await djangoRequest.get('/inventory/api/mabang-age/details/', {
+    const response = await request.get('/inventory/api/mabang-age/details/', {
       params: { bracket }
     })
     

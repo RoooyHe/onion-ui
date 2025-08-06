@@ -109,7 +109,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { djangoRequest } from '@utils/request.ts'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -127,7 +126,7 @@ const fetchSalesData = async () => {
   try {
     console.log('Fetching sales data...')
     
-    const response = await djangoRequest.get('/sales/api/sales-analysis/')
+    const response = await request.get('/sales/api/sales-analysis/')
     console.log('Sales API Response:', response.data)
     
     if (response.data.code === 200) {

@@ -57,6 +57,7 @@ export default pinia
 export const resetAllStores = () => {
     // 重置所有 stores
     const stores = pinia._s
+    if (!stores) return
     stores.forEach((store: any) => {
         if (typeof store.$reset === 'function') {
             store.$reset()

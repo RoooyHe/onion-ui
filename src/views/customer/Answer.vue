@@ -85,7 +85,6 @@
             icon="Plus"
             size="small"
             @click="handleAdd"
-            v-hasPermi="['customerSys:QA:add']"
         >新增
         </el-button>
       </el-col>
@@ -97,7 +96,6 @@
             size="small"
             :disabled="single"
             @click="handleUpdate"
-            v-hasPermi="['customerSys:QA:edit']"
         >修改
         </el-button>
       </el-col>
@@ -109,7 +107,6 @@
             size="small"
             :disabled="multiple"
             @click="handleDelete"
-            v-hasPermi="['customerSys:QA:remove']"
         >删除
         </el-button>
       </el-col>
@@ -120,7 +117,6 @@
             icon="Download"
             size="small"
             @click="handleExport"
-            v-hasPermi="['customerSys:QA:export']"
         >导出
         </el-button>
       </el-col>
@@ -155,7 +151,6 @@
               link
               icon="Edit"
               @click="handleUpdate(row)"
-              v-hasPermi="['customerSys:QA:edit']"
           >修改
           </el-button>
           <el-button
@@ -164,7 +159,6 @@
               link
               icon="Delete"
               @click="handleDelete(row)"
-              v-hasPermi="['customerSys:QA:remove']"
           >删除
           </el-button>
         </template>
@@ -321,7 +315,7 @@ const replyTableRef = ref<TableInstance>()
 const queryParams = reactive<QueryParams>({
   pageNum: 1,
   pageSize: 10,
-  customerServiceUniqueKey: undefined,
+  uniqueKey: undefined,
   inquiryId: undefined,
   productId: undefined,
   sellerProductId: undefined,
@@ -338,8 +332,8 @@ const queryParams = reactive<QueryParams>({
 
 // 表单数据
 const form = reactive<QAItem>({
-  maijinCustomerServiceId: undefined,
-  customerServiceUniqueKey: undefined,
+  id: undefined,
+  uniqueKey: undefined,
   inquiryId: undefined,
   productId: undefined,
   sellerProductId: undefined,
@@ -409,8 +403,8 @@ const cancel = () => {
 // 重置表单
 const reset = () => {
   Object.assign(form, {
-    maijinCustomerServiceId: undefined,
-    customerServiceUniqueKey: undefined,
+   id: undefined,
+    uniqueKey: undefined,
     inquiryId: undefined,
     productId: undefined,
     sellerProductId: undefined,
@@ -444,7 +438,7 @@ const resetQuery = () => {
 
 // 多选处理
 const handleSelectionChange = (selection: QAItem[]) => {
-  ids.value = selection.map(item => item.maijinCustomerServiceId!)
+  ids.value = selection.map(item => item.id!)
   single.value = selection.length !== 1
   multiple.value = selection.length === 0
 }
@@ -459,7 +453,7 @@ const handleAdd = () => {
 // 修改
 const handleUpdate = async (row?: QAItem) => {
   reset()
-  const id = row?.maijinCustomerServiceId || ids.value[0]
+  const id = row?.id || ids.value[0]
   if (!id) return
 
   try {
@@ -488,7 +482,7 @@ const submitForm = () => {
         // 设置回复列表
         form.proCustomerService2CommentDtoList = replyList.value
 
-        if (form.maijinCustomerServiceId) {
+        if (form.id) {
           await updateQA(form)
           ElMessage.success('修改成功')
         } else {
@@ -508,7 +502,7 @@ const submitForm = () => {
 
 // 删除
 const handleDelete = (row?: QAItem) => {
-  const idsToDelete = row?.maijinCustomerServiceId ? [row.maijinCustomerServiceId] : ids.value
+  const idsToDelete = row?.id ? [row.id] : ids.value
 
   if (idsToDelete.length === 0) {
     ElMessage.warning('请先选择要删除的数据')
@@ -549,7 +543,7 @@ const handleReplySelectionChange = (selection: ReplyItem[]) => {
 const handleAddReply = () => {
   const newReply: ReplyItem = {
     index: replyList.value.length,
-    customerServiceUniqueKey: '',
+    uniqueKey: '',
     inquiryCommentId: '',
     inquiryId: form.inquiryId || '',
     inquiryCommentAt: '',
@@ -585,21 +579,3 @@ onMounted(() => {
   getList()
 })
 </script>
-
-<style scoped>
-.app-container {
-  padding: 20px;
-}
-
-.mb-4 {
-  margin-bottom: 1rem;
-}
-
-.mb-3 {
-  margin-bottom: 12px;
-}
-
-:deep(.el-dialog__body) {
-  padding: 20px;
-}
-</style>

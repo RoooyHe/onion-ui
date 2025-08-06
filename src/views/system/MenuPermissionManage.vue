@@ -9,12 +9,6 @@
               <el-button type="primary" @click="openAddDialog(1)" :icon="Folder">
                 新增目录
               </el-button>
-              <el-button type="success" @click="openAddDialog(2)" :icon="Menu">
-                新增菜单
-              </el-button>
-              <el-button type="warning" @click="openAddDialog(3)" :icon="CirclePlus">
-                新增按钮
-              </el-button>
             </div>
             <el-input
                 v-model="search"
@@ -100,7 +94,7 @@
               <el-radio-group
                   v-model="form.type"
                   @change="handleTypeChange"
-                  :disabled="isEditMode"
+                  :disabled="isEditMode || isAddingChild"
               >
                 <el-radio :label="1">目录</el-radio>
                 <el-radio :label="2">菜单</el-radio>
@@ -108,7 +102,6 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-
         </el-row>
 
         <el-form-item label="名称" prop="permName">
@@ -129,8 +122,21 @@
           />
         </el-form-item>
 
-        <!-- 父节点选择控件 -->
+        <!-- 父节点显示框（添加子级时固定显示） -->
+        <template v-if="isAddingChild">
+          <el-form-item label="父节点">
+            <el-input
+                :value="parentDisplayName"
+                disabled
+                placeholder="父节点信息"
+            />
+            <input type="hidden" v-model="form.parentId" /> <!-- 隐藏的parentId输入框用于表单验证 -->
+          </el-form-item>
+        </template>
+
+        <!-- 父节点选择器（正常情况） -->
         <el-form-item
+            v-else
             label="父节点"
             prop="parentId"
             :required="form.type !== 1"
@@ -202,7 +208,7 @@
         <template v-if="form.type === 3">
           <el-form-item label="权限描述" prop="description">
             <el-input
-                v-model="form.permName"
+                v-model="form.description"
                 type="textarea"
                 :rows="2"
                 placeholder="请输入权限描述"
@@ -233,8 +239,8 @@
 import {computed, nextTick, onMounted, reactive, ref} from 'vue'
 import {ElForm, ElMessage, ElMessageBox, type FormInstance, type FormRules} from 'element-plus'
 import {CirclePlus, Document, Folder, Menu, Search} from '@element-plus/icons-vue'
-import {deletePermission, listPermissions, movePermission, savePermission} from '@/api/system/premission' // 修正导入路径
-import type {PermissionForm, PermissionItem} from '@/types/system/permission' // 修正导入路径
+import {deletePermission, listPermissions, movePermission, savePermission, treePermissions} from '@/api/system/premission'
+import type {PermissionForm, PermissionItem} from '@/types/system/permission'
 
 // ========== 类型定义 ==========
 interface CascaderOption {
@@ -254,6 +260,8 @@ const dialogTitle = ref('')
 const formRef = ref<FormInstance>()
 const defaultExpandedKeys = ref<number[]>([])
 const isEditMode = ref(false)
+const isAddingChild = ref(false) // 新增：标识是否为添加子级模式
+const parentDisplayName = ref('') // 新增：父节点显示名称
 
 // ========== 树配置 ==========
 const treeProps = {
@@ -264,8 +272,8 @@ const treeProps = {
 
 // ========== 级联选择器配置 ==========
 const cascaderProps = {
-  value: 'id',
-  label: 'permName',
+  value: 'value',
+  label: 'label',
   children: 'children',
   checkStrictly: true,
   emitPath: false,
@@ -289,6 +297,23 @@ const form = reactive<PermissionForm>({
 
 // ========== 级联选项 ==========
 const cascaderOptions = computed<CascaderOption[]>(() => {
+  // 排除当前节点及其子节点，防止循环引用
+  const excludeCurrentNode = (items: PermissionItem[]): PermissionItem[] => {
+    if (!form.id) return items; // 如果是新增，不需要排除
+
+    return items.filter(item => {
+      // 排除当前节点
+      if (item.id === form.id) return false;
+
+      // 递归处理子节点
+      if (item.children && item.children.length > 0) {
+        item.children = excludeCurrentNode(item.children);
+      }
+
+      return true;
+    });
+  };
+
   const buildOptions = (items: PermissionItem[]): CascaderOption[] => {
     return items.map(item => {
       const option: CascaderOption = {
@@ -304,23 +329,52 @@ const cascaderOptions = computed<CascaderOption[]>(() => {
     })
   }
 
+  // 先排除当前节点及其子节点
+  const excludedData = excludeCurrentNode([...treeData.value]);
+
   // 根据类型过滤可选的父节点
-  const filteredData = filterParentOptions(treeData.value, form.type)
-  return buildOptions(filteredData)
+  const filteredData = filterParentOptions(excludedData, form.type);
+
+  // 构建级联选择器选项
+  const options = buildOptions(filteredData);
+
+  return options;
 })
 
 // ========== 过滤父节点选项 ==========
 const filterParentOptions = (data: PermissionItem[], type: number): PermissionItem[] => {
+  // 递归处理子节点
+  const processChildren = (items: PermissionItem[], allowedType: number): PermissionItem[] => {
+    return items
+        .filter(item => item.type === allowedType)
+        .map(item => {
+          // 创建一个新对象，避免修改原始数据
+          const newItem = { ...item };
+
+          // 如果有子节点，递归处理
+          if (newItem.children && newItem.children.length > 0) {
+            newItem.children = processChildren(newItem.children, allowedType);
+          }
+
+          return newItem;
+        });
+  };
+
+  let allowedType: number;
+
   if (type === 1) {
     // 目录的父节点只能是其他目录
-    return data.filter(item => item.type === 1)
+    allowedType = 1;
   } else if (type === 2) {
     // 菜单的父节点只能是目录
-    return data.filter(item => item.type === 1)
+    allowedType = 1;
   } else {
     // 按钮的父节点可以是菜单
-    return data.filter(item => item.type === 2)
+    allowedType = 2;
   }
+
+  // 处理顶层节点
+  return processChildren(data, allowedType);
 }
 
 // ========== 表单校验规则 ==========
@@ -336,7 +390,7 @@ const rules = computed<FormRules>(() => ({
   type: [
     {required: true, message: '请选择类型', trigger: 'change'}
   ],
-  parentId: form.type !== 1 ? [
+  parentId: form.type !== 1 && !isAddingChild.value ? [
     {required: true, message: '请选择父节点', trigger: 'change'}
   ] : [],
   path: form.type === 2 ? [
@@ -429,10 +483,10 @@ const buildTree = (list: PermissionItem[]): PermissionItem[] => {
 const fetchTree = async () => {
   loading.value = true
   try {
-    const response = await listPermissions()
+    const response = await treePermissions()
     if (response.code === 200) {
-      treeData.value = buildTree(response.data)
-      // 默认展开所有根节点
+      treeData.value = response.data
+      console.log('权限树数据:', treeData.value)
       defaultExpandedKeys.value = treeData.value.map(item => item.id!).slice(0, 3)
     } else {
       ElMessage.error(response.msg || '获取权限列表失败')
@@ -504,8 +558,22 @@ const allowDrag = (node: any): boolean => {
   return node.level > 1 || node.data.parentId !== undefined
 }
 
+// ========== 查找父节点信息 ==========
+const findParentNode = (parentId: number, nodes: PermissionItem[]): PermissionItem | null => {
+  for (const node of nodes) {
+    if (node.id === parentId) {
+      return node
+    }
+    if (node.children && node.children.length > 0) {
+      const found = findParentNode(parentId, node.children)
+      if (found) return found
+    }
+  }
+  return null
+}
+
 // ========== 打开新增对话框 ==========
-const openAddDialog = (type: number) => {
+const openAddDialog = (type: number, parentId?: number, parentName?: string) => {
   const titles: Record<number, string> = {
     1: '新增目录',
     2: '新增菜单',
@@ -518,7 +586,7 @@ const openAddDialog = (type: number) => {
     permName: '',
     permKey: '',
     type,
-    parentId: undefined,
+    parentId: parentId,
     path: '',
     icon: '',
     sort: 1,
@@ -528,6 +596,17 @@ const openAddDialog = (type: number) => {
   })
 
   isEditMode.value = false
+  isAddingChild.value = !!parentId && type !== 1 // 如果有parentId且不是目录，则为添加子级模式
+
+  // 设置父节点显示名称
+  if (parentId && parentName) {
+    parentDisplayName.value = parentName
+  } else if (parentId) {
+    // 根据parentId查找父节点名称
+    const parentNode = findParentNode(parentId, treeData.value)
+    parentDisplayName.value = parentNode ? `${parentNode.permName} (${getTypeLabel(parentNode.type!)})` : '未知父节点'
+  }
+
   dialogTitle.value = titles[type]
   dialogVisible.value = true
   nextTick(() => {
@@ -547,9 +626,8 @@ const handleAddChild = (data: PermissionItem) => {
     return
   }
 
-  openAddDialog(type)
-  // 设置父节点
-  form.parentId = data.id
+  // 传入父节点ID和名称
+  openAddDialog(type, data.id, `${data.permName} (${getTypeLabel(data.type)})`)
 }
 
 // ========== 处理类型变化 ==========
@@ -560,9 +638,6 @@ const handleTypeChange = (type: number) => {
     form.path = ''
     form.component = ''
     form.icon = ''
-  }
-  if (type !== 3) {
-    form.permName = ''
   }
 }
 
@@ -576,6 +651,7 @@ const handleNodeClick = (data: PermissionItem) => {
 
   Object.assign(form, {...data})
   isEditMode.value = true
+  isAddingChild.value = false // 编辑模式下关闭添加子级模式
   dialogTitle.value = titles[data.type!] || '编辑权限'
   dialogVisible.value = true
   nextTick(() => {
@@ -611,6 +687,8 @@ const handleSubmit = async () => {
 // ========== 处理对话框关闭 ==========
 const handleDialogClose = () => {
   dialogVisible.value = false
+  isAddingChild.value = false // 关闭添加子级模式
+  parentDisplayName.value = '' // 清空父节点显示名称
   formRef.value?.resetFields()
 }
 
@@ -664,11 +742,11 @@ const handleNodeDrop = async (draggingNode: any, dropNode: any, dropType: string
       await fetchTree()
     } else {
       ElMessage.error(response.msg || '移动失败')
-      await fetchTree() // 失败时重新加载，保持数据一致性
+      await fetchTree()
     }
   } catch (error) {
     ElMessage.error('移动失败')
-    await fetchTree() // 失败时重新加载，保持数据一致性
+    await fetchTree()
   }
 }
 
@@ -799,7 +877,30 @@ onMounted(() => {
     flex: 1;
   }
 
-  // 响应式优化
+  :deep(.el-cascader) {
+    .el-input__wrapper {
+      background-color: var(--el-fill-color-blank, #fff);
+      border: 1px solid var(--el-border-color, #dcdfe6);
+      box-shadow: 0 0 0 1px transparent;
+      padding: 1px 11px;
+
+      &:hover {
+        border-color: var(--el-border-color-hover, #c0c4cc);
+      }
+
+      &.is-focus {
+        border-color: var(--el-color-primary, #409eff);
+        box-shadow: 0 0 0 1px var(--el-color-primary-light-5, rgba(64, 158, 255, 0.2));
+      }
+    }
+
+    .el-input__inner {
+      color: var(--el-text-color-primary, #303133);
+      height: 32px;
+      line-height: 32px;
+    }
+  }
+
   @media (max-width: 768px) {
     padding: 12px;
 

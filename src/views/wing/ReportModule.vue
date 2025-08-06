@@ -58,7 +58,6 @@ import {ref, onMounted, nextTick} from 'vue'
 import * as echarts from 'echarts'
 import {ElMessage} from 'element-plus'
 import request from '@utils/request.ts'
-import '@/components/common/CommonStyle.css'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()

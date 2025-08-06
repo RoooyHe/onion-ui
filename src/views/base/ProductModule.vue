@@ -2,7 +2,6 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@utils/request.ts'
-import '@components/common/CommonStyle.css'
 
 // 分页数据
 const tableData = ref([])

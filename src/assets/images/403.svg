@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <!-- 背景 -->
+  <rect width="800" height="600" fill="#f5f7fa" opacity="0.5" />
+
+  <!-- 锁图标 -->
+  <g transform="translate(400, 280)">
+    <!-- 锁主体 -->
+    <rect x="-80" y="-30" width="160" height="140" rx="15" ry="15" fill="#f56c6c" />
+
+    <!-- 锁环 -->
+    <path d="M-40,-30 L-40,-80 C-40,-120 40,-120 40,-80 L40,-30"
+          stroke="#f56c6c" stroke-width="25" fill="none" stroke-linecap="round" />
+
+    <!-- 锁孔 -->
+    <circle cx="0" cy="30" r="20" fill="#fff" />
+    <rect x="-5" y="30" width="10" height="40" rx="5" ry="5" fill="#fff" />
+  </g>
+
+  <!-- 403文字 -->
+  <text x="400" y="180" font-family="Arial, sans-serif" font-size="120" font-weight="bold"
+        text-anchor="middle" fill="#f56c6c">403</text>
+
+  <!-- 禁止访问文字 -->
+  <text x="400" y="450" font-family="Arial, sans-serif" font-size="36" font-weight="bold"
+        text-anchor="middle" fill="#606266">禁止访问</text>
+
+  <!-- 装饰元素 - 圆点 -->
+  <circle cx="150" cy="100" r="20" fill="#f56c6c" opacity="0.2" />
+  <circle cx="200" cy="150" r="15" fill="#f56c6c" opacity="0.2" />
+  <circle cx="120" cy="180" r="10" fill="#f56c6c" opacity="0.2" />
+  <circle cx="650" cy="120" r="20" fill="#f56c6c" opacity="0.2" />
+  <circle cx="700" cy="180" r="15" fill="#f56c6c" opacity="0.2" />
+  <circle cx="620" cy="150" r="10" fill="#f56c6c" opacity="0.2" />
+
+  <!-- 装饰元素 - 叉号 -->
+  <g transform="translate(150, 450) rotate(45)">
+    <rect x="-25" y="-5" width="50" height="10" rx="5" ry="5" fill="#f56c6c" opacity="0.3" />
+    <rect x="-5" y="-25" width="10" height="50" rx="5" ry="5" fill="#f56c6c" opacity="0.3" />
+  </g>
+  <g transform="translate(650, 450) rotate(45)">
+    <rect x="-25" y="-5" width="50" height="10" rx="5" ry="5" fill="#f56c6c" opacity="0.3" />
+    <rect x="-5" y="-25" width="10" height="50" rx="5" ry="5" fill="#f56c6c" opacity="0.3" />
+  </g>
+</svg>

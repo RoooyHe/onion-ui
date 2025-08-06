@@ -66,9 +66,8 @@
 <script setup>
 import {onMounted, reactive, ref} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {addUser, deleteUser, getUserList, updateUser} from "@api/system/user";
+import {addUser, deleteUser, getUserList, updateAuthRole, updateUser} from "@api/system/user";
 import {roleList, userRole} from "@api/system/role";
-import {assignPermissions} from "@api/system/premission";
 
 const userList = ref([])
 const dialogVisible = ref(false)
@@ -150,7 +149,7 @@ const openAssignRoleDialog = async (user) => {
   }
 }
 const handleAssignRoles = async () => {
-  await assignPermissions(selectedRoleIds.value, {params: {userId: selectedUser.value.id}})
+  await updateAuthRole(selectedUser.value.id, selectedRoleIds.value)
   ElMessage.success('分配成功')
   assignRoleDialogVisible.value = false
 }

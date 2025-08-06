@@ -103,12 +103,11 @@ export function deleteUser(ids: string | string[]): Promise<BaseResponse<void>> 
  */
 export function updateAuthRole(userId: string, roleIds: string[]): Promise<BaseResponse<void>> {
     return request({
-        url: '/api/v1/system/user/assignRoles',
+        url: '/api/v1/sys/user/assignRoles',
         method: 'post',
-        data: {
-            userId,
-            roleIds
-        }
+        params: {userId: userId},
+        data: roleIds
+
     })
 }
 

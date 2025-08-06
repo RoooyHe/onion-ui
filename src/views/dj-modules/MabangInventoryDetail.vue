@@ -148,7 +148,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { djangoRequest } from '@utils/request.ts'
 import { useRouter, useRoute } from 'vue-router'
 import * as echarts from 'echarts'
 
@@ -270,7 +269,7 @@ const updateCharts = () => {
 const loadDetailData = async (sku) => {
   loading.value = true
   try {
-    const response = await djangoRequest.get(`/inventory/mabang/${sku}/`)
+    const response = await request.get(`/inventory/mabang/${sku}/`)
     
     if (response.data.code === 200) {
       const data = response.data.data

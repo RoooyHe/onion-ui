@@ -65,12 +65,31 @@ export const useMenuStore = defineStore('menu', {
                 this.isMenuLoaded = false
 
                 // 获取权限列表
-                const response = (await treePermissions())
+                const response =await treePermissions()
                 console.log('📩 API响应:', response)
 
                 // 检查响应结构
                 if (response.code === 200) {
-                    this.menuTree = response.data || []
+                    // 过滤掉 type=3 的菜单项，并只保留前两层结构
+                    const filterAndLimitLevels = (menus, level = 1) => {
+                        return menus
+                            .map(item => {
+                                // 只保留前两层，第三层及以下的 children 设为空数组
+                                if (level < 2 && item.children && item.children.length > 0) {
+                                    return {
+                                        ...item,
+                                        children: filterAndLimitLevels(item.children, level + 1)
+                                    }
+                                } else {
+                                    // 第二层及以下的节点，移除 children 或设为空数组
+                                    return {
+                                        ...item,
+                                        children: []
+                                    }
+                                }
+                            })
+                    }
+                    this.menuTree = filterAndLimitLevels(response.data) || []
                     this.hasMenu = true
                     this.isMenuLoaded = true
 

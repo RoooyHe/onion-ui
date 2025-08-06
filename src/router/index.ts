@@ -27,6 +27,15 @@ export const constantRoutes: RouteRecordRaw[] = [
             requiresAuth: false
         }
     },
+    {
+        path: '/403',
+        name: 'Forbidden',
+        component: () => import('@/views/error/403.vue'),
+        meta: {
+            title: '禁止访问',
+            requiresAuth: false
+        }
+    },
     // 根路径和首页路由
     {
         path: '/',

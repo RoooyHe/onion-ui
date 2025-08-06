@@ -48,11 +48,3 @@ export interface QueryParams {
     platform?: string
     generalProductName?: string
 }
-
-export interface ApiResponse<T = any> {
-    code: number
-    msg: string
-    total?: number
-    rows?: T[]
-    data?: T
-}

@@ -4,8 +4,13 @@
       <!-- 卡片头部 -->
       <template #header>
         <div class="card-header">
-          <span class="card-title">竞品数据管理</span>
-          <div class="action-buttons">
+          <div class="header-left">
+            <el-icon class="header-icon">
+              <DataLine/>
+            </el-icon>
+            <span class="card-title">竞品数据管理</span>
+          </div>
+          <div class="header-right">
             <el-button
                 type="success"
                 @click="exportExcel"
@@ -42,177 +47,140 @@
         </div>
       </template>
 
-      <!-- 搜索条件表单 -->
-      <div class="search-form">
-        <el-form :model="searchForm" inline @submit.prevent="searchData">
-          <el-row :gutter="16">
-            <!-- 产品ID -->
-            <el-col :span="6">
-              <el-form-item label="产品ID">
-                <el-input
-                    v-model="searchForm.productId"
-                    placeholder="请输入产品ID"
-                    clearable
-                    @keyup.enter="searchData"
-                />
-              </el-form-item>
-            </el-col>
+      <!-- 搜索条件表单 - 保持原有结构，优化样式 -->
+      <div class="search-wrapper">
+        <el-form :model="searchForm" @submit.prevent="searchData" :inline="true" label-width="100px">
+          <el-form-item label="产品ID">
+            <el-input
+                v-model="searchForm.productId"
+                placeholder="请输入产品ID"
+                clearable
+                @keyup.enter="searchData"
+            />
+          </el-form-item>
+          <el-form-item label="产品名称">
+            <div class="product-name-search">
+              <el-select
+                  v-model="productNameQueryType"
+              >
+                <el-option label="包含全部" value="and"/>
+                <el-option label="包含任一" value="or"/>
+                <el-option label="不包含" value="not"/>
+              </el-select>
+              <el-input
+                  v-model="searchForm.productName"
+                  placeholder="多个关键词用逗号分隔"
+                  clearable
+                  @keyup.enter="searchData"
+              />
+            </div>
+          </el-form-item>
 
-            <!-- 产品名称 -->
-            <el-col :span="8">
-              <el-form-item label="产品名称">
-                <div class="product-name-search">
-                  <el-select
-                      v-model="productNameQueryType"
-                      style="width: 120px; margin-right: 8px;"
-                  >
-                    <el-option label="包含全部" value="and"/>
-                    <el-option label="包含任一" value="or"/>
-                    <el-option label="不包含" value="not"/>
-                  </el-select>
-                  <el-input
-                      v-model="searchForm.productName"
-                      placeholder="多个关键词用逗号分隔"
-                      style="flex: 1;"
-                      clearable
-                      @keyup.enter="searchData"
-                  />
-                </div>
-              </el-form-item>
-            </el-col>
+          <el-form-item label="品牌名称">
+            <el-input
+                v-model="searchForm.brandName"
+                placeholder="请输入品牌名称"
+                clearable
+                @keyup.enter="searchData"
+            />
+          </el-form-item>
 
-            <!-- 品牌名称 -->
-            <el-col :span="6">
-              <el-form-item label="品牌名称">
-                <el-input
-                    v-model="searchForm.brandName"
-                    placeholder="请输入品牌名称"
-                    clearable
-                    @keyup.enter="searchData"
-                />
-              </el-form-item>
-            </el-col>
+          <el-form-item label="关键词">
+            <el-select
+                v-model="searchForm.keyword"
+                placeholder="请选择关键词"
+                filterable
+                remote
+                :remote-method="fetchKeywordOptions"
+                :loading="keywordLoading"
+                clearable
+                @focus="fetchKeywordOptions('')"
+                @keyup.enter="searchData"
+            >
+              <el-option
+                  v-for="item in keywordOptions"
+                  :key="item.id"
+                  :label="item.keyword"
+                  :value="item.keyword"
+              />
+            </el-select>
+          </el-form-item>
 
-            <!-- 关键词 -->
-            <el-col :span="6">
-              <el-form-item label="关键词">
-                <el-select
-                    v-model="searchForm.keyword"
-                    placeholder="请选择关键词"
-                    filterable
-                    remote
-                    :remote-method="fetchKeywordOptions"
-                    :loading="keywordLoading"
-                    style="width: 100%"
-                    clearable
-                    @focus="fetchKeywordOptions('')"
-                    @keyup.enter="searchData"
-                >
-                  <el-option
-                      v-for="item in keywordOptions"
-                      :key="item.id"
-                      :label="item.keyword"
-                      :value="item.keyword"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
+          <el-form-item label="最小销量">
+            <el-input-number
+                v-model="searchForm.salesLast28d"
+                :min="0"
+                :step="1"
+                placeholder="0"
+                controls-position="right"
+            />
+          </el-form-item>
 
-            <!-- 最小销量 -->
-            <el-col :span="6">
-              <el-form-item label="最小销量">
-                <el-input-number
-                    v-model="searchForm.salesLast28d"
-                    :min="0"
-                    :step="1"
-                    placeholder="0"
-                    style="width: 50%;"
-                    controls-position="right"
-                />
-              </el-form-item>
-            </el-col>
+          <el-form-item label="最小访问量">
+            <el-input-number
+                v-model="searchForm.pvLast28Day"
+                :min="0"
+                :step="1"
+                placeholder="0"
+                controls-position="right"
+            />
+          </el-form-item>
 
-            <!-- 最小访问量 -->
-            <el-col :span="6">
-              <el-form-item label="最小访问量">
-                <el-input-number
-                    v-model="searchForm.pvLast28Day"
-                    :min="0"
-                    :step="1"
-                    placeholder="0"
-                    style="width: 50%;"
-                    controls-position="right"
-                />
-              </el-form-item>
-            </el-col>
+          <el-form-item label="售价区间">
+            <div class="price-range">
+              <el-input
+                  v-model.number="searchForm.minSalePrice"
+                  type="number"
+                  placeholder="最低"
+                  clearable
+              />
+            </div>
+          </el-form-item>
+          <el-form-item>
+            <div class="price-range">
+              <el-input
+                  v-model.number="searchForm.maxSalePrice"
+                  type="number"
+                  placeholder="最高"
+                  clearable
+              />
+            </div>
+          </el-form-item>
 
-            <!-- 售价区间 -->
-            <el-col :span="8">
-              <el-form-item label="售价区间">
-                <div class="price-range">
-                  <el-input
-                      v-model.number="searchForm.minSalePrice"
-                      type="number"
-                      placeholder="最低"
-                      style="flex: 1;"
-                      clearable
-                  />
-                  <span class="range-separator">~</span>
-                  <el-input
-                      v-model.number="searchForm.maxSalePrice"
-                      type="number"
-                      placeholder="最高"
-                      style="flex: 1;"
-                      clearable
-                  />
-                </div>
-              </el-form-item>
-            </el-col>
+          <el-form-item label="时间范围">
+            <div class="date-range">
+              <el-date-picker
+                  v-model="dateRange"
+                  type="daterange"
+                  range-separator="至"
+                  start-placeholder="开始日期"
+                  end-placeholder="结束日期"
+                  value-format="YYYY-MM-DD"
+              />
+            </div>
+          </el-form-item>
+          <el-form-item label=" ">
+            <el-checkbox v-model="onlyLatest">只看最晚数据</el-checkbox>
+          </el-form-item>
 
-            <!-- 时间范围 -->
-            <el-col :span="10">
-              <el-form-item label="时间范围">
-                <div class="date-range">
-                  <el-date-picker
-                      v-model="dateRange"
-                      type="daterange"
-                      range-separator="至"
-                      start-placeholder="开始日期"
-                      end-placeholder="结束日期"
-                      value-format="YYYY-MM-DD"
-                      style="width: 100%"
-                  />
-                </div>
-              </el-form-item>
-            </el-col>
-
-            <!-- 只看最晚数据 -->
-            <el-col :span="4">
-              <el-form-item>
-                <el-checkbox v-model="onlyLatest">只看最晚数据</el-checkbox>
-              </el-form-item>
-            </el-col>
-
-            <!-- 操作按钮 -->
-            <el-col :span="10">
-              <el-form-item class="search-actions">
-                <el-button
-                    type="primary"
-                    @click="searchData"
-                    :icon="Search"
-                    :loading="loading"
-                >
-                  搜索
-                </el-button>
-                <el-button
-                    @click="resetSearch"
-                    :icon="Refresh"
-                >
-                  重置
-                </el-button>
-              </el-form-item>
-            </el-col>
-          </el-row>
+          <el-form-item label=" " class="search-actions-item">
+            <div class="search-actions">
+              <el-button
+                  type="primary"
+                  @click="searchData"
+                  :icon="Search"
+                  :loading="loading"
+              >
+                搜索
+              </el-button>
+              <el-button
+                  @click="resetSearch"
+                  :icon="Refresh"
+              >
+                重置
+              </el-button>
+            </div>
+          </el-form-item>
         </el-form>
       </div>
 
@@ -223,6 +191,7 @@
             type="info"
             show-icon
             :closable="false"
+            class="data-alert"
         />
       </div>
 
@@ -235,10 +204,13 @@
           @sort-change="handleSortChange"
           @selection-change="handleSelectionChange"
           row-key="id"
-          :default-sort="defaultSort"
+          :default-sort="{prop: 'id', order: 'descending'}"
+          border
+          stripe
       >
+        <!-- 表格列保持不变 -->
         <el-table-column type="selection" width="55"/>
-        <el-table-column label="图片" width="80">
+        <el-table-column label="图片" width="80" align="center">
           <template #default="scope">
             <el-image
                 :src="scope.row.imagePath"
@@ -274,18 +246,24 @@
         </el-table-column>
         <el-table-column prop="conversionRate" label="转化率" width="100" sortable="custom" align="right">
           <template #default="scope">
-            <el-tag :type="getConversionRateType(scope.row.conversionRate)">
+            <el-tag :type="getConversionRateType(scope.row.conversionRate)" size="small">
               {{ formatPercentage(scope.row.conversionRate) }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="salePrice" label="售价" width="100" sortable="custom" align="right"/>
         <el-table-column prop="rating" label="评分" width="100" sortable="custom" align="center"/>
+        <el-table-column prop="ratingCount" label="评分数量" width="120" sortable="custom" align="center"/>
+        <el-table-column prop="ratingAdd" label="评分增量" width="120" sortable="custom" align="center"/>
         <el-table-column prop="brandName" label="品牌名称" width="120" sortable="custom"/>
         <el-table-column prop="vendorName" label="厂商" width="120"/>
         <el-table-column prop="productId" label="产品ID" width="120" sortable="custom"/>
         <el-table-column prop="deliveryMethod" label="配送方式" width="100"/>
-        <el-table-column prop="createTime" label="抓取时间" width="160" sortable="custom"/>
+        <el-table-column prop="createTime" label="抓取时间" width="160" sortable="custom">
+          <template #default="scope">
+            <span>{{ formatDateTime(scope.row.createTime) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="keyword" label="关键词" width="120" fixed="right"/>
       </el-table>
 
@@ -314,7 +292,7 @@
         :show-close="false"
     >
       <div class="export-loading">
-        <el-icon class="is-loading">
+        <el-icon class="is-loading" size="24px">
           <Loading/>
         </el-icon>
         <div class="export-text">正在导出，请稍候...</div>
@@ -327,13 +305,14 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {DataAnalysis, Delete, Download, Loading, Refresh, Search, Star} from '@element-plus/icons-vue'
+import {DataAnalysis, DataLine, Delete, Download, Loading, Refresh, Search, Star} from '@element-plus/icons-vue'
 import {useRouter} from 'vue-router'
 import {keywordList} from '@/api/wing/keyword'
 import {exportCompetitiveWithImg, getCompetitivePage} from '@/api/wing/competitive'
 import {tagRubbishBatch, tagSpareBatch} from '@/api/wing/rubbish'
 import type {Keyword} from "@/types/wing/keyword.ts"
 import type {Competitive, CompetitivePageQuery} from "@/types/wing/competitive.ts";
+import {formatDateTime} from "@/utils";
 
 // ========== 类型定义 ==========
 interface SearchForm {
@@ -362,7 +341,7 @@ const searchForm = ref<SearchForm>({
 const dateRange = ref<string[]>([])
 const pagination = ref({
   pageNum: 1,
-  pageSize: 10,
+  pageSize: 20,
   total: 0
 })
 
@@ -414,7 +393,7 @@ const fetchKeywordOptions = async (query: string) => {
     if (response.success) {
       keywordOptions.value = response.data || []
     } else {
-      ElMessage.error(response.message || '获取关键词失败')
+      ElMessage.error(response.msg || '获取关键词失败')
     }
   } catch (error) {
     ElMessage.error('获取关键词失败')
@@ -430,7 +409,7 @@ const getKeywordOptions = async () => {
     if (response.success) {
       keywordOptions.value = response.data || []
     } else {
-      ElMessage.error(response.message || '初始化关键词失败')
+      ElMessage.error(response.msg || '初始化关键词失败')
     }
   } catch (error) {
     ElMessage.error('初始化关键词失败')
@@ -564,20 +543,11 @@ const exportExcel = async () => {
       }
     }, 200)
 
-    const blob = await exportCompetitiveWithImg(ids)
+    // 直接调用API，文件会自动下载
+    await exportCompetitiveWithImg(ids)
 
     clearInterval(progressInterval)
     exportProgress.value = 100
-
-    const url = window.URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `竞品数据(含图片)_${new Date().toISOString().slice(0, 10)}.xlsx`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    window.URL.revokeObjectURL(url)
-
     ElMessage.success('导出成功')
   } catch (error: any) {
     ElMessage.error('导出失败：' + (error.message || '未知错误'))

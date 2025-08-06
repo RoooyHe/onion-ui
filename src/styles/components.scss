@@ -59,6 +59,83 @@
   margin-bottom: $spacing-md;
 }
 
+// Cascader 级联选择器样式
+.el-cascader {
+  width: 100%;
+  
+  :deep(.el-input__wrapper) {
+    background-color: var(--el-fill-color-blank, #fff);
+    border: 1px solid var(--el-border-color, #dcdfe6);
+    border-radius: var(--el-border-radius-base, 4px);
+    box-shadow: 0 0 0 1px transparent;
+    transition: var(--el-transition-duration);
+    
+    &:hover {
+      border-color: var(--el-border-color-hover, #c0c4cc);
+    }
+    
+    &.is-focus {
+      border-color: var(--el-color-primary, $primary-color);
+      box-shadow: 0 0 0 1px var(--el-color-primary-light-5, rgba($primary-color, 0.2));
+    }
+  }
+  
+  :deep(.el-input__inner) {
+    color: var(--el-text-color-primary, $text-color-primary);
+    font-size: var(--el-font-size-base, $font-size-base);
+  }
+  
+  :deep(.el-input__suffix) {
+    color: var(--el-text-color-placeholder, #c0c4cc);
+  }
+}
+
+// Cascader 下拉菜单样式
+.el-popper.is-pure.el-cascader__dropdown {
+  border-radius: var(--el-border-radius-base, 4px);
+  box-shadow: var(--el-box-shadow-light, 0 2px 12px 0 rgba(0, 0, 0, 0.1));
+  
+  .el-cascader-menu {
+    border-right: 1px solid var(--el-border-color-light, #e4e7ed);
+    
+    &:last-child {
+      border-right: none;
+    }
+  }
+  
+  .el-cascader-node {
+    padding: 8px 20px;
+    
+    &:hover {
+      background-color: var(--el-fill-color-light, #f5f7fa);
+    }
+    
+    &.is-active {
+      color: var(--el-color-primary, $primary-color);
+      font-weight: bold;
+      background-color: var(--el-color-primary-light-9, #ecf5ff);
+    }
+    
+    .el-cascader-node__label {
+      padding-right: 8px;
+    }
+    
+    .el-cascader-node__postfix {
+      color: var(--el-text-color-secondary, #909399);
+    }
+  }
+}
+
+// 特定修复：确保父节点选择控件在MenuPermissionManage.vue中正确显示
+.menu-permission-manage {
+  .el-cascader {
+    :deep(.el-input__wrapper) {
+      background-color: var(--el-fill-color-blank, #fff) !important;
+      border: 1px solid var(--el-border-color, #dcdfe6) !important;
+    }
+  }
+}
+
 // ==================== 表格相关样式 ====================
 // 表格统一样式
 .el-table th {

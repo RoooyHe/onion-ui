@@ -119,7 +119,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { djangoRequest } from '@utils/request.ts'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -182,7 +181,7 @@ const fetchProductsData = async () => {
   try {
     console.log('Fetching products data...')
     
-    const response = await djangoRequest.get('/sales/api/products-list/')
+    const response = await request.get('/sales/api/products-list/')
     console.log('Products API Response:', response.data)
     
     if (response.data.code === 200) {

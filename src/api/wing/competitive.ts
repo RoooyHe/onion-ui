@@ -56,7 +56,10 @@ export function exportCompetitiveWithImg(ids: number[]): Promise<Blob> {
     return request({
         url: '/api/v1/wing/pk/exportWithImg',
         method: 'get',
-        params: {ids},
+        params: { ids }, // 将数组作为对象的属性传递
+        paramsSerializer: {
+            indexes: null // 阻止添加索引
+        },
         responseType: 'blob',
     });
 }

@@ -1,20 +1,22 @@
 <template>
   <div id="content-main">
     <h1>马帮库存管理 (按SKU分组)</h1>
-    
+
     <div class="module">
       <!-- 搜索表单 -->
-      <form method="GET" class="row" style="margin-bottom: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px;" @submit.prevent="handleSearch">
+      <form method="GET" class="row"
+            style="margin-bottom: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px;"
+            @submit.prevent="handleSearch">
         <div style="display: flex; align-items: flex-start; gap: 15px;">
           <div class="form-group">
             <label for="q">搜索SKU/产品名:</label>
-            <input 
-              type="text" 
-              id="q" 
-              name="q" 
-              v-model="searchParams.q"
-              placeholder="输入SKU或产品名" 
-              style="width: 200px;"
+            <input
+                type="text"
+                id="q"
+                name="q"
+                v-model="searchParams.q"
+                placeholder="输入SKU或产品名"
+                style="width: 200px;"
             >
           </div>
 
@@ -29,10 +31,11 @@
               <option value="测评仓">测评仓</option>
             </select>
           </div>
-          
+
           <div class="form-group">
             <label for="stock_age_category">库龄分类:</label>
-            <select id="stock_age_category" name="stock_age_category" v-model="searchParams.stock_age_category" style="width: 200px;">
+            <select id="stock_age_category" name="stock_age_category" v-model="searchParams.stock_age_category"
+                    style="width: 200px;">
               <option value="">全部库龄</option>
               <option value="14天以内">14天以内</option>
               <option value="14-28天">14-28天</option>
@@ -41,27 +44,27 @@
               <option value="90天以上">90天以上</option>
             </select>
           </div>
-          
+
           <div class="form-group" style="display: flex; align-items: flex-end; gap: 10px;">
-            <button 
-              type="submit" 
-              class="button" 
-              style="width: 80px; height: 30px; padding: 0; border: none; box-sizing: border-box;"
+            <button
+                type="submit"
+                class="button"
+                style="width: 80px; height: 30px; padding: 0; border: none; box-sizing: border-box;"
             >
               搜索
             </button>
-            <button 
-              type="button"
-              @click="handleReset"
-              class="button" 
-              style="width: 80px; height: 30px; padding: 0; border: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-decoration: none; color: white !important;"
+            <button
+                type="button"
+                @click="handleReset"
+                class="button"
+                style="width: 80px; height: 30px; padding: 0; border: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-decoration: none; color: white !important;"
             >
               重置
             </button>
           </div>
         </div>
       </form>
-      
+
       <!-- 加载状态 -->
       <div v-if="loading" class="text-center" style="padding: 40px;">
         <div class="spinner-border" role="status">
@@ -69,7 +72,7 @@
         </div>
         <p class="mt-2">正在加载数据...</p>
       </div>
-      
+
       <!-- 错误状态 -->
       <div v-else-if="error" class="text-center" style="padding: 40px;">
         <div class="alert alert-danger">
@@ -78,30 +81,32 @@
           <button @click="fetchInventoryData" class="button">重新加载</button>
         </div>
       </div>
-      
+
       <!-- 结果显示 -->
       <div v-else class="results">
         <div class="summary">
           <h3>找到 {{ totalCount }} 个SKU (按7天销量降序排列)</h3>
           <p class="text-muted">显示每个SKU中7天销量最高的记录，点击\"查看详情\"展开该SKU的所有记录</p>
-          
+
           <!-- 动销率统计 -->
-          <div style="margin-top: 15px; padding: 10px; background-color: #e8f5e8; border-radius: 5px; border-left: 4px solid #28a745;">
+          <div
+              style="margin-top: 15px; padding: 10px; background-color: #e8f5e8; border-radius: 5px; border-left: 4px solid #28a745;">
             <strong>📊 动销率统计：</strong>
             <span style="color: #28a745; font-weight: bold; font-size: 16px;">{{ salesTurnoverRate }}%</span>
             <span style="color: #6c757d; margin-left: 10px;">
               (动销SKU: {{ activeSku }} / 有效SKU: {{ validSku }})
             </span>
             <br>
-            <small style="color: #6c757d;">动销SKU定义：7天或28天内有销售记录的SKU | 有效SKU：有销售记录或有仓位库存的SKU</small>
+            <small style="color: #6c757d;">动销SKU定义：7天或28天内有销售记录的SKU |
+              有效SKU：有销售记录或有仓位库存的SKU</small>
           </div>
         </div>
-        
+
         <!-- 无数据提示 -->
         <div v-if="skuGroups.length === 0" class="text-center" style="padding: 40px;">
           <p class="text-muted">暂无数据</p>
         </div>
-        
+
         <!-- SKU分组列表 -->
         <div v-for="item in skuGroups" :key="item.sku_number" class="sku-group">
           <div class="sku-header">
@@ -110,10 +115,10 @@
                 <strong>{{ item.sku_number }}</strong>
                 - {{ item.chinese_name }}
                 <span class="badge">{{ item.warehouse_count }} 个仓库</span>
-                <button 
-                  @click="viewDetails(item.sku_number)"
-                  class="button" 
-                  style="margin-left: 10px; color: white !important;"
+                <button
+                    @click="viewDetails(item.sku_number)"
+                    class="button"
+                    style="margin-left: 10px; color: white !important;"
                 >
                   查看所有仓库详情
                 </button>
@@ -125,7 +130,7 @@
                 <span class="text-muted">28天平均销量: {{ item.avg_28_days_sales }}</span>
               </p>
             </div>
-            
+
             <!-- SKU统计数据 -->
             <div class="sku-stats">
               <div class="stat-item">
@@ -157,10 +162,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import {onMounted, ref} from 'vue'
+import {useRouter} from 'vue-router'
 // 修改：使用djangoRequest而不是axios
-import { djangoRequest } from '@utils/request.ts'
 
 const router = useRouter()
 
@@ -184,23 +188,23 @@ const searchParams = ref({
 const fetchInventoryData = async () => {
   loading.value = true
   error.value = ''
-  
+
   try {
-    
-    const response = await djangoRequest.get('/inventory/api/mabang/', {
+
+    const response = await request.get('/inventory/api/mabang/', {
       params: searchParams.value
     })
-    
-    
+
+
     if (response.data && response.data.code === 200) {
       const data = response.data.data
       skuGroups.value = data.sku_groups || []
       totalCount.value = data.total_count || 0
-      
-      
+
+
       const turnoverData = data.sales_turnover_rate || {}
       salesTurnoverRate.value = turnoverData.weekly_rate || 0
-      
+
       activeSku.value = data.active_sku || 0
       validSku.value = data.valid_sku || 0
     } else {

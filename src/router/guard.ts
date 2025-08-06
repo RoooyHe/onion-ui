@@ -5,7 +5,7 @@ import {useMenuStore} from '@/store/menu'
 import {useUserStore} from '@/store/user'
 import NProgress from 'nprogress'
 import {addDynamicRoutes} from './router-utils'
-import {getToken} from '@/utils/auth'
+import {getToken, removeToken} from '@/utils/auth'
 
 // 白名单路由
 const whiteList: string[] = ['/login', '/404']
@@ -108,7 +108,25 @@ export const setupAuthGuard = (router: Router): void => {
                 }
             }
 
-            // 5. 已登录且已加载菜单，正常通行
+            // 5. 检查路由权限
+            if (to.meta && to.meta.permissions) {
+                const requiredPermissions = to.meta.permissions as string[]
+                const userPermissions = userStore.getPermissions
+                
+                // 检查用户是否拥有所需的权限
+                const hasPermission = requiredPermissions.some(permission => 
+                    userPermissions.includes(permission)
+                )
+                
+                if (!hasPermission) {
+                    console.log('❌ 用户没有权限访问此页面，重定向到403页面')
+                    next('/403')
+                    NProgress.done()
+                    return
+                }
+            }
+
+            // 6. 已登录且已加载菜单，正常通行
             console.log('✅ 已登录且菜单已加载，正常通行')
             next()
 

@@ -105,5 +105,3 @@ const handleLogin = async (): Promise<void> => {
   })
 }
 </script>
-
-<!-- 样式已移至全局组件样式文件 components.scss -->

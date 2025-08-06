@@ -81,7 +81,6 @@ import MenuItem from './MenuItem.vue'
 import {useUserStore} from '@store/user'
 import {useMenuStore} from '@store/menu'
 import {CaretBottom, HomeFilled} from '@element-plus/icons-vue'
-import {addDynamicRoutes} from "@/router/router-utils";
 import {localStore} from "@/utils";
 
 const router = useRouter()
@@ -228,35 +227,6 @@ const closeAllTags = () => {
 
 // 修改 MainLayout.vue 中的 onMounted 部分
 onMounted(async () => {
-  try {
-    // 只在菜单未加载时才加载，避免重复请求
-    if (!menuStore.menuTree || menuStore.menuTree.length === 0) {
-      console.log('📦 MainLayout: 首次加载菜单树...')
-      // 获取菜单树
-      const menuTree = await menuStore.fetchMenuTree()
-      console.log('📋 MainLayout: 菜单树数据:', JSON.parse(JSON.stringify(menuTree)))
-
-      // 添加动态路由
-      addDynamicRoutes(menuTree)
-      console.log('🛣️ MainLayout: 当前路由表:', router.getRoutes())
-    } else {
-      console.log('💾 MainLayout: 菜单已存在，跳过加载')
-      // 如果菜单已存在，直接使用现有数据添加路由
-      addDynamicRoutes(menuStore.menuTree)
-    }
-
-    // 如果当前路由不是已注册的，跳转到第一个有效菜单
-    if (!router.hasRoute(route.name)) {
-      // 找到第一个 type=2 的页面菜单
-      const firstMenu = menuStore.flatMenus?.find(m => m.type === 2 && m.path)
-      if (firstMenu) {
-        console.log('🏠 跳转到第一个有效菜单:', firstMenu.path)
-        await router.replace(firstMenu.path)
-      }
-    }
-  } catch (error) {
-    console.error('❌ MainLayout: 初始化菜单失败:', error)
-  }
 })
 
 /**
@@ -282,15 +252,14 @@ const onMenuSelect = (path) => {
 
   if (routeExists) {
     // 使用replace而不是push可以减少浏览器历史记录堆积
-    router.replace(normalizedPath).catch(error => {
+    router.push(normalizedPath).catch(error => {
       console.error('导航失败:', error)
       // 回退到首页
       router.push('/home')
     })
   } else {
     console.warn('路由不存在:', normalizedPath)
-    // 尝试刷新动态路由
-    menuStore.generateRoutes()
+
     // 延迟重试
     setTimeout(() => {
       router.push(normalizedPath).catch(() => router.push('/home'))

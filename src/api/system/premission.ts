@@ -63,7 +63,7 @@ export function movePermission(data: MovePermissionParams): Promise<BaseResponse
     })
 }
 
-export function pagePermission(): Promise<PageResponse<PermissionItem>> {
+export function pagePermission(): Promise<BaseResponse<PageResponse<PermissionItem>>> {
     return request({
         url: '/api/v1/sys/perm/page',
         method: 'get'
@@ -74,7 +74,8 @@ export function assignPermissions(param: assignMissionParam): Promise<BaseRespon
     return request({
         url: '/api/v1/sys/perm/assignPermissions',
         method: 'post',
-        param
+        params: {roleId: param.roleId},
+        data: param.permIds
     })
 }
 
@@ -82,7 +83,7 @@ export function rolePerms(roleId: number): Promise<BaseResponse<PermissionItem[]
     return request({
         url: '/api/v1/sys/perm/rolePerms',
         method: 'get',
-        roleId
+        params: {roleId}
     })
 }
 

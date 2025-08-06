@@ -33,6 +33,6 @@ export interface MovePermissionParams {
 }
 
 export interface assignMissionParam {
-    id: number
-    permIds: number[]
+    roleId: number
+    permIds: string
 }

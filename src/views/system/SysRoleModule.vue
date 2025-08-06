@@ -227,12 +227,12 @@
           </el-button>
         </div>
         <el-tree
-            :data="permList"
+            ref="permTreeRef"
+            :data="permTreeData"
             node-key="id"
             show-checkbox
             :default-checked-keys="selectedPermIds"
             :props="treeProps"
-            ref="permTreeRef"
             check-strictly
             :filter-node-method="filterPermNode"
             highlight-current
@@ -271,14 +271,13 @@
 </template>
 
 <script setup lang="ts">
-import {computed, nextTick, onMounted, reactive, ref} from 'vue'
-import type {FormRules} from 'element-plus'
-import {ElMessage, ElMessageBox,} from 'element-plus'
+import {computed, nextTick, onMounted, reactive, ref, watch} from 'vue'
+import {type ElForm, ElMessage, ElMessageBox, ElTree, type FormRules} from 'element-plus'
 import {Plus, Refresh, Search} from '@element-plus/icons-vue'
-import {addRole, deleteRole, rolePage} from '@/api/system/role.ts' // 修正导入路径
-import {assignPermissions, listPermissions, rolePerms} from '@/api/system/premission.ts' // 修正导入路径
-import type {PermissionItem} from '@/types/system/permission.ts' // 添加类型定义
-import type {RoleItem} from '@/types/system/role.ts'
+import {addRole, deleteRole, rolePage} from '@/api/system/role.ts'
+import {assignPermissions, rolePerms, treePermissions} from '@/api/system/premission.ts'
+import type {PermissionItem} from '@/types/system/permission.ts'
+import type {Role} from '@/types/system/role.ts'
 
 // ========== 类型定义 ==========
 interface FormInstanceType extends InstanceType<typeof ElForm> {
@@ -288,7 +287,7 @@ interface FormInstanceType extends InstanceType<typeof ElForm> {
 }
 
 // ========== 响应式数据 ==========
-const roleList2 = ref<RoleItem[]>([])
+const roleList2 = ref<Role[]>([])
 const loading = ref(false)
 const submitting = ref(false)
 const assigning = ref(false)
@@ -332,10 +331,11 @@ const rules = computed<FormRules>(() => ({
 }))
 
 // ========== 权限分配相关 ==========
-const selectedRole = ref<RoleItem | null>(null)
+const selectedRole = ref<Role | null>(null)
 const permList = ref<PermissionItem[]>([])
+const permTreeData = ref<PermissionItem[]>([])  // 树形结构数据
 const selectedPermIds = ref<number[]>([])
-const permTreeRef = ref()
+const permTreeRef = ref<InstanceType<typeof ElTree>>()
 const permSearch = ref('')
 
 const treeProps = {
@@ -344,7 +344,7 @@ const treeProps = {
 }
 
 // ========== 工具函数 ==========
-const getRowKey = (row: RoleItem) => row.id
+const getRowKey = (row: Role) => row.id
 
 const formatDate = (date: string | Date) => {
   if (!date) return ''
@@ -376,6 +376,31 @@ const getPermTagType = (type: number): 'primary' | 'success' | 'warning' | '' =>
   return typeMap[type] || ''
 }
 
+// 构建树形结构
+const buildTree = (list: PermissionItem[]): PermissionItem[] => {
+  const map: Record<number, PermissionItem> = {}
+  const result: PermissionItem[] = []
+
+  // 初始化map
+  list.forEach(item => {
+    map[item.id!] = {...item, children: []}
+  })
+
+  // 构建树结构
+  list.forEach(item => {
+    if (item.parentId === 0 || !item.parentId) {
+      result.push(map[item.id!])
+    } else {
+      if (map[item.parentId!]) {
+        map[item.parentId!].children = map[item.parentId!].children || []
+        map[item.parentId!].children!.push(map[item.id!])
+      }
+    }
+  })
+
+  return result
+}
+
 // ========== API 方法 ==========
 /**
  * 获取角色列表
@@ -385,11 +410,12 @@ const fetchRoles = async () => {
   try {
     const params = {
       pageNum: pagination.pageNum,
-      pageSize: pagination.pageSize
+      pageSize: pagination.pageSize,
+      roleName: searchForm.roleName,
+      roleKey: searchForm.roleKey
     }
 
-
-    const response = await rolePage(params) // 修正调用方式
+    const response = await rolePage(params)
     if (response.code === 200) {
       roleList2.value = response.data.content || []
       pagination.total = response.data.totalElements || 0
@@ -463,7 +489,7 @@ const openAddDialog = () => {
 /**
  * 打开编辑对话框
  */
-const openEditDialog = (row: RoleItem) => {
+const openEditDialog = (row: Role) => {
   isEditMode.value = true
   dialogTitle.value = '编辑角色'
   Object.assign(form, {...row})
@@ -495,7 +521,7 @@ const handleSubmit = async () => {
     let response
 
 
-    response = await addRole(form) // 修正调用方式
+    response = await addRole(form)
 
 
     if (response.code === 200) {
@@ -515,7 +541,7 @@ const handleSubmit = async () => {
 /**
  * 删除角色
  */
-const handleDelete = (row: RoleItem) => {
+const handleDelete = (row: Role) => {
   ElMessageBox.confirm(
       `确定要删除角色 "${row.roleName}" 吗？此操作不可恢复！`,
       '删除确认',
@@ -526,9 +552,13 @@ const handleDelete = (row: RoleItem) => {
       }
   ).then(async () => {
     try {
-      const response = await deleteRole(row.id) // 修正调用方式
+      const response = await deleteRole(row.id!)
       if (response.code === 200) {
         ElMessage.success('删除成功')
+        // 如果删除的是当前页最后一条数据且不是第一页，则回到上一页
+        if (roleList2.value.length === 1 && pagination.pageNum > 1) {
+          pagination.pageNum--
+        }
         fetchRoles()
       } else {
         throw new Error(response.msg || '删除失败')
@@ -542,62 +572,41 @@ const handleDelete = (row: RoleItem) => {
   })
 }
 
-// ========== 权限分配相关方法 ==========
-/**
- * 构建树形结构
- */
-const buildTree = (list: PermissionItem[]): PermissionItem[] => {
-  const map: Record<number, PermissionItem> = {}
-  const tree: PermissionItem[] = []
-
-  // 初始化所有节点
-  list.forEach(item => {
-    map[item.id] = {...item, children: []}
-  })
-
-  // 构建树形结构
-  list.forEach(item => {
-    if (item.parentId && map[item.parentId]) {
-      map[item.parentId].children!.push(map[item.id])
-    } else {
-      tree.push(map[item.id])
-    }
-  })
-
-  return tree
-}
-
 /**
  * 打开分配权限对话框
  */
-const openAssignPermDialog = async (role: RoleItem) => {
+const openAssignPermDialog = async (role: Role) => {
   selectedRole.value = role
   assignPermDialogVisible.value = true
 
   try {
     // 获取所有权限
-    const permRes = await listPermissions() // 修正调用方式
+    const permRes = await treePermissions()
     if (permRes.code === 200) {
-      permList.value = buildTree(permRes.data)
+      permTreeData.value = permRes.data
     } else {
       throw new Error(permRes.msg || '获取权限列表失败')
     }
 
     // 获取角色已有权限
-    const rolePermRes = await rolePerms(role.id) // 修正调用方式
+    const rolePermRes = await rolePerms(role.id!) // 传入角色ID
     if (rolePermRes.code === 200) {
-      selectedPermIds.value = rolePermRes.data.map((p: PermissionItem) => p.id)
-      // 等待树渲染完成后设置选中
+      selectedPermIds.value = rolePermRes.data?.map((p: PermissionItem) => p.id!) || []
+
+      // 等待DOM更新后设置选中状态
       nextTick(() => {
-        permTreeRef.value?.setCheckedKeys(selectedPermIds.value)
+        if (permTreeRef.value) {
+          permTreeRef.value.setCheckedKeys(selectedPermIds.value)
+        }
       })
     } else {
       throw new Error(rolePermRes.msg || '获取角色权限失败')
     }
   } catch (error) {
-    ElMessage.error('获取权限数据失败')
+    ElMessage.error('获取权限数据失败: ' + (error as Error).message)
     console.error('获取权限数据失败:', error)
     permList.value = []
+    permTreeData.value = []
     selectedPermIds.value = []
   }
 }
@@ -623,14 +632,14 @@ const filterPermTree = () => {
  * 展开所有权限
  */
 const expandAllPerms = () => {
-  permTreeRef.value?.expandAll()
+  permTreeRef.value?.setExpandedKeys(permTreeData.value.map(item => item.id!))
 }
 
 /**
  * 折叠所有权限
  */
 const collapseAllPerms = () => {
-  permTreeRef.value?.collapseAll()
+  permTreeRef.value?.setExpandedKeys([])
 }
 
 /**
@@ -640,7 +649,9 @@ const handleAssignPermDialogClose = () => {
   assignPermDialogVisible.value = false
   permSearch.value = ''
   permList.value = []
+  permTreeData.value = []
   selectedPermIds.value = []
+  selectedRole.value = null
 }
 
 /**
@@ -651,9 +662,15 @@ const handleAssignPerms = async () => {
 
   try {
     assigning.value = true
-    const checkedKeys = permTreeRef.value?.getCheckedKeys() || []
+    const checkedKeys = permTreeRef.value?.getCheckedKeys() as number[] || []
 
-    const response = await assignPermissions({id: checkedKeys, permIds: selectedRole.value}) // 修正调用方式
+    // 确保传参格式正确
+    const params = {
+      roleId: selectedRole.value.id,
+      permIds: checkedKeys
+    }
+
+    const response = await assignPermissions(params)
 
     if (response.code === 200) {
       ElMessage.success('分配权限成功')
@@ -662,7 +679,7 @@ const handleAssignPerms = async () => {
       throw new Error(response.msg || '分配权限失败')
     }
   } catch (error) {
-    ElMessage.error('分配权限失败')
+    ElMessage.error('分配权限失败: ' + (error as Error).message)
     console.error('分配权限失败:', error)
   } finally {
     assigning.value = false
@@ -673,4 +690,63 @@ const handleAssignPerms = async () => {
 onMounted(() => {
   fetchRoles()
 })
+
+// ========== 监听搜索变化 ==========
+watch(permSearch, (newVal) => {
+  permTreeRef.value?.filter(newVal)
+})
 </script>
+
+<style scoped>
+.sys-role-module {
+  padding: 20px;
+}
+
+.role-card {
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.search-container {
+  margin-bottom: 20px;
+  padding: 20px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+}
+
+.role-name {
+  font-weight: 500;
+  color: #409eff;
+}
+
+.pagination-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.perm-node {
+  display: flex;
+  align-items: center;
+}
+
+.perm-label {
+  margin-right: 8px;
+}
+
+.perm-key {
+  color: #909399;
+  font-size: 12px;
+}
+</style>

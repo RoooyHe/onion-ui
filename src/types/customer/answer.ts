@@ -112,22 +112,6 @@ export interface QueryForm extends Partial<QueryParams> {
     dateRange?: [string, string]
 }
 
-// ==================== API响应 ====================
-export interface ApiResponse<T = any> {
-    /** 状态码 */
-    code: number
-    /** 消息 */
-    msg: string
-    /** 总数 */
-    total?: number
-    /** 列表数据 */
-    rows?: T[]
-    /** 单条数据 */
-    data?: T
-    /** 时间戳 */
-    timestamp?: number
-}
-
 // ==================== 操作参数 ====================
 export interface AnswerParams {
     /** 询价ID */

@@ -50,7 +50,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { djangoRequest } from '@utils/request.ts'
 import * as echarts from 'echarts'
 import { useRouter } from 'vue-router'
 
@@ -137,7 +136,7 @@ const initChart = () => {
 // 加载数据
 const loadData = async () => {
   try {
-    const response = await djangoRequest.get('/inventory/api/mabang-age/summary/')
+    const response = await request.get('/inventory/api/mabang-age/summary/')
     
     if (response.data.success) {
       dataDate.value = `数据截止日期：${response.data.latest_date}`
