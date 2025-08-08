@@ -414,7 +414,11 @@ class RequestManager {
 // 主请求实例（Vue后端）
 const mainRequest = new RequestManager({
     // 使用相对路径，让请求通过 Vite 代理
-    baseURL: import.meta.env.MODE === 'development' ? '' : (import.meta.env.VITE_API_BASE_URL || '/api/v1')
+    baseURL: import.meta.env.MODE === 'development' ? '' : (import.meta.env.VITE_API_BASE_URL || '/api')
+})
+const pyRequest = new RequestManager({
+    // 使用相对路径，让请求通过 Vite 代理
+    baseURL: import.meta.env.MODE === 'development' ? '' : (import.meta.env.VITE_API_DJANGO_URL || '/django-api')
 })
 
 // ==================== 创建兼容函数 ====================
@@ -436,12 +440,15 @@ function createCallableRequest(manager: RequestManager): any {
 
 // 创建可调用的请求实例
 const callableMainRequest = createCallableRequest(mainRequest)
+const callablePyRequest = createCallableRequest(pyRequest)
 
 // ==================== 导出 ====================
 export {
-    mainRequest,
     RequestManager,
+    mainRequest,
     callableMainRequest,
+    pyRequest,
+    callablePyRequest
 }
 
 // 默认导出可调用的实例，以兼容原有代码

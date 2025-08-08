@@ -118,6 +118,11 @@ export default defineConfig({
                 target: 'http://localhost:9199',
                 changeOrigin: true,
                 secure: false,
+            },
+            '/django-api': {
+                target: 'http://localhost:8099',
+                changeOrigin: true,
+                secure: false,
             }
         },
     },

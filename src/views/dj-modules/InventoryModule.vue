@@ -165,6 +165,7 @@
 import {onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 // 修改：使用djangoRequest而不是axios
+import callablePyRequest from '@utils/request'
 
 const router = useRouter()
 
@@ -191,13 +192,13 @@ const fetchInventoryData = async () => {
 
   try {
 
-    const response = await request.get('/inventory/api/mabang/', {
+    const response = await callablePyRequest.get('/inventory/api/mabang/', {
       params: searchParams.value
     })
 
 
     if (response.data && response.data.code === 200) {
-      const data = response.data.data
+      const data = response.data
       skuGroups.value = data.sku_groups || []
       totalCount.value = data.total_count || 0
 

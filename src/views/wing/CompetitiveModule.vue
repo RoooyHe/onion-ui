@@ -246,8 +246,8 @@
         </el-table-column>
         <el-table-column prop="conversionRate" label="转化率" width="100" sortable="custom" align="right">
           <template #default="scope">
-            <el-tag :type="getConversionRateType(scope.row.conversionRate)" size="small">
-              {{ formatPercentage(scope.row.conversionRate) }}
+            <el-tag :type="formatPresentColor(scope.row.conversionRate)" size="small">
+              {{ formatPercent(scope.row.conversionRate) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -303,7 +303,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref} from 'vue'
+import {onMounted, ref} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import {DataAnalysis, DataLine, Delete, Download, Loading, Refresh, Search, Star} from '@element-plus/icons-vue'
 import {useRouter} from 'vue-router'
@@ -312,7 +312,7 @@ import {exportCompetitiveWithImg, getCompetitivePage} from '@/api/wing/competiti
 import {tagRubbishBatch, tagSpareBatch} from '@/api/wing/rubbish'
 import type {Keyword} from "@/types/wing/keyword.ts"
 import type {Competitive, CompetitivePageQuery} from "@/types/wing/competitive.ts";
-import {formatDateTime} from "@/utils";
+import {formatDateTime, formatNumber, formatPercent, formatPresentColor} from "@/utils";
 
 // ========== 类型定义 ==========
 interface SearchForm {
@@ -356,30 +356,8 @@ const sortBy = ref<string | undefined>(undefined)
 const sortOrder = ref<string | undefined>(undefined)
 const exportLoading = ref(false)
 const exportProgress = ref(0)
-const defaultSort = {prop: 'createTime', order: 'descending'}
-
 const router = useRouter()
 
-// ========== 计算属性 ==========
-const hasSelectedRows = computed(() => selectedRows.value.length > 0)
-
-// ========== 工具函数 ==========
-const formatNumber = (num: number | null | undefined): string => {
-  if (num === null || num === undefined || isNaN(num)) return '-'
-  return num.toLocaleString()
-}
-
-const formatPercentage = (val: number | null | undefined): string => {
-  if (val === null || val === undefined || isNaN(val)) return '-'
-  return (val * 100).toFixed(2) + '%'
-}
-
-const getConversionRateType = (val: number | null | undefined): 'danger' | 'warning' | 'success' | '' => {
-  if (val === null || val === undefined || isNaN(val)) return ''
-  if (val < 0.02) return 'danger'
-  if (val < 0.05) return 'warning'
-  return 'success'
-}
 
 // ========== 关键词相关方法 ==========
 const fetchKeywordOptions = async (query: string) => {

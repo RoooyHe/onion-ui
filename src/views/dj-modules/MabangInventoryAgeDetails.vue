@@ -98,7 +98,7 @@ const goBack = () => {
 const loadDetailsData = async (bracket) => {
   loading.value = true
   try {
-    const response = await request.get('/inventory/api/mabang-age/details/', {
+    const response = await callablePyRequest.get('/inventory/api/mabang-age/details/', {
       params: { bracket }
     })
     

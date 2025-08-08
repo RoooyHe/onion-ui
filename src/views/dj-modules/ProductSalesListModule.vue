@@ -181,7 +181,7 @@ const fetchProductsData = async () => {
   try {
     console.log('Fetching products data...')
     
-    const response = await request.get('/sales/api/products-list/')
+    const response = await callablePyRequest.get('/sales/api/products-list/')
     console.log('Products API Response:', response.data)
     
     if (response.data.code === 200) {

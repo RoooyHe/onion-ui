@@ -136,7 +136,7 @@ const initChart = () => {
 // 加载数据
 const loadData = async () => {
   try {
-    const response = await request.get('/inventory/api/mabang-age/summary/')
+    const response = await callablePyRequest.get('/inventory/api/mabang-age/summary/')
     
     if (response.data.success) {
       dataDate.value = `数据截止日期：${response.data.latest_date}`

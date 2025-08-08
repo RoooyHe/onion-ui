@@ -30,9 +30,13 @@ export interface CategoriesProduct {
     attributeTypes?: string
 }
 
-export interface StatisticsData {
+export interface ProductStatistics {
     totalProducts: number
-    averageSales: number
+    totalSales: number
+    totalPv: number
     averageConversionRate: number
-    topBrand: string
+    avgRating: number
+    brandDistribution: Record<string, number>
+    vendorDistribution: Record<string, number>
+    deliveryMethodDistribution: Record<string, number>
 }

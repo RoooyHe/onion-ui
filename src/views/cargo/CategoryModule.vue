@@ -16,6 +16,14 @@
             <el-button type="success" @click="getAllDataByMq" :icon="Download">
               获取全量数据
             </el-button>
+            <el-button
+                type="info"
+                @click="goToReport"
+                :icon="DataAnalysis"
+                :disabled="selectedRows.length === 0"
+            >
+              查看报表
+            </el-button>
           </div>
         </div>
       </template>
@@ -159,6 +167,7 @@ import {
   saveCategory,
   updateCategory
 } from "@api/cargo/category"
+import router from "@/router";
 
 // ========== 类型定义 ==========
 interface SearchForm {
@@ -521,6 +530,15 @@ const getDataByMqHandler = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const goToReport = () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据查看报表')
+    return
+  }
+  const ids = selectedRows.value[0].categoryId
+  router.push({path: '/cate/statis', query: {categoryId: ids}})
 }
 
 // ========== 生命周期 ==========
