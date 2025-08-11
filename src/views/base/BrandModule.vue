@@ -6,12 +6,12 @@
           <span>品牌管理</span>
         </div>
       </template>
-      
+
       <!-- 搜索条件 -->
       <div class="search-form">
         <el-form :model="searchForm" inline>
           <el-form-item label="品牌名称">
-            <el-input v-model="searchForm.brandName" placeholder="请输入品牌名称" clearable />
+            <el-input v-model="searchForm.brandName" placeholder="请输入品牌名称" clearable/>
           </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="searchData">搜索</el-button>
@@ -22,8 +22,8 @@
 
       <!-- 数据表格 -->
       <el-table :data="tableData" height="500px" style="width: 100%; margin-top: 20px;" v-loading="loading">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="brandName" label="品牌名称" min-width="200" />
+        <el-table-column prop="id" label="ID" width="80"/>
+        <el-table-column prop="brandName" label="品牌名称" min-width="200"/>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="scope">
             <el-button size="small" @click="viewDetail(scope.row)">详情</el-button>
@@ -34,13 +34,13 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="pagination.pageNum"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
+            v-model:current-page="pagination.pageNum"
+            v-model:page-size="pagination.pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="pagination.total"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
         />
       </div>
     </el-card>
@@ -48,9 +48,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import {ref, onMounted} from 'vue'
+import {ElMessage} from 'element-plus'
 import request from '@utils/request.ts'
+import {brandPage} from "@api/base/brand";
 
 // 搜索表单
 const searchForm = ref({
@@ -77,11 +78,11 @@ const searchData = async () => {
       pageNum: pagination.value.pageNum - 1,
       pageSize: pagination.value.pageSize
     }
-    
-    const response = await request.get('/api/v1/wing/brand/page', { params })
-    if (response.data.code === 200) {
-      tableData.value = response.data.data.content
-      pagination.value.total = response.data.data.totalElements
+
+    const response = await brandPage({params})
+    if (response.code === 200) {
+      tableData.value = response.data.content
+      pagination.value.total = response.data.totalElements
     }
   } catch (error) {
     ElMessage.error('搜索失败')
@@ -93,7 +94,7 @@ const searchData = async () => {
 
 // 重置搜索
 const resetSearch = () => {
-  searchForm.value = { brandName: '' }
+  searchForm.value = {brandName: ''}
   pagination.value.pageNum = 1
   searchData()
 }
@@ -119,27 +120,3 @@ onMounted(() => {
   searchData()
 })
 </script>
-
-<style scoped>
-.brand-module {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.search-form {
-  margin-bottom: 20px;
-  padding: 20px;
-  background-color: #f8f9fa;
-  border-radius: 6px;
-}
-
-.pagination-container {
-  margin-top: 20px;
-  text-align: right;
-}
-</style> 

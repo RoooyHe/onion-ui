@@ -52,6 +52,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import { useRouter } from 'vue-router'
+import {Summary} from "@api/inventory/inventory";
 
 const router = useRouter()
 const chartContainer = ref(null)
@@ -136,13 +137,13 @@ const initChart = () => {
 // 加载数据
 const loadData = async () => {
   try {
-    const response = await callablePyRequest.get('/inventory/api/mabang-age/summary/')
+    const response = await Summary()
     
-    if (response.data.success) {
-      dataDate.value = `数据截止日期：${response.data.latest_date}`
+    if (response.data) {
+      dataDate.value = `数据截止日期：${response.latest_date}`
       
       // 处理图表数据
-      const chartData = response.data.data.map(item => ({
+      const chartData = response.data.map(item => ({
         name: item.name,
         value: item.value,
         bracket: item.bracket,
@@ -155,7 +156,7 @@ const loadData = async () => {
       chartOption.series[0].data = chartData
       chart.setOption(chartOption)
     } else {
-      ElMessage.error(response.data.message || '加载数据失败')
+      ElMessage.error(response.message || '加载数据失败')
     }
   } catch (error) {
     console.error('Error:', error)

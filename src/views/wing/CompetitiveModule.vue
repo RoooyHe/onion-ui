@@ -126,6 +126,17 @@
             />
           </el-form-item>
 
+          <el-form-item label="最低转化率">
+            <el-input-number
+                v-model="searchForm.minRate"
+                :min="0.01"
+                :step="0.01"
+                placeholder="0"
+                controls-position="right"
+                suffix="%"
+            />
+          </el-form-item>
+
           <el-form-item label="售价区间">
             <div class="price-range">
               <el-input
@@ -324,6 +335,7 @@ interface SearchForm {
   pvLast28Day: number | null
   minSalePrice: number | null
   maxSalePrice: number | null
+  minRate: number | null
 }
 
 // ========== 响应式数据 ==========
@@ -335,7 +347,8 @@ const searchForm = ref<SearchForm>({
   salesLast28d: null,
   pvLast28Day: null,
   minSalePrice: null,
-  maxSalePrice: null
+  maxSalePrice: null,
+  minRate: null
 })
 
 const dateRange = ref<string[]>([])
@@ -409,15 +422,28 @@ const searchData = async () => {
     // 处理搜索条件
     Object.keys(searchForm.value).forEach(key => {
       const value = (searchForm.value as any)[key]
-      if (value !== '' && value !== null && value !== undefined) {
-        // 处理数字类型
-        if (typeof value === 'number' && !isNaN(value)) {
+
+      // 过滤空值
+      if (value === '' || value === null || value === undefined) {
+        return
+      }
+
+      // 处理数字类型
+      if (typeof value === 'number' && !isNaN(value)) {
+        // 特殊处理百分比字段
+        if (key === 'minRate' && value > 0) {
+          // 将百分比转换为小数 (例如: 5% -> 0.05)
+          params[key] = parseFloat((value / 100).toFixed(4))
+        } else {
           params[key] = value
-        } else if (typeof value === 'string' && value.trim() !== '') {
-          params[key] = value.trim()
         }
       }
+      // 处理字符串类型
+      else if (typeof value === 'string' && value.trim() !== '') {
+        params[key] = value.trim()
+      }
     })
+
 
     // 处理日期范围
     if (dateRange.value && dateRange.value.length === 2) {

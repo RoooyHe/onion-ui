@@ -9,7 +9,7 @@
               <i class="fas fa-arrow-left"></i> 返回仪表盘
             </button>
           </div>
-          
+
           <div class="card shadow">
             <div class="card-header bg-white">
               <div class="d-flex justify-content-between align-items-center">
@@ -20,39 +20,39 @@
             <div class="card-body">
               <div class="table-responsive">
                 <el-table
-                  :data="tableData"
-                  v-loading="loading"
-                  stripe
-                  style="width: 100%"
-                  :default-sort="{prop: 'bracket_inventory', order: 'descending'}"
+                    :data="tableData"
+                    v-loading="loading"
+                    stripe
+                    style="width: 100%"
+                    :default-sort="{prop: 'bracket_inventory', order: 'descending'}"
                 >
-                  <el-table-column prop="sku" label="SKU编码" width="180" />
-                  <el-table-column prop="product_name" label="产品名称" min-width="200" />
-                  <el-table-column prop="warehouse" label="仓库" width="120" />
-                  <el-table-column 
-                    prop="bracket_inventory" 
-                    label="该区间库存数" 
-                    width="150"
-                    sortable
+                  <el-table-column prop="sku" label="SKU编码" width="180"/>
+                  <el-table-column prop="product_name" label="产品名称" min-width="200"/>
+                  <el-table-column prop="warehouse" label="仓库" width="120"/>
+                  <el-table-column
+                      prop="bracket_inventory"
+                      label="该区间库存数"
+                      width="150"
+                      sortable
                   >
                     <template #default="scope">
                       <strong class="text-primary">{{ scope.row.bracket_inventory }}</strong>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="total_inventory" label="总库存数" width="120" sortable />
+                  <el-table-column prop="total_inventory" label="总库存数" width="120" sortable/>
                 </el-table>
               </div>
-              
+
               <!-- 分页 -->
               <div class="d-flex justify-content-center mt-4" v-if="total > 0">
                 <el-pagination
-                  v-model:current-page="currentPage"
-                  v-model:page-size="pageSize"
-                  :page-sizes="[25, 50, 100, 200]"
-                  :total="total"
-                  layout="total, sizes, prev, pager, next, jumper"
-                  @size-change="handleSizeChange"
-                  @current-change="handleCurrentChange"
+                    v-model:current-page="currentPage"
+                    v-model:page-size="pageSize"
+                    :page-sizes="[25, 50, 100, 200]"
+                    :total="total"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    @size-change="handleSizeChange"
+                    @current-change="handleCurrentChange"
                 />
               </div>
             </div>
@@ -64,10 +64,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import {ref, onMounted} from 'vue'
+import {ElMessage} from 'element-plus'
 
-import { useRouter, useRoute } from 'vue-router'
+import {useRouter, useRoute} from 'vue-router'
+import {AgeDetail} from "@api/inventory/inventory";
 
 const router = useRouter()
 const route = useRoute()
@@ -98,13 +99,13 @@ const goBack = () => {
 const loadDetailsData = async (bracket) => {
   loading.value = true
   try {
-    const response = await callablePyRequest.get('/inventory/api/mabang-age/details/', {
-      params: { bracket }
+    const response = await AgeDetail({
+      params: {bracket}
     })
-    
-    if (response.data.success) {
-      tableData.value = response.data.data
-      total.value = response.data.total_count
+
+    if (response.data) {
+      tableData.value = response.data
+      total.value = response.total_count
       dataInfo.value = `数据截止：${response.data.latest_date} | 共 ${response.data.total_count} 条记录`
     } else {
       ElMessage.error(response.data.message || '加载数据失败')
@@ -121,12 +122,12 @@ const loadDetailsData = async (bracket) => {
 const handleSizeChange = (val) => {
   pageSize.value = val
   currentPage.value = 1
-  
+
 }
 
 const handleCurrentChange = (val) => {
   currentPage.value = val
-  
+
 }
 
 onMounted(() => {
@@ -136,11 +137,11 @@ onMounted(() => {
     router.push('/dj-modules/MabangInventoryAgeDashboard')
     return
   }
-  
+
 
   const bracketName = bracketNames[bracket] || bracket
   pageTitle.value = `'${bracketName}'库龄区间的SKU库存排行`
-  
+
   // 加载数据
   loadDetailsData(bracket)
 })

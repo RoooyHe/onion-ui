@@ -1,27 +1,42 @@
 <template>
   <div class="keyword-module">
-    <el-card>
+    <el-card class="main-card">
       <!-- 卡片头部 -->
       <template #header>
         <div class="card-header">
-          <span>关键词字典管理</span>
+          <div class="header-left">
+            <el-icon class="header-icon">
+              <DataLine/>
+            </el-icon>
+            <span class="card-title">关键词管理</span>
+          </div>
           <div class="action-buttons">
-            <el-button type="primary" @click="showDialog = true">
+            <el-button
+                type="primary"
+                @click="showDialog = true"
+            >
               新增关键词
             </el-button>
-            <el-button type="success" @click="importDialogVisible = true">
+            <el-button
+                type="success"
+                @click="importDialogVisible = true"
+            >
               导入Excel
             </el-button>
-            <el-button type="info" @click="exportTemplate">导出模板</el-button>
-            <el-button type="warning" @click="refreshTasks">刷新定时任务</el-button>
+            <el-button
+                type="info"
+                @click="exportTemplate"
+            >
+              导出模板
+            </el-button>
             <el-button type="primary" @click="getData">获取数据</el-button>
           </div>
         </div>
       </template>
 
       <!-- 搜索条件表单 -->
-      <div class="search-form">
-        <el-form :model="searchForm" inline>
+      <div class="search-wrapper">
+        <el-form :model="searchForm" @submit.prevent="searchData" :inline="true" label-width="100px">
           <el-form-item label="类型" style="width: 10%">
             <el-select v-model="searchForm.type" placeholder="请选择类型" clearable>
               <el-option label="关键词" :value="1"/>
@@ -56,8 +71,17 @@
       </div>
 
       <!-- 数据表格 -->
-      <el-table :data="tableData" height="500px" style="width: 100%; margin-top: 20px;" v-loading="loading"
-                @selection-change="handleSelectionChange">
+      <el-table
+          :data="tableData"
+          height="500px"
+          style="width: 100%; margin-top: 20px;"
+          v-loading="loading"
+          @selection-change="handleSelectionChange"
+          row-key="id"
+          :default-sort="{prop: 'id', order: 'descending'}"
+          border
+          stripe
+      >
         <el-table-column type="selection" width="55"/>
         <el-table-column prop="keyword" label="关键词内容" min-width="140"/>
         <el-table-column prop="linkKeyword" label="关联关键词" min-width="120"/>
@@ -78,14 +102,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="定时任务状态" width="120">
-          <template #default="scope">
-            <el-tag :type="scope.row.taskRunning ? 'success' : 'info'" size="small">
-              {{ scope.row.taskRunning ? '运行中' : '未运行' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="160"/>
+        <el-table-column prop="createTime" label="创建时间" width="160" sortable/>
         <el-table-column prop="updateTime" label="更新时间" width="160"/>
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="scope">
@@ -171,11 +188,12 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import request from '@utils/request.ts'
-import {getRunningTasks, keywordAdd, keywordDelete, keywordImport, keywordList, keywordPage} from "@api/wing/keyword";
+import {keywordAdd, keywordDelete, keywordImport, keywordList, keywordPage} from "@api/wing/keyword";
+import {DataLine} from "@element-plus/icons-vue";
+import {getCompetitiveMultiData} from "@api/wing/competitive.ts";
 
 // ===================== 响应式数据 =====================
 const importDialogVisible = ref(false)
@@ -249,26 +267,12 @@ const handleImport = async (option) => {
     if (response.success) {
       ElMessage.success('导入成功');
       importDialogVisible.value = false;
-      searchData();
+      await searchData();
     } else {
       ElMessage.error(response.message || '导入失败');
     }
   } catch (e) {
     ElMessage.error('上传异常');
-  }
-};
-const refreshTasks = async () => {
-  try {
-    const response = await refreshTasks();
-    if (response.success) {
-      ElMessage.success('定时任务已刷新');
-      searchData();
-    } else {
-      ElMessage.error(response.message || '刷新失败');
-    }
-  } catch (error) {
-    ElMessage.error('请求异常');
-    console.error('刷新任务失败:', error);
   }
 };
 // 搜索数据
@@ -287,7 +291,6 @@ const searchData = async () => {
     if (response.success) {
       tableData.value = response.data.content;
       pagination.value.total = response.data.totalElements;
-      await getTaskStatus();
     } else {
       ElMessage.error(response.message || '获取数据失败');
     }
@@ -296,20 +299,6 @@ const searchData = async () => {
     console.error('分页查询失败:', error);
   } finally {
     loading.value = false;
-  }
-};
-
-const getTaskStatus = async () => {
-  try {
-    const response = await getRunningTasks();
-    if (response.success) {
-      const runningTaskIds = new Set(response.data); // 假设后端返回 string[] ID 列表
-      tableData.value.forEach((item) => {
-        item.taskRunning = runningTaskIds.has(String(item.id));
-      });
-    }
-  } catch (error) {
-    console.warn('获取任务状态失败:', error);
   }
 };
 
@@ -347,7 +336,7 @@ const deleteItem = async (row) => {
     const response = await keywordDelete(row.id);
     if (response.success) {
       ElMessage.success('删除成功');
-      searchData();
+      await searchData();
     } else {
       ElMessage.error(response.message || '删除失败');
     }
@@ -370,7 +359,7 @@ const saveItem = async () => {
     if (response.success) {
       ElMessage.success('保存成功');
       showDialog.value = false;
-      searchData();
+      await searchData();
     } else {
       ElMessage.error(response.message || '保存失败');
     }
@@ -417,9 +406,6 @@ const exportTemplate = async () => {
 };
 // 自动化配置选项
 const cronOptions = [
-  {label: '每3天', value: 'EVERY_3_DAYS'},
-  {label: '每5天', value: 'EVERY_5_DAYS'},
-  {label: '每7天', value: 'EVERY_7_DAYS'},
   {label: '每周一', value: 'EVERY_MONDAY'},
   {label: '每周二', value: 'EVERY_TUESDAY'},
   {label: '每周三', value: 'EVERY_WEDNESDAY'},
@@ -441,12 +427,12 @@ const getData = async () => {
   }
   const keywords = selectedRows.value.map(row => row.keyword)
   try {
-    const response = await request.post('/api/v1/wing/pk/multiData', {
-      keywords
-    })
+    const response = await getCompetitiveMultiData(
+        keywords
+    )
     if (response.data.code === 200) {
       ElMessage.success('数据获取成功')
-      searchData()
+      await searchData()
     }
   } catch (error) {
     ElMessage.error('数据获取失败')

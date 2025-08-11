@@ -269,7 +269,7 @@ const updateCharts = () => {
 const loadDetailData = async (sku) => {
   loading.value = true
   try {
-    const response = await callablePyRequest.get(`/inventory/mabang/${sku}/`)
+    const response = await callablePyRequest.get(`/django-api/inventory/mabang/${sku}/`)
     
     if (response.data.code === 200) {
       const data = response.data.data

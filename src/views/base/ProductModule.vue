@@ -1,7 +1,8 @@
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import {ref, reactive, onMounted} from 'vue'
+import {ElMessage, ElMessageBox} from 'element-plus'
 import request from '@utils/request.ts'
+import {productPage} from "@api/base/product";
 
 // 分页数据
 const tableData = ref([])
@@ -43,21 +44,19 @@ const getProductList = async () => {
   loading.value = true
   try {
     // 构建请求参数
-    const params = { ...queryParams }
-    
+    const params = {...queryParams}
+
     // 添加排序参数
     if (sortBy.value && sortOrder.value) {
       params.sort = `${sortBy.value},${sortOrder.value}`
     }
-    
-    const res = await request.get('/api/v1/wing/product/page', {
-      params: params
-    })
-    if (res.data.code === 200) {
-      tableData.value = res.data.data.content
-      total.value = res.data.data.totalElements
+
+    const res = await productPage(params)
+    if (res.code === 200) {
+      tableData.value = res.data.content
+      total.value = res.data.totalElements
     } else {
-      ElMessage.error(res.data.message || '获取商品列表失败')
+      ElMessage.error(res.message || '获取商品列表失败')
     }
   } catch (error) {
     console.error('获取商品列表失败', error)
@@ -112,7 +111,7 @@ const submitForm = async () => {
     ElMessage.warning('请输入商品名称')
     return
   }
-  
+
   formLoading.value = true
   try {
     const res = await request.post('/api/v1/wing/product', formData)
@@ -150,7 +149,8 @@ const handleDelete = (row) => {
       console.error('删除失败', error)
       ElMessage.error('删除失败')
     }
-  }).catch(() => {})
+  }).catch(() => {
+  })
 }
 
 // 批量删除
@@ -159,7 +159,7 @@ const handleBatchDelete = () => {
     ElMessage.warning('请选择要删除的商品')
     return
   }
-  
+
   ElMessageBox.confirm(`确认删除选中的${multipleSelection.value.length}个商品吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -180,7 +180,8 @@ const handleBatchDelete = () => {
       console.error('批量删除失败', error)
       ElMessage.error('批量删除失败')
     }
-  }).catch(() => {})
+  }).catch(() => {
+  })
 }
 
 // 选择行变化
@@ -214,7 +215,7 @@ const handleSizeChange = (val) => {
 // 注意：handleCurrentChange 已被 updateCurrentPage 替代
 
 // 排序事件
-const handleSortChange = ({ prop, order }) => {
+const handleSortChange = ({prop, order}) => {
   sortBy.value = prop
   sortOrder.value = order === 'ascending' ? 'ASC' : order === 'descending' ? 'DESC' : undefined
   getProductList()
@@ -247,7 +248,8 @@ onMounted(() => {
           <span>商品数据管理</span>
           <div class="action-buttons">
             <el-button type="primary" @click="handleAdd">添加</el-button>
-            <el-button type="danger" @click="handleBatchDelete" :disabled="multipleSelection.length === 0">批量删除</el-button>
+            <el-button type="danger" @click="handleBatchDelete" :disabled="multipleSelection.length === 0">批量删除
+            </el-button>
             <el-button type="success" @click="importDialogVisible = true">导入Excel</el-button>
           </div>
         </div>
@@ -257,10 +259,10 @@ onMounted(() => {
       <div class="search-form">
         <el-form :model="queryParams" inline>
           <el-form-item label="商品名称">
-            <el-input v-model="queryParams.productName" placeholder="请输入商品名称" clearable />
+            <el-input v-model="queryParams.productName" placeholder="请输入商品名称" clearable/>
           </el-form-item>
           <el-form-item label="关键词">
-            <el-input v-model="queryParams.keyword" placeholder="请输入关键词" clearable />
+            <el-input v-model="queryParams.keyword" placeholder="请输入关键词" clearable/>
           </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -268,23 +270,23 @@ onMounted(() => {
           </el-form-item>
         </el-form>
       </div>
-    
+
       <!-- 表格区域 -->
       <el-table
-        v-loading="loading"
-        :data="tableData"
-        height="500px"
-        style="width: 100%; margin-top: 20px;"
-        @selection-change="handleSelectionChange"
-        @sort-change="handleSortChange"
-        border
-        stripe
+          v-loading="loading"
+          :data="tableData"
+          height="500px"
+          style="width: 100%; margin-top: 20px;"
+          @selection-change="handleSelectionChange"
+          @sort-change="handleSortChange"
+          border
+          stripe
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="productId" label="ID" width="80" sortable="custom" />
-        <el-table-column prop="productName" label="商品名称" min-width="200" show-overflow-tooltip sortable="custom" />
-        <el-table-column prop="keyword" label="关键词" min-width="150" show-overflow-tooltip sortable="custom" />
-        <el-table-column prop="createTime" label="创建时间" width="180" sortable="custom" />
+        <el-table-column type="selection" width="55"/>
+        <el-table-column prop="productId" label="ID" width="80" sortable="custom"/>
+        <el-table-column prop="productName" label="商品名称" min-width="200" show-overflow-tooltip sortable="custom"/>
+        <el-table-column prop="keyword" label="关键词" min-width="150" show-overflow-tooltip sortable="custom"/>
+        <el-table-column prop="createTime" label="创建时间" width="180" sortable="custom"/>
         <el-table-column label="操作" width="180" fixed="right">
           <template #default="scope">
             <el-button type="primary" size="small" @click="handleEdit(scope.row)">编辑</el-button>
@@ -292,38 +294,38 @@ onMounted(() => {
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="queryParams.size"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          @size-change="handleSizeChange"
-          @current-change="updateCurrentPage"
-          background
-          small
-          style="width: 100%;"
+            v-model:current-page="currentPage"
+            v-model:page-size="queryParams.size"
+            :page-sizes="[10, 20, 50, 100]"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="total"
+            @size-change="handleSizeChange"
+            @current-change="updateCurrentPage"
+            background
+            small
+            style="width: 100%;"
         />
       </div>
-    
+
     </el-card>
 
     <!-- 添加/编辑对话框 -->
     <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="500px"
-      destroy-on-close
+        v-model="dialogVisible"
+        :title="dialogTitle"
+        width="500px"
+        destroy-on-close
     >
       <el-form :model="formData" label-width="100px">
         <el-form-item label="商品名称" required>
-          <el-input v-model="formData.productName" placeholder="请输入商品名称" />
+          <el-input v-model="formData.productName" placeholder="请输入商品名称"/>
         </el-form-item>
         <el-form-item label="关键词">
-          <el-input v-model="formData.keyword" placeholder="请输入关键词" />
+          <el-input v-model="formData.keyword" placeholder="请输入关键词"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -333,22 +335,22 @@ onMounted(() => {
         </span>
       </template>
     </el-dialog>
-    
+
     <!-- 导入对话框 -->
     <el-dialog
-      v-model="importDialogVisible"
-      title="导入商品数据"
-      width="500px"
+        v-model="importDialogVisible"
+        title="导入商品数据"
+        width="500px"
     >
       <el-upload
-        class="upload-demo"
-        :action="uploadUrl"
-        :headers="uploadHeaders"
-        :on-success="handleImportSuccess"
-        :on-error="handleImportError"
-        :before-upload="() => importLoading = true"
-        accept=".xlsx, .xls"
-        :show-file-list="true"
+          class="upload-demo"
+          :action="uploadUrl"
+          :headers="uploadHeaders"
+          :on-success="handleImportSuccess"
+          :on-error="handleImportError"
+          :before-upload="() => importLoading = true"
+          accept=".xlsx, .xls"
+          :show-file-list="true"
       >
         <el-button type="primary">点击上传</el-button>
         <template #tip>
@@ -360,28 +362,3 @@ onMounted(() => {
     </el-dialog>
   </div>
 </template>
-
-<style scoped>
-/* 产品模块特定样式 */
-.product-module {
-  padding: 0;
-}
-
-/* 表格样式优化 */
-.el-table td {
-  padding: 0 !important;
-  border: none !important;
-}
-
-/* 上传组件样式 */
-.upload-demo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.el-upload__tip {
-  margin-top: 10px;
-  color: #606266;
-}
-</style>

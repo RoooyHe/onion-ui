@@ -50,6 +50,7 @@ export interface CompetitivePageQuery extends PageParams {
     minSalePrice?: number;
     maxSalePrice?: number;
     onlyLatest?: boolean;
+    minRate: number
 }
 
 export interface SearchBody {

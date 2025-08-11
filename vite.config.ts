@@ -1,5 +1,5 @@
 // vite.config.ts
-import {defineConfig} from 'vite'
+import {defineConfig, loadEnv} from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import {resolve} from 'path'
@@ -15,153 +15,161 @@ import compression from 'vite-plugin-compression'
 import {visualizer} from 'rollup-plugin-visualizer'
 
 // 简化配置，直接导出而不用回调函数
-export default defineConfig({
-    base: './',
+export default defineConfig(({mode}) => {
+    // 加载环境变量 - 这是正确的方式
+    const env = loadEnv(mode, process.cwd(), '')
 
-    plugins: [
-        vue(),
-        vueJsx(),
-        vueSetupExtend(),
+    const VITE_API_BASE_URL = env.VITE_API_BASE_URL || 'http://localhost:8000'
+    const VITE_DJANGO_BASE_URL = env.VITE_DJANGO_BASE_URL || 'http://localhost:8001'
+    return {
+        base: './',
 
-        // 自动导入
-        AutoImport({
-            imports: ['vue', 'vue-router', 'pinia'],
-            resolvers: [
-                ElementPlusResolver(),
-                IconsResolver({
-                    prefix: 'Icon',
-                }),
-            ],
-            dts: './src/types/auto-imports.d.ts',
-            dirs: [
-                './src/composable',
-                './src/utils',
-                './src/store',
-            ],
-        }),
+        plugins: [
+            vue(),
+            vueJsx(),
+            vueSetupExtend(),
 
-        // 组件自动导入
-        Components({
-            resolvers: [
-                ElementPlusResolver({
-                    importStyle: 'sass',
-                }),
-                IconsResolver({
-                    enabledCollections: ['ep'],
-                }),
-            ],
-            dts: './src/types/components.d.ts',
-            dirs: [
-                './src/components',
-            ],
-        }),
+            // 自动导入
+            AutoImport({
+                imports: ['vue', 'vue-router', 'pinia'],
+                resolvers: [
+                    ElementPlusResolver(),
+                    IconsResolver({
+                        prefix: 'Icon',
+                    }),
+                ],
+                dts: './src/types/auto-imports.d.ts',
+                dirs: [
+                    './src/composable',
+                    './src/utils',
+                    './src/store',
+                ],
+            }),
 
-        Icons({
-            autoInstall: true,
-        }),
+            // 组件自动导入
+            Components({
+                resolvers: [
+                    ElementPlusResolver({
+                        importStyle: 'sass',
+                    }),
+                    IconsResolver({
+                        enabledCollections: ['ep'],
+                    }),
+                ],
+                dts: './src/types/components.d.ts',
+                dirs: [
+                    './src/components',
+                ],
+            }),
 
-        UnoCSS(),
-        mkcert(),
+            Icons({
+                autoInstall: true,
+            }),
 
-        // 生产环境插件
-        compression({
-            algorithm: 'gzip',
-            ext: '.gz',
-        }),
+            UnoCSS(),
+            mkcert(),
 
-        visualizer({
-            filename: 'dist/stats.html',
-            open: true,
-            gzipSize: true,
-            brotliSize: true,
-        }),
-    ],
+            // 生产环境插件
+            compression({
+                algorithm: 'gzip',
+                ext: '.gz',
+            }),
 
-    resolve: {
-        alias: {
-            '@': resolve(__dirname, 'src'),
-            '@api': resolve(__dirname, 'src/api'),
-            '@assets': resolve(__dirname, 'src/assets'),
-            '@components': resolve(__dirname, 'src/components'),
-            '@composable': resolve(__dirname, 'src/composable'),
-            '@layout': resolve(__dirname, 'src/layout'),
-            '@router': resolve(__dirname, 'src/router'),
-            '@store': resolve(__dirname, 'src/store'),
-            '@styles': resolve(__dirname, 'src/styles'),
-            '@utils': resolve(__dirname, 'src/utils'),
-            '@views': resolve(__dirname, 'src/views'),
-        },
-        extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
-    },
+            visualizer({
+                filename: 'dist/stats.html',
+                open: true,
+                gzipSize: true,
+                brotliSize: true,
+            }),
+        ],
 
-    css: {
-        preprocessorOptions: {
-            scss: {
-                additionalData: `@use "@/styles/variables.scss" as *;`,
+        resolve: {
+            alias: {
+                '@': resolve(__dirname, 'src'),
+                '@api': resolve(__dirname, 'src/api'),
+                '@assets': resolve(__dirname, 'src/assets'),
+                '@components': resolve(__dirname, 'src/components'),
+                '@composable': resolve(__dirname, 'src/composable'),
+                '@layout': resolve(__dirname, 'src/layout'),
+                '@router': resolve(__dirname, 'src/router'),
+                '@store': resolve(__dirname, 'src/store'),
+                '@styles': resolve(__dirname, 'src/styles'),
+                '@utils': resolve(__dirname, 'src/utils'),
+                '@views': resolve(__dirname, 'src/views'),
+                '@config': resolve(__dirname, 'src/config'),
             },
+            extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
         },
-        devSourcemap: true,
-    },
 
-    server: {
-        host: '0.0.0.0',
-        port: 7777,
-        open: true,
-        //https: false,
-        proxy: {
-            '/api': {
-                target: 'http://localhost:9199',
-                changeOrigin: true,
-                secure: false,
-            },
-            '/auth': {
-                target: 'http://localhost:9199',
-                changeOrigin: true,
-                secure: false,
-            },
-            '/django-api': {
-                target: 'http://localhost:8099',
-                changeOrigin: true,
-                secure: false,
-            }
-        },
-    },
-
-    build: {
-        outDir: 'dist',
-        assetsDir: 'static',
-        sourcemap: false,
-        minify: 'terser',
-        terserOptions: {
-            compress: {
-                drop_console: true,
-                drop_debugger: true,
-            },
-        },
-        rollupOptions: {
-            output: {
-                chunkFileNames: 'static/js/[name]-[hash].js',
-                entryFileNames: 'static/js/[name]-[hash].js',
-                assetFileNames: 'static/[ext]/[name]-[hash].[ext]',
-                manualChunks: {
-                    vue: ['vue', 'vue-router', 'pinia'],
-                    elementPlus: ['element-plus'],
-                    echarts: ['echarts'],
-                    utils: ['axios'],
+        css: {
+            preprocessorOptions: {
+                scss: {
+                    additionalData: `@use "@/styles/variables.scss" as *;`,
                 },
             },
+            devSourcemap: true,
         },
-        chunkSizeWarningLimit: 2000,
-    },
 
-    optimizeDeps: {
-        include: [
-            'vue',
-            'vue-router',
-            'pinia',
-            'axios',
-            'element-plus',
-            'echarts',
-        ],
-    },
+        server: {
+            host: '0.0.0.0',
+            port: parseInt(env.VITE_PORT) || 7777,
+            open: true,
+            //https: false,
+            proxy: {
+                '/api': {
+                    target: VITE_API_BASE_URL || 'http://localhost:9199',
+                    changeOrigin: true,
+                    secure: false,
+                },
+                '/auth': {
+                    target: VITE_API_BASE_URL || 'http://localhost:9199',
+                    changeOrigin: true,
+                    secure: false,
+                },
+                '/django-api': {
+                    target: VITE_DJANGO_BASE_URL || 'http://localhost:8099',
+                    changeOrigin: true,
+                    secure: false,
+                }
+            },
+        },
+
+        build: {
+            outDir: 'dist',
+            assetsDir: 'static',
+            sourcemap: false,
+            minify: 'terser',
+            terserOptions: {
+                compress: {
+                    drop_console: true,
+                    drop_debugger: true,
+                },
+            },
+            rollupOptions: {
+                output: {
+                    chunkFileNames: 'static/js/[name]-[hash].js',
+                    entryFileNames: 'static/js/[name]-[hash].js',
+                    assetFileNames: 'static/[ext]/[name]-[hash].[ext]',
+                    manualChunks: {
+                        vue: ['vue', 'vue-router', 'pinia'],
+                        elementPlus: ['element-plus'],
+                        echarts: ['echarts'],
+                        utils: ['axios'],
+                    },
+                },
+            },
+            chunkSizeWarningLimit: 2000,
+        },
+
+        optimizeDeps: {
+            include: [
+                'vue',
+                'vue-router',
+                'pinia',
+                'axios',
+                'element-plus',
+                'echarts',
+            ],
+        },
+    }
 })

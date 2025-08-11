@@ -2,7 +2,7 @@
 
 import type {Keyword, KeywordListQuery, KeywordPageQuery} from '@/types/wing/keyword';
 import type {BaseResponse, PageResponse} from '@/types/global';
-import request from '@/utils/request'; // 假设这是你们封装的 request 工具
+import request from '@/utils/request';
 
 
 /**

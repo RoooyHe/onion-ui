@@ -1,237 +1,331 @@
 <template>
-  <div id="content-main">
-    <div class="object-tools">
-      <button @click="goToProductList" class="button">返回产品列表</button>
-    </div>
-    
-    <h1>产品销量分析报告</h1>
-    
-    <div class="dashboard-grid" v-loading="loading">
-      <!-- 销量上升榜 -->
-      <div class="dashboard-card">
-        <h2>🚀 销量飙升榜 Top 10</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>产品名称</th>
-              <th>昨日销量</th>
-              <th>3天前销量</th>
-              <th class="trend-up">销量增幅</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="product in topRisingProducts" :key="product.sku">
-              <td>{{ product.product_name || product.sku }}</td>
-              <td>{{ product.yesterday_sales }}</td>
-              <td>{{ product.days_ago_3 }}</td>
-              <td class="trend-up">+{{ product.sales_difference }}</td>
-            </tr>
-            <tr v-if="topRisingProducts.length === 0">
-              <td colspan="4">暂无明显上升的产品。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+  <div class="sales-analysis-container">
+    <el-card class="main-card">
+      <template #header>
+        <div class="card-header">
+          <div class="header-left">
+            <el-icon class="header-icon">
+              <DataLine/>
+            </el-icon>
+            <span class="card-title">产品销量分析</span>
+          </div>
+          <div class="header-right">
+            <el-button type="primary" @click="refreshData" :icon="Refresh" :loading="loading">
+              刷新数据
+            </el-button>
+          </div>
+        </div>
+      </template>
 
-      <!-- 销量下降榜 -->
-      <div class="dashboard-card">
-        <h2>📉 销量预警榜 Top 10</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>产品名称</th>
-              <th>昨日销量</th>
-              <th>3天前销量</th>
-              <th class="trend-down">销量降幅</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="product in topFallingProducts" :key="product.sku">
-              <td>{{ product.product_name || product.sku }}</td>
-              <td>{{ product.yesterday_sales }}</td>
-              <td>{{ product.days_ago_3 }}</td>
-              <td class="trend-down">{{ product.sales_difference }}</td>
-            </tr>
-            <tr v-if="topFallingProducts.length === 0">
-              <td colspan="4">暂无明显下降的产品。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+        <div class="dashboard-grid">
+          <!-- 销量上升榜 -->
+          <el-card class="dashboard-card rising-card" shadow="hover">
+            <template #header>
+              <div class="card-header">
+                <el-icon class="header-icon rising-icon">
+                  <TrendCharts/>
+                </el-icon>
+                <span class="card-title">销量飙升榜 Top 10</span>
+              </div>
+            </template>
+            <el-table
+                :data="topRisingProducts"
+                style="width: 100%"
+                :show-header="false"
+                size="small"
+                max-height="400"
+            >
+              <el-table-column prop="rank" label="排名" width="50" align="center">
+                <template #default="scope">
+                <span class="rank-badge" :class="getRankClass(scope.$index + 1)">
+                  {{ scope.$index + 1 }}
+                </span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="product_name" label="产品名称" min-width="150" show-overflow-tooltip>
+                <template #default="scope">
+                  <div class="product-info">
+                    <div class="product-name">{{ scope.row.product_name || scope.row.sku }}</div>
+                    <div class="product-sku">{{ scope.row.sku }}</div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="yesterday_sales" label="昨日销量" width="80" align="center"/>
+              <el-table-column prop="days_ago_3" label="3天前销量" width="90" align="center"/>
+              <el-table-column prop="sales_difference" label="销量增幅" width="90" align="center">
+                <template #default="scope">
+                  <span class="trend-up">+{{ scope.row.sales_difference }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="empty-placeholder" v-if="topRisingProducts.length === 0">
+              <el-icon>
+                <InfoFilled/>
+              </el-icon>
+              <span>暂无明显上升的产品</span>
+            </div>
+          </el-card>
 
-      <!-- 连续上升 -->
-      <div class="dashboard-card">
-        <h2>📈 连续3日上升产品</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>产品名称</th>
-              <th>近3日销量 (新 → 旧)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="product in consecutiveRisingProducts" :key="product.sku">
-              <td>{{ product.product_name || product.sku }}</td>
-              <td>{{ product.days_ago_1 }} ← {{ product.days_ago_2 }} ← {{ product.days_ago_3 }}</td>
-            </tr>
-            <tr v-if="consecutiveRisingProducts.length === 0">
-              <td colspan="2">暂无连续3日上升的产品。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          <!-- 销量下降榜 -->
+          <el-card class="dashboard-card falling-card" shadow="hover">
+            <template #header>
+              <div class="card-header">
+                <el-icon class="header-icon falling-icon">
+                  <Warning/>
+                </el-icon>
+                <span class="card-title">销量预警榜 Top 10</span>
+              </div>
+            </template>
+            <el-table
+                :data="topFallingProducts"
+                style="width: 100%"
+                :show-header="false"
+                size="small"
+                max-height="400"
+            >
+              <el-table-column prop="rank" label="排名" width="50" align="center">
+                <template #default="scope">
+                <span class="rank-badge" :class="getRankClass(scope.$index + 1)">
+                  {{ scope.$index + 1 }}
+                </span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="product_name" label="产品名称" min-width="150" show-overflow-tooltip>
+                <template #default="scope">
+                  <div class="product-info">
+                    <div class="product-name">{{ scope.row.product_name || scope.row.sku }}</div>
+                    <div class="product-sku">{{ scope.row.sku }}</div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="yesterday_sales" label="昨日销量" width="80" align="center"/>
+              <el-table-column prop="days_ago_3" label="3天前销量" width="90" align="center"/>
+              <el-table-column prop="sales_difference" label="销量降幅" width="90" align="center">
+                <template #default="scope">
+                  <span class="trend-down">{{ scope.row.sales_difference }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="empty-placeholder" v-if="topFallingProducts.length === 0">
+              <el-icon>
+                <InfoFilled/>
+              </el-icon>
+              <span>暂无明显下降的产品</span>
+            </div>
+          </el-card>
 
-      <!-- 连续下降 -->
-      <div class="dashboard-card">
-        <h2>📉 连续3日下降产品</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>产品名称</th>
-              <th>近3日销量 (新 → 旧)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="product in consecutiveFallingProducts" :key="product.sku">
-              <td>{{ product.product_name || product.sku }}</td>
-              <td>{{ product.days_ago_1 }} → {{ product.days_ago_2 }} → {{ product.days_ago_3 }}</td>
-            </tr>
-            <tr v-if="consecutiveFallingProducts.length === 0">
-              <td colspan="2">暂无连续3日下降的产品。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+          <!-- 连续上升 -->
+          <el-card class="dashboard-card consecutive-rising-card" shadow="hover">
+            <template #header>
+              <div class="card-header">
+                <el-icon class="header-icon consecutive-rising-icon">
+                  <ArrowUp/>
+                </el-icon>
+                <span class="card-title">连续3日上升产品</span>
+              </div>
+            </template>
+            <el-table
+                :data="consecutiveRisingProducts"
+                style="width: 100%"
+                :show-header="false"
+                size="small"
+                max-height="400"
+            >
+              <el-table-column prop="product_name" label="产品名称" min-width="180" show-overflow-tooltip>
+                <template #default="scope">
+                  <div class="product-info">
+                    <div class="product-name">{{ scope.row.product_name || scope.row.sku }}</div>
+                    <div class="product-sku">{{ scope.row.sku }}</div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column label="近3日销量" min-width="150">
+                <template #default="scope">
+                  <div class="sales-trend consecutive-up">
+                    <span class="sales-value">{{ scope.row.days_ago_1 }}</span>
+                    <el-icon class="trend-icon">
+                      <ArrowRight/>
+                    </el-icon>
+                    <span class="sales-value">{{ scope.row.days_ago_2 }}</span>
+                    <el-icon class="trend-icon">
+                      <ArrowRight/>
+                    </el-icon>
+                    <span class="sales-value">{{ scope.row.days_ago_3 }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="empty-placeholder" v-if="consecutiveRisingProducts.length === 0">
+              <el-icon>
+                <InfoFilled/>
+              </el-icon>
+              <span>暂无连续3日上升的产品</span>
+            </div>
+          </el-card>
+
+          <!-- 连续下降 -->
+          <el-card class="dashboard-card consecutive-falling-card" shadow="hover">
+            <template #header>
+              <div class="card-header">
+                <el-icon class="header-icon consecutive-falling-icon">
+                  <ArrowDown/>
+                </el-icon>
+                <span class="card-title">连续3日下降产品</span>
+              </div>
+            </template>
+            <el-table
+                :data="consecutiveFallingProducts"
+                style="width: 100%"
+                :show-header="false"
+                size="small"
+                max-height="400"
+            >
+              <el-table-column prop="product_name" label="产品名称" min-width="180" show-overflow-tooltip>
+                <template #default="scope">
+                  <div class="product-info">
+                    <div class="product-name">{{ scope.row.product_name || scope.row.sku }}</div>
+                    <div class="product-sku">{{ scope.row.sku }}</div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column label="近3日销量" min-width="150">
+                <template #default="scope">
+                  <div class="sales-trend consecutive-down">
+                    <span class="sales-value">{{ scope.row.days_ago_1 }}</span>
+                    <el-icon class="trend-icon">
+                      <ArrowRight/>
+                    </el-icon>
+                    <span class="sales-value">{{ scope.row.days_ago_2 }}</span>
+                    <el-icon class="trend-icon">
+                      <ArrowRight/>
+                    </el-icon>
+                    <span class="sales-value">{{ scope.row.days_ago_3 }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="empty-placeholder" v-if="consecutiveFallingProducts.length === 0">
+              <el-icon>
+                <InfoFilled/>
+              </el-icon>
+              <span>暂无连续3日下降的产品</span>
+            </div>
+          </el-card>
+        </div>
+      </el-card>
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
+<script setup lang="ts">
+import {onMounted, ref} from 'vue'
+import {ElMessage} from 'element-plus'
+import {useRouter} from 'vue-router'
+import {SalesAnalysis} from "@api/sales/sales"
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  DataLine,
+  InfoFilled,
+  Refresh,
+  TrendCharts,
+  Warning
+} from '@element-plus/icons-vue'
+import type {SalesProductItem} from '@/types/sales/product'
 
+// ========== 类型定义 ==========
+interface SalesProductItem {
+  sku: string
+  product_name?: string
+  yesterday_sales: number
+  days_ago_1: number
+  days_ago_2: number
+  days_ago_3: number
+  sales_difference: number | string
+
+  [key: string]: any
+}
+
+// ========== 响应式数据 ==========
+const loading = ref(false)
+const topRisingProducts = ref<SalesProductItem[]>([])
+const topFallingProducts = ref<SalesProductItem[]>([])
+const consecutiveRisingProducts = ref<SalesProductItem[]>([])
+const consecutiveFallingProducts = ref<SalesProductItem[]>([])
+const selectedDate = ref<string>('')
+
+// ========== 路由相关 ==========
 const router = useRouter()
 
-// 数据状态
-const loading = ref(false)
-const topRisingProducts = ref([])
-const topFallingProducts = ref([])
-const consecutiveRisingProducts = ref([])
-const consecutiveFallingProducts = ref([])
+// ========== 工具函数 ==========
+const getRankClass = (rank: number): string => {
+  if (rank === 1) return 'rank-first'
+  if (rank === 2) return 'rank-second'
+  if (rank === 3) return 'rank-third'
+  return 'rank-normal'
+}
 
-// 获取销售数据
-const fetchSalesData = async () => {
+// ========== 方法 ==========
+/**
+ * 获取销售数据
+ */
+const fetchSalesData = async (date?: string) => {
   loading.value = true
   try {
-    console.log('Fetching sales data...')
-    
-    const response = await callablePyRequest.get('/sales/api/sales-analysis/')
-    console.log('Sales API Response:', response.data)
-    
-    if (response.data.code === 200) {
-      const data = response.data.data
-      topRisingProducts.value = data.rising_ranking || []
-      topFallingProducts.value = data.falling_ranking || []
-      consecutiveRisingProducts.value = data.consecutive_rising || []
-      consecutiveFallingProducts.value = data.consecutive_falling || []
-    } else {
-      ElMessage.error(response.data.message || '获取销售数据失败')
+    console.log('Fetching sales data...', {date})
+
+    const params: Record<string, any> = {}
+    if (date) {
+      params.date = date
     }
-  } catch (error) {
+
+    const response = await SalesAnalysis(params)
+    console.log('Sales API Response:', response)
+
+    if (response && response.code === 200) {
+      const data = response.data || {}
+
+      // 修正数据访问方式
+      topRisingProducts.value = Array.isArray(data.rising_ranking) ? data.rising_ranking : []
+      topFallingProducts.value = Array.isArray(data.falling_ranking) ? data.falling_ranking : []
+      consecutiveRisingProducts.value = Array.isArray(data.consecutive_rising) ? data.consecutive_rising : []
+      consecutiveFallingProducts.value = Array.isArray(data.consecutive_falling) ? data.consecutive_falling : []
+
+      ElMessage.success('数据分析加载成功')
+    } else {
+      throw new Error(response?.message || '获取销售数据失败')
+    }
+  } catch (error: any) {
     console.error('Error fetching sales data:', error)
-    ElMessage.error('网络请求失败')
+    ElMessage.error('数据加载失败: ' + (error.message || '未知错误'))
+
+    // 清空数据以防显示旧数据
+    topRisingProducts.value = []
+    topFallingProducts.value = []
+    consecutiveRisingProducts.value = []
+    consecutiveFallingProducts.value = []
   } finally {
     loading.value = false
   }
 }
 
-// 返回产品列表
-const goToProductList = () => {
-  router.push('/dj-modules/product-sales-list')
+/**
+ * 刷新数据
+ */
+const refreshData = () => {
+  fetchSalesData(selectedDate.value)
 }
 
-// 组件挂载时获取数据
+/**
+ * 处理日期变化
+ */
+const handleDateChange = (date: string | undefined) => {
+  fetchSalesData(date)
+}
+
+// ========== 生命周期 ==========
 onMounted(() => {
+  // 默认获取当天数据
   fetchSalesData()
 })
 </script>
-
-<style scoped>
-/* 完全复制Django admin样式 */
-.dashboard-grid { 
-  display: grid; 
-  grid-template-columns: 1fr 1fr; 
-  gap: 20px; 
-  margin-top: 20px;
-}
-
-.dashboard-card { 
-  padding: 1.5em; 
-  background-color: #fff; 
-  border-radius: 8px; 
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
-}
-
-.dashboard-card h2 { 
-  margin-top: 0; 
-  color: #333; 
-  border-bottom: 1px solid #eee; 
-  padding-bottom: 0.5em;
-}
-
-.dashboard-card table { 
-  width: 100%; 
-  border-collapse: collapse; 
-}
-
-.dashboard-card th, 
-.dashboard-card td { 
-  padding: 8px; 
-  text-align: left; 
-  border-bottom: 1px solid #ddd; 
-}
-
-.dashboard-card th { 
-  background-color: #f8f9fa; 
-  font-weight: bold; 
-}
-
-.trend-up { 
-  color: #28a745; 
-  font-weight: bold; 
-}
-
-.trend-down { 
-  color: #dc3545; 
-  font-weight: bold; 
-}
-
-.object-tools {
-  margin-bottom: 20px;
-}
-
-.button {
-  background: #417690;
-  color: white;
-  padding: 8px 16px;
-  text-decoration: none;
-  border-radius: 4px;
-  border: none;
-  cursor: pointer;
-}
-
-.button:hover {
-  background: #205067;
-}
-
-#content-main {
-  padding: 20px;
-}
-
-#content-main h1 {
-  margin: 0 0 20px 0;
-  font-size: 24px;
-  color: #333;
-}
-</style>

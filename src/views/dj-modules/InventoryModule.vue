@@ -166,6 +166,7 @@ import {onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 // 修改：使用djangoRequest而不是axios
 import callablePyRequest from '@utils/request'
+import {GetSku} from "@api/inventory/inventory";
 
 const router = useRouter()
 
@@ -192,12 +193,12 @@ const fetchInventoryData = async () => {
 
   try {
 
-    const response = await callablePyRequest.get('/inventory/api/mabang/', {
+    const response = await GetSku( {
       params: searchParams.value
     })
 
 
-    if (response.data && response.data.code === 200) {
+    if (response.data && response.code === 200) {
       const data = response.data
       skuGroups.value = data.sku_groups || []
       totalCount.value = data.total_count || 0
@@ -209,7 +210,7 @@ const fetchInventoryData = async () => {
       activeSku.value = data.active_sku || 0
       validSku.value = data.valid_sku || 0
     } else {
-      error.value = response.data?.message || 'API返回数据格式错误'
+      error.value = response.message || 'API返回数据格式错误'
       console.error('API返回错误:', response.data)
     }
   } catch (err) {
