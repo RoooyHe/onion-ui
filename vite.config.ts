@@ -19,8 +19,8 @@ export default defineConfig(({mode}) => {
     // 加载环境变量 - 这是正确的方式
     const env = loadEnv(mode, process.cwd(), '')
 
-    const VITE_API_BASE_URL = env.VITE_API_BASE_URL || 'http://localhost:8000'
-    const VITE_DJANGO_BASE_URL = env.VITE_DJANGO_BASE_URL || 'http://localhost:8001'
+    const VITE_API_BASE_URL = env.VITE_API_BASE_URL || 'http://localhost:9199'
+    const VITE_DJANGO_BASE_URL = env.VITE_DJANGO_BASE_URL || 'http://localhost:8099'
     return {
         base: './',
 

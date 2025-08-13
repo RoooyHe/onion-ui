@@ -394,20 +394,6 @@ const fetchKeywordOptions = async (query: string) => {
   }
 }
 
-const getKeywordOptions = async () => {
-  try {
-    const response = await keywordList({type: 1})
-    if (response.success) {
-      keywordOptions.value = response.data || []
-    } else {
-      ElMessage.error(response.msg || '初始化关键词失败')
-    }
-  } catch (error) {
-    ElMessage.error('初始化关键词失败')
-    console.error('获取关键词失败:', error)
-  }
-}
-
 // ========== 数据查询相关方法 ==========
 const searchData = async () => {
   loading.value = true
@@ -649,7 +635,6 @@ const goToReport = () => {
 
 // ========== 生命周期 ==========
 onMounted(() => {
-  getKeywordOptions()
   searchData()
 })
 </script>
