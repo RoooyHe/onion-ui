@@ -90,7 +90,7 @@ export function updateUser(data: Partial<UserInfo>): Promise<BaseResponse<void>>
  */
 export function deleteUser(ids: string | string[]): Promise<BaseResponse<void>> {
     return request({
-        url: '/api/v1/system/user/batchDelete',
+        url: '/api/v1/sys/user/batchDelete',
         method: 'delete',
         data: ids instanceof Array ? ids : [ids]
     })

@@ -32,11 +32,12 @@ export function keywordDelete(id: number): Promise<BaseResponse<void>> {
 /**
  * 根据条件获取列表
  */
-export function keywordList(query: KeywordListQuery): Promise<BaseResponse<Keyword[]>> {
+export function keywordList(query: KeywordListQuery, config = {}): Promise<BaseResponse<Keyword[]>> {
     return request({
         url: '/api/v1/wing/dict/list',
         method: 'get',
         params: query,
+        ...config
     });
 }
 

@@ -5,6 +5,8 @@
  */
 
 // ==================== 日期时间格式化 ====================
+import dayjs from 'dayjs';
+// 导入UTC插件以处理时区
 
 /**
  * 格式化日期
@@ -102,6 +104,22 @@ export function formatRelativeTime(date: Date | string | number, now: Date | str
 }
 
 /**
+ * 格式化日期时间
+ * @param date 日期对象或日期字符串
+ * @returns 格式化后的日期时间字符串
+ */
+export function formatDateTime(date: Date | string | number | null | undefined): string {
+    if (!date) return ''
+
+    const d = new Date(date)
+
+    // 检查是否为有效日期
+    if (isNaN(d.getTime())) return ''
+
+    return d.toLocaleString('zh-CN')
+}
+
+/**
  * 格式化为友好日期
  * @param date 日期对象或日期字符串或时间戳
  * @returns 友好的日期字符串，如"今天"、"昨天"、"明天"等
@@ -142,6 +160,14 @@ export function formatFriendlyDate(date: Date | string | number): string {
     }
 
     return formatDate(d, 'YYYY-MM-DD HH:mm');
+}
+
+// 日期格式化工具
+export function  formatDateToISO  (date: Date | string | null): string  {
+    if (!date) return '';
+    if (typeof date === 'string') return date;
+     // 使用dayjs格式化为不带毫秒的ISO格式
+    return dayjs(date).format('YYYY-MM-DDTHH:mm:ss[Z]');
 }
 
 // ==================== 数字格式化 ====================
@@ -623,6 +649,7 @@ export default {
     formatDate,
     formatRelativeTime,
     formatFriendlyDate,
+    formatDateToISO,
 
     // 数字格式化
     formatNumber,

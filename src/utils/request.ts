@@ -322,7 +322,7 @@ class RequestManager {
 
                         if (response.data.code === 401 || response.data.code === 1001) {
                             removeToken()
-                            router.replace('/login')
+                            await router.replace('/login')
                         }
 
                         return Promise.reject(new Error(errorMsg))

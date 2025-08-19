@@ -1,10 +1,11 @@
 // src/utils/auth.ts
 import type {NavigationGuardNext, RouteLocationNormalized} from 'vue-router'
-import type {Permission, UserRole} from '@/types/system/auth.ts'
+
 import {ElMessage} from 'element-plus'
-import type {UserInfo} from "@/types/system/user.ts";
+import type {UserInfo, UserRole} from "@/types/system/user.ts";
 import {localStore} from "@/utils/storage";
 import {check} from "@api/system/user.ts";
+import type {PermissionItem} from "@/types/system/permission.ts";
 
 
 // ==================== 常量定义 ====================
@@ -68,7 +69,7 @@ export function removeUserInfo(): void {
 /**
  * 获取用户权限列表
  */
-export function getUserPermissions(): Permission[] {
+export function getUserPermissions(): PermissionItem[] {
     const permissionsStr = localStore.get(PERMISSIONS_KEY)
     if (permissionsStr) {
         try {
@@ -84,7 +85,7 @@ export function getUserPermissions(): Permission[] {
 /**
  * 设置用户权限列表
  */
-export function setUserPermissions(permissions: Permission[]): void {
+export function setUserPermissions(permissions: PermissionItem[]): void {
     localStore.set(PERMISSIONS_KEY, JSON.stringify(permissions))
 }
 
@@ -136,7 +137,7 @@ export function hasRole(requiredRoles: UserRole | UserRole[]): boolean {
 /**
  * 检查用户是否具有指定权限
  */
-export function hasPermission(requiredPermissions: Permission | Permission[]): boolean {
+export function hasPermission(requiredPermissions: PermissionItem | PermissionItem[]): boolean {
     const userPermissions = getUserPermissions()
 
     if (Array.isArray(requiredPermissions)) {
@@ -151,7 +152,7 @@ export function hasPermission(requiredPermissions: Permission | Permission[]): b
 /**
  * 检查用户是否具有所有指定权限
  */
-export function hasAllPermissions(requiredPermissions: Permission[]): boolean {
+export function hasAllPermissions(requiredPermissions: PermissionItem[]): boolean {
     const userPermissions = getUserPermissions()
     return requiredPermissions.every(permission =>
         userPermissions.includes(permission)
@@ -231,7 +232,7 @@ export async function asyncAuthGuard(
 
     // 如果路由需要特定角色或权限
     const requiredRoles = to.meta.roles as UserRole[] | undefined
-    const requiredPermissions = to.meta.permissions as Permission[] | undefined
+    const requiredPermissions = to.meta.permissions as PermissionItem[] | undefined
 
     if (requiredRoles && !hasRole(requiredRoles)) {
         ElMessage.error('权限不足')
@@ -259,7 +260,7 @@ export function getCurrentUserRoles(): UserRole[] {
 /**
  * 获取当前用户权限
  */
-export function getCurrentUserPermissions(): Permission[] {
+export function getCurrentUserPermissions(): PermissionItem[] {
     return getUserPermissions()
 }
 

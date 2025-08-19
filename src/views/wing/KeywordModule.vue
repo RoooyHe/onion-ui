@@ -388,6 +388,8 @@ import {
   Upload,
   UploadFilled
 } from "@element-plus/icons-vue"
+import {formatDate} from "@/utils";
+import axios, {type Canceler} from "axios";
 
 // ========== 类型定义 ==========
 interface SearchForm {
@@ -472,22 +474,6 @@ const selectedRows = ref<KeywordItem[]>([])
 // ========== 计算属性 ==========
 const dialogTitle = computed(() => isEdit.value ? '编辑关键词' : '新增关键词')
 
-// ========== 工具函数 ==========
-const formatDate = (dateString: string | undefined): string => {
-  if (!dateString) return '-'
-  try {
-    return new Date(dateString).toLocaleString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  } catch (error) {
-    return dateString
-  }
-}
-
 // ========== 表单验证规则 ==========
 const rules = reactive<FormRules>({
   keyword: [
@@ -539,7 +525,7 @@ const searchData = async () => {
       type: searchForm.type || undefined,
       keyword: searchForm.keyword || undefined,
       definCron: searchForm.definCron || undefined,
-      pageNum: pagination.pageNum,
+      pageNum: pagination.pageNum - 1,
       pageSize: pagination.pageSize
     }
 
@@ -687,25 +673,35 @@ const cancelDialog = () => {
 /**
  * 获取关键词选项
  */
+let cancel: Canceler | null = null
 const fetchKeywordOptions = async (query: string) => {
   keywordLoading.value = true
+  // 取消前一个请求
+  if (cancel) {
+    cancel()
+  }
   try {
     const params = {
-      type: 1, // 只获取关键词类型的
+      type: 1,
       keyword: query || undefined,
       pageNum: 1,
       pageSize: 20
     }
-
-    const response = await keywordList(params)
+    const response = await keywordList(params, {
+      cancelToken: new axios.CancelToken(c => {
+        cancel = c
+      })
+    })
     if (response && response.code === 200) {
-      keywordOptions.value = response.data
+      keywordOptions.value = Array.isArray(response.data) ? response.data : []
     } else {
       throw new Error(response?.message || '获取关键词失败')
     }
   } catch (error: any) {
+    if (axios.isCancel(error)) {
+      return
+    }
     ElMessage.error('获取关键词失败: ' + (error.message || '未知错误'))
-    console.error('获取关键词失败:', error)
     keywordOptions.value = []
   } finally {
     keywordLoading.value = false
@@ -803,7 +799,7 @@ const getData = async () => {
 
   try {
     const keywords = selectedRows.value.map(row => row.keyword)
-    const response = await getCompetitiveMultiData(keywords)
+    const response = await getCompetitiveMultiData({keywords: keywords})
 
     if (response && response.code === 200) {
       ElNotification({
@@ -821,11 +817,10 @@ const getData = async () => {
     console.error('获取数据失败:', error)
   }
 
-
-// ========== 生命周期 ==========
-  onMounted(() => {
-    searchData()
-    fetchKeywordOptions('')
-  })
 }
+// ========== 生命周期 ==========
+onMounted(() => {
+  fetchKeywordOptions('') // 预加载关键词
+  searchData()
+})
 </script>

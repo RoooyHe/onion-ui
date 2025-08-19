@@ -1,20 +1,6 @@
 // src/utils/common.ts
 
-/**
- * 格式化日期时间
- * @param date 日期对象或日期字符串
- * @returns 格式化后的日期时间字符串
- */
-export function formatDateTime(date: Date | string | number | null | undefined): string {
-  if (!date) return ''
 
-  const d = new Date(date)
-
-  // 检查是否为有效日期
-  if (isNaN(d.getTime())) return ''
-
-  return d.toLocaleString('zh-CN')
-}
 
 /**
  * 防抖函数
@@ -195,8 +181,6 @@ export function sleep(ms: number): Promise<void> {
 
 // 导出所有函数
 export default {
-  formatDate,
-  formatDateTime,
   debounce,
   throttle,
   deepClone,

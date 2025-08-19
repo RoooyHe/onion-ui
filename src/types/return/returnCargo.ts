@@ -1,7 +1,7 @@
 import type {PageParams} from "@/types/global";
 
 export interface ReturnCargo {
-    id: number
+    uuid: string
     orderId: string
     paidAt: string
     deliveredDate: string
