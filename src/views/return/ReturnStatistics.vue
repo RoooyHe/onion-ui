@@ -1,19 +1,6 @@
 <template>
   <div class="return-statistics">
     <el-form :model="filters" inline>
-      <!-- 修复1: 正确绑定v-model -->
-      <el-select
-          v-model="filters.deliveryStatus"
-          placeholder="请选择配送状态"
-      >
-        <!-- 修复2: 正确的选项配置 -->
-        <el-option
-            v-for="item in deliveryStatusOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-        />
-      </el-select>
 
       <el-form-item label="开始时间">
         <el-date-picker
@@ -93,10 +80,10 @@
 
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue';
-import OrderSummary from '@/components/OrderSummary.vue';
-import TopReturnBarChart from '@/components/TopReturnBarCharts.vue'; // 修复命名
-import ReturnReasonPieChart from '@/components/ReturnReasonPieChart.vue';
-import ProductReasonTable from '@/components/ProductReasonTable.vue';
+import OrderSummary from '@components/echarts/OrderSummary.vue';
+import TopReturnBarChart from '@components/echarts/TopReturnBarCharts.vue';
+import ReturnReasonPieChart from '@components/echarts/ReturnReasonPieChart.vue';
+import ProductReasonTable from '@components/echarts/ProductReasonTable.vue';
 import {
   fetchOrderStatics,
   fetchTopProductsByReason,
@@ -109,8 +96,7 @@ import type {
   ReturnProductStatisticsDTO,
   ReturnReasonStatisticsDTO
 } from '@/types/return/static.ts';
-import {formatDateToISO} from "@/utils";
-import {dayjs} from "element-plus";
+import { dayjs } from "element-plus";
 
 // 状态管理
 const loading = ref(false);
@@ -122,19 +108,15 @@ const topProducts = ref<ReturnProductStatisticsDTO[]>([]);
 const topReasons = ref<ReturnReasonStatisticsDTO[]>([]);
 const topProductsByReason = ref<ReturnClassisStaticDTO[]>([]);
 
-// 配送状态选项 - 修复配置
-const deliveryStatusOptions = [
-  { label: "订单退货率", value: "all" },
-  { label: "签收退货率", value: "partial" }
-];
-
 // 计算默认日期 - 当前日期前一个月
 const getDefaultStartDate = () => {
-  return dayjs().subtract(1, 'month').startOf('day').toDate();
+  return dayjs().subtract(1, 'month').startOf('day').toISOString();
 };
+
 const getDefaultEndDate = () => {
-  return dayjs().endOf('day').toDate();
+  return dayjs().endOf('day').toISOString();
 };
+
 // 查询过滤器 - 设置默认日期
 const filters = ref({
   startTime: getDefaultStartDate(),
@@ -169,13 +151,16 @@ const loadData = async () => {
   try {
     loading.value = true;
     error.value = '';
+
     // 格式化日期参数
     const formattedFilters = {
       ...filters.value,
-      startTime: formatDateToISO(filters.value.startTime),
-      endTime: formatDateToISO(filters.value.endTime)
+      startTime: filters.value.startTime,
+      endTime: filters.value.endTime
     };
+
     console.log('开始查询数据:', formattedFilters);
+
     // 并发请求数据
     const [staticData, topProductsData, topReasonsData, topByReasonData] = await Promise.all([
       fetchOrderStatics(formattedFilters),
@@ -183,6 +168,7 @@ const loadData = async () => {
       fetchTopReturnReasons(formattedFilters),
       fetchTopProductsByReason(formattedFilters),
     ]);
+
     // 添加调试日志
     console.log('接口返回数据:', {
       staticData: staticData.data,
@@ -190,11 +176,13 @@ const loadData = async () => {
       topReasons: topReasonsData.data,
       topByReason: topByReasonData.data
     });
+
     // 更新数据状态
     orderStatic.value = staticData.data;
     topProducts.value = topProductsData.data;
     topReasons.value = topReasonsData.data;
     topProductsByReason.value = topByReasonData.data;
+
     console.log('数据状态更新完成:', {
       topProducts: topProducts.value,
       topReasons: topReasons.value
@@ -214,32 +202,20 @@ const loadData = async () => {
 
 // 组件挂载时加载数据
 onMounted(() => {
-  //loadData();
+  loadData();
 });
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .return-statistics {
   padding: 20px;
-}
 
-.loading-container {
-  margin: 20px 0;
-}
+  .loading-container {
+    margin-top: 20px;
+  }
 
-.el-form-item {
-  margin-bottom: 18px;
-}
-
-:deep(.el-select) {
-  width: 120px;
-}
-
-:deep(.el-date-editor) {
-  width: 200px;
-}
-
-:deep(.el-input) {
-  width: 150px;
+  .el-row {
+    margin-top: 20px;
+  }
 }
 </style>

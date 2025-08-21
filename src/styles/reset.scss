@@ -1,6 +1,8 @@
 // src/styles/reset.scss
 // CSS Reset
 
+@import './variables.scss';
+
 /* 现代浏览器重置样式 */
 *,
 *::before,
@@ -8,6 +10,7 @@
   box-sizing: border-box;
 }
 
+/* 基础元素重置 */
 body,
 h1,
 h2,
@@ -19,25 +22,170 @@ p,
 figure,
 blockquote,
 dl,
-dd {
-  margin: 0;
-}
-
+dd,
+menu,
 ul,
 ol {
-  list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* 列表元素重置 */
+ul,
+ol {
+  list-style: none;
+}
+
+/* 表格元素重置 */
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0;
+}
+
+/* 表单元素重置 */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+/* 文本元素重置 */
+pre {
+  margin: 0;
+  font-family: inherit;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 1em;
+}
+
+small {
+  font-size: 80%;
+}
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/* 媒体元素重置 */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 表单控件重置 */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+
+/* 特定输入类型重置 */
+input[type="search"] {
+  -webkit-appearance: textfield;
+  outline-offset: -2px;
+}
+
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* 文本区域重置 */
+textarea {
+  resize: vertical;
+  overflow: auto;
+}
+
+/* 按钮重置 */
+button,
+input[type="button"],
+input[type="reset"],
+input[type="submit"] {
+  -webkit-appearance: button;
+  cursor: pointer;
+}
+
+button[disabled],
+html input[disabled] {
+  cursor: default;
+}
+
+/* 链接重置 */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:not([class]) {
+  text-decoration-skip-ink: auto;
+}
+
+/* 交互状态 */
+button,
+input,
+optgroup,
+select,
+textarea {
+  &:focus {
+    outline: none;
+  }
+
+  // 添加键盘焦点可见性（符合无障碍标准）
+  &:focus-visible {
+    outline: 2px solid $custom-primary-color;
+    outline-offset: 2px;
+  }
+}
+
+/* 滚动行为 */
 html {
   height: 100%;
+  scroll-behavior: smooth;
 }
 
 html:focus-within {
   scroll-behavior: smooth;
 }
 
+/* 文档体 */
 body {
   min-height: 100vh;
   height: 100%;
@@ -45,29 +193,68 @@ body {
   line-height: 1.5;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-  'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-  font-size: 14px;
-  color: #333;
+  font-family: $custom-font-family;
+  font-size: $custom-font-size-base;
+  color: $custom-text-color-primary;
+  background-color: $custom-bg-color-primary;
 }
 
-a:not([class]) {
-  text-decoration-skip-ink: auto;
+/* 文本选择样式 */
+::selection {
+  background-color: rgba($custom-primary-color, 0.2);
+  color: $custom-text-color-primary;
 }
 
-img,
-picture {
-  max-width: 100%;
-  display: block;
+/* 滚动条样式（WebKit 浏览器） */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-input,
-button,
-textarea,
-select {
-  font: inherit;
+::-webkit-scrollbar-thumb {
+  background-color: $custom-border-color-base;
+  border-radius: 3px;
+
+  &:hover {
+    background-color: $custom-border-color-dark;
+  }
 }
 
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* 打印样式 */
+@media print {
+  *,
+  *::before,
+  *::after {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  a,
+  a:visited {
+    text-decoration: underline;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+  }
+
+  abbr[title]::after {
+    content: " (" attr(title) ")";
+  }
+
+  a[href^="#"]::after,
+  a[href^="javascript:"]::after {
+    content: "";
+  }
+}
+
+/* 减少动画偏好 */
 @media (prefers-reduced-motion: reduce) {
   html:focus-within {
     scroll-behavior: auto;
@@ -80,4 +267,72 @@ select {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: more) {
+  * {
+    border: 1px solid currentColor;
+  }
+}
+
+/* 暗色主题 */
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+  }
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+  body {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  textarea {
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+  a,
+  button {
+    padding: 12px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* IE 兼容性 */
+input::-ms-clear,
+input::-ms-reveal {
+  display: none;
+}
+
+/* Firefox 内边距修正 */
+button::-moz-focus-inner,
+[type="button"]::-moz-focus-inner,
+[type="reset"]::-moz-focus-inner,
+[type="submit"]::-moz-focus-inner {
+  border-style: none;
+  padding: 0;
+}
+
+/* 语音阅读器支持 */
+[hidden] {
+  display: none !important;
+}
+
+/* 阻止拖拽 */
+img,
+video,
+audio {
+  -webkit-user-drag: none;
 }

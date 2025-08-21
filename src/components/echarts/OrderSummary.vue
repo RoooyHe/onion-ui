@@ -35,25 +35,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, nextTick } from 'vue';
 import * as echarts from 'echarts';
 import type { OrderStaticDTO } from '@/types/return/static.ts';
 
-// 修复：只定义一次props，使用正确的类型
 const props = defineProps<{ data: OrderStaticDTO }>();
 
 const chartRef = ref<HTMLElement | null>(null);
 let chart: echarts.ECharts | null = null;
 
+const initChart = () => {
+  if (!chartRef.value) return;
+  chart = echarts.init(chartRef.value);
+};
+
 const renderChart = () => {
-  // 修复：使用正确的数据路径
-  if (!chartRef.value || !props.data.orderCountByShop) return;
+  if (!chart || !props.data.orderCountByShop) return;
 
-  if (!chart) {
-    chart = echarts.init(chartRef.value);
-  }
-
-  // 修复：使用 orderCountByShop 数据
   const shopData = props.data.orderCountByShop;
 
   // 检查是否有数据
@@ -69,10 +67,17 @@ const renderChart = () => {
     return;
   }
 
+  // 转换数据格式
+  const chartData = Object.entries(shopData).map(([name, value]) => ({
+    name,
+    value
+  }));
+
   const option = {
     title: {
       text: '店铺订单分布',
       left: 'center',
+      top: 10,
       textStyle: {
         fontSize: 14,
         color: '#333'
@@ -80,57 +85,85 @@ const renderChart = () => {
     },
     tooltip: {
       trigger: 'item',
-      formatter: '{a} <br/>{b}: {c} ({d}%)',
+      formatter: '{a} <br/>{b}: {c} ({d}%)'
     },
     legend: {
-      show: false, // 在卡片中隐藏图例以节省空间
+      type: 'scroll', // 启用滚动图例
+      orient: 'horizontal', // 水平排列
+      left: 'center',
+      bottom: 10, // 放在底部
+      width: '90%',
+      pageIconSize: 12,
+      pageTextStyle: {
+        color: '#333'
+      },
+      textStyle: {
+        fontSize: 11,
+        width: 80,
+        overflow: 'truncate'
+      },
+      itemWidth: 12,
+      itemHeight: 12,
+      itemGap: 8
     },
     series: [
       {
-        name: '订单数',
+        name: '订单占比',
         type: 'pie',
-        radius: ['40%', '70%'], // 环形饼图更节省空间
-        center: ['50%', '55%'],
-        data: Object.entries(shopData).map(([name, value]) => ({
-          name,
-          value,
-        })),
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)',
-          },
+        radius: ['40%', '70%'],
+        center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        itemStyle: {
+          borderRadius: 5,
+          borderColor: '#fff',
+          borderWidth: 1
         },
         label: {
           show: true,
           position: 'outside',
-          formatter: '{b}\n{c}',
-          fontSize: 10,
-          color: '#333'
+          formatter: (params: any) => {
+            return `{name|${params.name}}\n{value|${params.percent.toFixed(1)}%}`;
+          },
+          rich: {
+            name: {
+              fontSize: 12,
+              color: '#333'
+            },
+            value: {
+              fontSize: 11,
+              color: '#666',
+              align: 'center'
+            }
+          },
+          fontSize: 11,
+          lineHeight: 14
         },
         labelLine: {
-          show: true
+          show: true,
+          length: 15,
+          length2: 10
         },
-        // 使用主题色
-        itemStyle: {
-          color: (params: any) => {
-            // 为不同的扇区使用不同的颜色
-            const colors = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de'];
-            return colors[params.dataIndex % colors.length];
+        emphasis: {
+          label: {
+            show: true,
+            fontSize: 12,
+            fontWeight: 'bold'
           }
-        }
-      },
-    ],
+        },
+        data: chartData
+      }
+    ]
   };
 
-  chart.setOption(option, true); // 强制更新
+  chart.setOption(option, true);
 };
 
 onMounted(() => {
-  renderChart();
+  initChart();
+  nextTick(() => {
+    renderChart();
+  });
 
-  // 添加窗口大小调整监听
   const handleResize = () => {
     if (chart) {
       chart.resize();
@@ -142,9 +175,11 @@ onMounted(() => {
 watch(
     () => props.data.orderCountByShop,
     () => {
-      renderChart();
+      nextTick(() => {
+        renderChart();
+      });
     },
-    { deep: true }
+    { deep: true, immediate: true }
 );
 </script>
 
@@ -180,22 +215,35 @@ watch(
 }
 
 .primary-color {
-  color: #5470c6; /* 主要颜色 - 蓝色 */
+  color: #5470c6;
 }
 
 .secondary-color {
-  color: #9acd32; /* 次要颜色 - 黄绿色 */
+  color: #9acd32;
 }
 
 .shop-pie-chart {
   width: 100%;
-  height: 250px; /* 调整高度适应卡片 */
+  height: 350px;
 }
 
-/* 悬停效果 */
 .stats-item:hover {
   background-color: #f9f9f9;
   border-radius: 4px;
   padding: 8px;
+}
+
+/* 自定义滚动图例样式 */
+:deep(.echarts legend_SCROLL) {
+  position: relative;
+}
+
+:deep(.echarts .ec-scrollable-legend-page-btn) {
+  width: 12px;
+  height: 12px;
+}
+
+:deep(.echarts .ec-scrollable-legend-page-text) {
+  font-size: 11px;
 }
 </style>

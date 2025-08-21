@@ -6,11 +6,32 @@
 // 注意：大部分样式已移至 components.scss
 // 此文件仅保留一些特定的全局样式，不适合放在组件样式中的内容
 
-// ==================== 全局布局样式 ====================
+// ==================== 全局重置样式 ====================
+* {
+  box-sizing: border-box;
+}
+
 html, body, #app {
   height: 100%;
   width: 100%;
   overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: $custom-font-family;
+  font-size: $custom-font-size-base;
+  line-height: 1.5;
+  color: $custom-text-color-primary;
+  background-color: $custom-bg-color-primary;
+}
+
+// ==================== 全局布局样式 ====================
+// 确保应用容器正确填充视口
+#app {
+  display: flex;
+  flex-direction: column;
 }
 
 // ==================== 全局动画效果 ====================
@@ -38,64 +59,175 @@ html, body, #app {
   transform: translateX(30px);
 }
 
+// 淡入淡出动画
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+// 缩放动画
+.zoom-enter-active,
+.zoom-leave-active {
+  transition: all 0.3s cubic-bezier(0.55, 0, 0.1, 1);
+}
+
+.zoom-enter-from,
+.zoom-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
 // ==================== 全局覆盖样式 ====================
 // Element Plus 组件全局覆盖样式
-.el-message {
+:root {
+  // 确保 Element Plus 使用正确的字体
+  --el-font-family: #{$custom-font-family};
+}
+
+:deep(.el-message) {
   min-width: 300px;
   padding: 12px 20px;
-  border-radius: $border-radius-base;
+  border-radius: $custom-border-radius-base;
+  box-shadow: $custom-shadow-2;
+
+  &.el-message--success {
+    background-color: #f0f9eb;
+    border-color: #e1f3d8;
+  }
+
+  &.el-message--warning {
+    background-color: #fdf6ec;
+    border-color: #faecd8;
+  }
+
+  &.el-message--error {
+    background-color: #fef0f0;
+    border-color: #fbc4c4;
+  }
+
+  &.el-message--info {
+    background-color: #f4f4f5;
+    border-color: #e9e9eb;
+  }
 }
 
-.el-notification {
+:deep(.el-notification) {
   padding: 16px;
-  border-radius: $border-radius-base;
+  border-radius: $custom-border-radius-base;
+  box-shadow: $custom-shadow-3;
+
+  .el-notification__title {
+    font-weight: 500;
+  }
+
+  .el-notification__content {
+    font-size: $custom-font-size-base;
+  }
 }
 
-.el-dialog {
-  border-radius: $border-radius-large;
+:deep(.el-dialog) {
+  border-radius: $custom-border-radius-base;
   overflow: hidden;
+  margin: 0 auto;
 
   .el-dialog__header {
     padding: 16px 20px;
-    border-bottom: 1px solid $border-color-light;
+    border-bottom: 1px solid $custom-border-color-light;
     margin-right: 0;
+
+    .el-dialog__title {
+      font-weight: 500;
+      color: $custom-text-color-primary;
+    }
   }
 
   .el-dialog__body {
     padding: 20px;
+    max-height: 70vh;
+    overflow-y: auto;
   }
 
   .el-dialog__footer {
     padding: 16px 20px;
-    border-top: 1px solid $border-color-light;
+    border-top: 1px solid $custom-border-color-light;
+    text-align: right;
+  }
+
+  // 小尺寸对话框
+  &.el-dialog--small {
+    width: 400px;
+  }
+
+  // 大尺寸对话框
+  &.el-dialog--large {
+    width: 800px;
+  }
+}
+
+:deep(.el-drawer) {
+  .el-drawer__header {
+    padding: 16px 20px;
+    margin-bottom: 0;
+    border-bottom: 1px solid $custom-border-color-light;
+
+    > span {
+      font-size: 16px;
+      font-weight: 500;
+      color: $custom-text-color-primary;
+    }
+  }
+
+  .el-drawer__body {
+    padding: 20px;
+    overflow-y: auto;
   }
 }
 
 // ==================== 全局辅助类 ====================
 // 页面容器
 .page-container {
-  padding: $spacing-md;
+  padding: $custom-spacing-md;
   height: 100%;
   overflow: auto;
+  flex: 1;
+
+  // 响应式内边距
+  @media (max-width: 768px) {
+    padding: $custom-spacing-sm;
+  }
 }
 
 // 内容卡片
 .content-card {
-  background: $bg-color-primary;
-  border-radius: $border-radius-base;
-  box-shadow: $shadow-1;
-  padding: $spacing-lg;
-  margin-bottom: $spacing-md;
+  background: $custom-bg-color-primary;
+  border-radius: $custom-border-radius-base;
+  box-shadow: $custom-shadow-1;
+  padding: $custom-spacing-lg;
+  margin-bottom: $custom-spacing-md;
+
+  @media (max-width: 768px) {
+    padding: $custom-spacing-md;
+  }
 }
 
 // 页面标题
 .page-title {
   font-size: 20px;
   font-weight: 500;
-  color: $text-color-primary;
-  margin-bottom: $spacing-lg;
-  padding-bottom: $spacing-sm;
-  border-bottom: 1px solid $border-color-light;
+  color: $custom-text-color-primary;
+  margin-bottom: $custom-spacing-lg;
+  padding-bottom: $custom-spacing-sm;
+  border-bottom: 1px solid $custom-border-color-light;
+
+  @media (max-width: 768px) {
+    font-size: 18px;
+    margin-bottom: $custom-spacing-md;
+  }
 }
 
 // 空状态
@@ -104,15 +236,145 @@ html, body, #app {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: $spacing-xl 0;
-  color: $text-color-disabled;
+  padding: $custom-spacing-xl 0;
+  color: $custom-text-color-disabled;
+  min-height: 300px;
 
   .empty-icon {
     font-size: 48px;
-    margin-bottom: $spacing-md;
+    margin-bottom: $custom-spacing-md;
+    color: $custom-text-color-placeholder;
   }
 
   .empty-text {
-    font-size: $font-size-base;
+    font-size: $custom-font-size-base;
+    text-align: center;
+    max-width: 300px;
+  }
+
+  .empty-action {
+    margin-top: $custom-spacing-lg;
+  }
+}
+
+// ==================== 全局工具类 ====================
+// 文本工具类
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-primary {
+  color: $custom-primary-color;
+}
+
+.text-success {
+  color: $custom-success-color;
+}
+
+.text-warning {
+  color: $custom-warning-color;
+}
+
+.text-error {
+  color: $custom-error-color;
+}
+
+.text-disabled {
+  color: $custom-text-color-disabled;
+}
+
+// 布局工具类
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.gap-sm {
+  gap: $custom-spacing-sm;
+}
+
+.gap-md {
+  gap: $custom-spacing-md;
+}
+
+.gap-lg {
+  gap: $custom-spacing-lg;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.full-height {
+  height: 100%;
+}
+
+// 响应式隐藏类
+.hide-xs {
+  @media (max-width: 768px) {
+    display: none !important;
+  }
+}
+
+.hide-sm {
+  @media (min-width: 769px) and (max-width: 1024px) {
+    display: none !important;
+  }
+}
+
+.hide-md {
+  @media (min-width: 1025px) and (max-width: 1200px) {
+    display: none !important;
+  }
+}
+
+.hide-lg {
+  @media (min-width: 1201px) {
+    display: none !important;
+  }
+}
+
+// ==================== 打印样式 ====================
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .page-container {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .content-card {
+    box-shadow: none;
+    border: 1px solid $custom-border-color-light;
+  }
+
+  :deep(.el-dialog) {
+    position: static;
+    margin: 0;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto;
   }
 }

@@ -38,10 +38,10 @@
 
 <script setup lang="ts">
 import {onMounted, ref} from 'vue';
-import OrderSummary from '@/components/OrderSummary.vue';
-import TopReturnBarChart from '@/components/TopReturnBarCharts.vue';
-import ReturnReasonPieChart from '@/components/ReturnReasonPieChart.vue';
-import ProductReasonTable from '@/components/ProductReasonTable.vue';
+import OrderSummary from '@components/echarts/OrderSummary.vue';
+import TopReturnBarChart from '@components/echarts/TopReturnBarCharts.vue';
+import ReturnReasonPieChart from '@components/echarts/ReturnReasonPieChart.vue';
+import ProductReasonTable from '@components/echarts/ProductReasonTable.vue';
 import {
   fetchOrderStaticsRG,
   fetchTopProductsByReasonRG,

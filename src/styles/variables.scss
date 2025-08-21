@@ -1,85 +1,218 @@
 // src/styles/variables.scss
-// 全局变量定义
+// 全局变量定义 (重命名以避免Element Plus冲突)
 
 // ==================== 颜色变量 ====================
 // 主题颜色
-$primary-color: #1890ff;
-$success-color: #52c41a;
-$warning-color: #faad14;
-$error-color: #f5222d;
-$info-color: #1890ff;
+$custom-primary-color: #1890ff; // 主色
+$custom-primary-color-light: #e6f7ff; // 主色浅色
+$custom-primary-color-dark: #096dd9; // 主色深色
+
+$custom-success-color: #52c41a; // 成功色
+$custom-success-color-light: #f6ffed; // 成功色浅色
+$custom-success-color-dark: #389e0d; // 成功色深色
+
+$custom-warning-color: #faad14; // 警告色
+$custom-warning-color-light: #fffbe6; // 警告色浅色
+$custom-warning-color-dark: #d48806; // 警告色深色
+
+$custom-error-color: #f5222d; // 错误色
+$custom-error-color-light: #fff2f0; // 错误色浅色
+$custom-error-color-dark: #cf1322; // 错误色深色
+
+$info-color: #1890ff; // 信息色（保持Element Plus兼容）
+$info-color-light: #e6f7ff; // 信息色浅色
+$info-color-dark: #096dd9; // 信息色深色
 
 // 文本颜色
-$text-color-primary: #333;
-$text-color-secondary: #666;
-$text-color-disabled: #999;
+$custom-text-color-primary: #333; // 主要文本色
+$custom-text-color-secondary: #666; // 次要文本色
+$custom-text-color-tertiary: #999; // 第三文本色
+$custom-text-color-disabled: #ccc; // 禁用文本色
+$custom-text-color-placeholder: #bfbfbf; // 占位符文本色
+$custom-text-color-inverse: #fff; // 反色文本
+$custom-text-color-link: $custom-primary-color; // 链接文本色
+$custom-text-color-link-hover: $custom-primary-color-dark; // 链接悬停文本色
 
 // 背景颜色
-$bg-color-primary: #fff;
-$bg-color-secondary: #f5f5f5;
-$bg-color-hover: #f0f7ff;
+$custom-bg-color-primary: #fff; // 主背景色
+$custom-bg-color-secondary: #fafafa; // 次背景色
+$custom-bg-color-tertiary: #f5f5f5; // 第三背景色
+$custom-bg-color-hover: #f0f7ff; // 悬停背景色
+$custom-bg-color-active: #e6f7ff; // 激活背景色
+$custom-bg-color-disabled: #f5f5f5; // 禁用背景色
 
 // 边框颜色
-$border-color-base: #d9d9d9;
-$border-color-light: #e8e8e8;
-$border-color-dark: #bfbfbf;
+$custom-border-color-base: #d9d9d9; // 基础边框色
+$custom-border-color-light: #f0f0f0; // 浅边框色
+$custom-border-color-dark: #bfbfbf; // 深边框色
+$custom-border-color-split: #e8e8e8; // 分割线颜色
+$custom-border-color-inverse: #fff; // 反色边框
 
 // ==================== 尺寸变量 ====================
 // 字体大小
-$font-size-base: 14px;
-$font-size-large: 16px;
-$font-size-small: 12px;
+$custom-font-size-xs: 10px; // 极小字体
+$custom-font-size-sm: 12px; // 小字体
+$custom-font-size-base: 14px; // 基础字体
+$custom-font-size-lg: 16px; // 大字体
+$custom-font-size-xl: 18px; // 超大字体
+$custom-font-size-2xl: 20px; // 2倍大字体
+$custom-font-size-3xl: 24px; // 3倍大字体
+
+// 行高
+$custom-line-height-base: 1.5; // 基础行高
+$custom-line-height-sm: 1.2; // 小行高
+$custom-line-height-lg: 1.8; // 大行高
+
+// 字体族
+$custom-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+'Noto Color Emoji';
+
+$custom-font-family-mono: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
 
 // 圆角
-$border-radius-base: 4px;
-$border-radius-large: 8px;
+$custom-border-radius-none: 0; // 无圆角
+$custom-border-radius-xs: 2px; // 极小圆角
+$custom-border-radius-sm: 4px; // 小圆角
+$custom-border-radius-base: 6px; // 基础圆角
+$custom-border-radius-lg: 8px; // 大圆角
+$custom-border-radius-xl: 12px; // 超大圆角
+$custom-border-radius-full: 50%; // 圆形
 
-// 间距
-$spacing-xs: 4px;
-$spacing-sm: 8px;
-$spacing-md: 16px;
-$spacing-lg: 24px;
-$spacing-xl: 32px;
+// 间距 (使用 4 的倍数原则)
+$custom-spacing-none: 0; // 无间距
+$custom-spacing-xs: 4px; // 极小间距
+$custom-spacing-sm: 8px; // 小间距
+$custom-spacing-md: 12px; // 中等间距
+$custom-spacing-lg: 16px; // 大间距
+$custom-spacing-xl: 24px; // 超大间距
+$custom-spacing-2xl: 32px; // 2倍大间距
+$custom-spacing-3xl: 40px; // 3倍大间距
+$custom-spacing-4xl: 48px; // 4倍大间距
+
+// 边框宽度
+$custom-border-width-none: 0; // 无边框
+$custom-border-width-xs: 1px; // 极细边框
+$custom-border-width-sm: 2px; // 细边框
+$custom-border-width-md: 4px; // 中等边框
+$custom-border-width-lg: 8px; // 粗边框
 
 // ==================== 层级变量 ====================
-$z-index-dropdown: 1000;
-$z-index-sticky: 1020;
-$z-index-fixed: 1030;
-$z-index-modal-backdrop: 1040;
-$z-index-modal: 1050;
-$z-index-popover: 1060;
-$z-index-tooltip: 1070;
+$custom-z-index-base: 0; // 基础层级
+$custom-z-index-dropdown: 1000; // 下拉菜单
+$custom-z-index-sticky: 1020; // 粘性定位
+$custom-z-index-fixed: 1030; // 固定定位
+$custom-z-index-backdrop: 1040; // 背景遮罩
+$custom-z-index-modal: 1050; // 模态框
+$custom-z-index-popover: 1060; // 弹出框
+$custom-z-index-tooltip: 1070; // 工具提示
+$custom-z-index-notification: 1080; // 通知消息
+$custom-z-index-loading: 1090; // 加载状态
 
 // ==================== 阴影变量 ====================
-$shadow-1: 0 2px 8px rgba(0, 0, 0, 0.15);
-$shadow-2: 0 4px 12px rgba(0, 0, 0, 0.15);
-$shadow-3: 0 6px 16px rgba(0, 0, 0, 0.15);
+$custom-shadow-none: none; // 无阴影
+$custom-shadow-1: 0 1px 2px -2px rgba(0, 0, 0, 0.16),
+0 3px 6px 0 rgba(0, 0, 0, 0.12),
+0 5px 12px 4px rgba(0, 0, 0, 0.09); // 轻微阴影
+$custom-shadow-2: 0 3px 6px -4px rgba(0, 0, 0, 0.12),
+0 6px 16px 0 rgba(0, 0, 0, 0.08),
+0 9px 28px 8px rgba(0, 0, 0, 0.05); // 中等阴影
+$custom-shadow-3: 0 6px 16px -8px rgba(0, 0, 0, 0.08),
+0 9px 28px 0 rgba(0, 0, 0, 0.05),
+0 12px 48px 16px rgba(0, 0, 0, 0.03); // 重阴影
+$custom-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06); // 内阴影
 
 // ==================== 布局变量 ====================
 // 侧边栏
-$sidebar-bg-color: #304156;
-$sidebar-hover-color: #263445;
-$sidebar-active-color: #409EFF;
-$sidebar-text-color: #fff;
-$sidebar-width: 200px;
-$sidebar-collapsed-width: 64px;
+$custom-sidebar-bg-color: #001529; // 侧边栏背景色
+$custom-sidebar-hover-color: #1890ff; // 侧边栏悬停色
+$custom-sidebar-active-color: #1890ff; // 侧边栏激活色
+$custom-sidebar-text-color: rgba(255, 255, 255, 0.85); // 侧边栏文本色
+$custom-sidebar-text-active-color: #fff; // 侧边栏激活文本色
+$custom-sidebar-width: 200px; // 侧边栏宽度
+$custom-sidebar-collapsed-width: 80px; // 折叠侧边栏宽度
+$custom-sidebar-padding-horizontal: 16px; // 侧边栏水平内边距
+$custom-sidebar-padding-vertical: 12px; // 侧边栏垂直内边距
 
 // 头部
-$header-height: 60px;
-$header-bg-color: #fff;
-$header-border-color: #e6e6e6;
-$header-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+$custom-header-height: 64px; // 头部高度
+$custom-header-bg-color: #fff; // 头部背景色
+$custom-header-border-color: #f0f0f0; // 头部边框色
+$custom-header-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); // 头部阴影
+$custom-header-padding-horizontal: 24px; // 头部水平内边距
+$custom-header-padding-vertical: 0; // 头部垂直内边距
 
 // 主内容区
-$main-bg-color: #f0f2f5;
-$main-padding: 12px;
+$custom-main-bg-color: #f0f2f5; // 主内容背景色
+$custom-main-padding: 24px; // 主内容内边距
+$custom-main-padding-mobile: 12px; // 移动端主内容内边距
+
+// 容器
+$custom-container-max-width: 1200px; // 容器最大宽度
+$custom-container-padding-horizontal: 24px; // 容器水平内边距
+$custom-container-padding-horizontal-mobile: 16px; // 移动端容器水平内边距
+
+// ==================== 组件变量 ====================
+// 按钮
+$custom-btn-height-sm: 24px; // 小按钮高度
+$custom-btn-height-base: 32px; // 基础按钮高度
+$custom-btn-height-lg: 40px; // 大按钮高度
+$custom-btn-padding-horizontal-sm: 8px; // 小按钮水平内边距
+$custom-btn-padding-horizontal-base: 12px; // 基础按钮水平内边距
+$custom-btn-padding-horizontal-lg: 16px; // 大按钮水平内边距
+$custom-btn-border-radius: $custom-border-radius-base; // 按钮圆角
+
+// 表单
+$custom-input-height-sm: 24px; // 小输入框高度
+$custom-input-height-base: 32px; // 基础输入框高度
+$custom-input-height-lg: 40px; // 大输入框高度
+$custom-input-padding-horizontal: 12px; // 输入框水平内边距
+$custom-input-padding-vertical: 4px; // 输入框垂直内边距
+$custom-input-border-radius: $custom-border-radius-base; // 输入框圆角
+
+// 卡片
+$custom-card-shadow: $custom-shadow-2; // 卡片阴影
+$custom-card-border-radius: $custom-border-radius-lg; // 卡片圆角
+$custom-card-padding-base: $custom-spacing-lg; // 卡片基础内边距
+
+// 表格
+$custom-table-padding-vertical: 16px; // 表格垂直内边距
+$custom-table-padding-horizontal: 16px; // 表格水平内边距
+$custom-table-border-color: $custom-border-color-split; // 表格边框色
+
+// ==================== 动画变量 ====================
+$custom-animation-duration-base: 0.3s; // 基础动画时长
+$custom-animation-duration-fast: 0.15s; // 快速动画时长
+$custom-animation-easing-base: cubic-bezier(0.4, 0, 0.2, 1); // 基础动画曲线
+$custom-animation-easing-in: cubic-bezier(0.4, 0, 1, 1); // 进入动画曲线
+$custom-animation-easing-out: cubic-bezier(0, 0, 0.2, 1); // 离开动画曲线
 
 // ==================== 响应式断点 ====================
-$breakpoints: (
-  xs: 0,
-  sm: 576px,
-  md: 768px,
-  lg: 992px,
-  xl: 1200px,
-  xxl: 1600px
+$custom-breakpoints: (
+        xs: 0, // 超小屏幕
+        sm: 576px, // 小屏幕 (手机横屏)
+        md: 768px, // 中等屏幕 (平板)
+        lg: 992px, // 大屏幕 (桌面)
+        xl: 1200px, // 超大屏幕 (大桌面)
+        xxl: 1600px // 超超大屏幕 (超宽屏)
 );
+
+// ==================== 其他变量 ====================
+// 过渡
+$custom-transition-base: all $custom-animation-duration-base $custom-animation-easing-base;
+$custom-transition-fade: opacity $custom-animation-duration-base $custom-animation-easing-base;
+$custom-transition-collapse: height $custom-animation-duration-base $custom-animation-easing-base;
+
+// 滚动条
+$custom-scrollbar-width: 6px;
+$custom-scrollbar-thumb-color: $custom-border-color-base;
+$custom-scrollbar-track-color: transparent;
+
+// 悬停状态
+$custom-hover-bg-color: rgba(0, 0, 0, 0.04);
+$custom-hover-border-color: $custom-primary-color;
+
+// 激活状态
+$custom-active-bg-color: rgba(0, 0, 0, 0.08);
+$custom-active-border-color: $custom-primary-color-dark;

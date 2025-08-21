@@ -1,67 +1,307 @@
 // src/styles/base.scss
-// 基础样式
+// 基础样式定义
 
 @import './variables.scss';
 
-// 表单元素基础样式
-input,
-textarea,
-select {
-  padding: $spacing-sm $spacing-md;
-  border: 1px solid $border-color-base;
-  border-radius: $border-radius-base;
-  transition: all 0.3s;
+// ==================== 基础设置 ====================
+html {
+  font-size: $custom-font-size-base;
+  line-height: $custom-line-height-base;
+  font-family: $custom-font-family;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: $custom-bg-color-primary;
+  color: $custom-text-color-primary;
+  font-size: $custom-font-size-base;
+  line-height: $custom-line-height-base;
+  font-family: $custom-font-family;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// ==================== 链接样式 ====================
+a {
+  color: $custom-primary-color;
+  text-decoration: none;
+  background-color: transparent;
+  transition: color $custom-animation-duration-base $custom-animation-easing-base;
+
+  &:hover {
+    color: darken($custom-primary-color, 10%);
+    text-decoration: none;
+  }
 
   &:focus {
     outline: none;
-    border-color: $primary-color;
-    box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+    text-decoration: underline;
   }
 
-  &:disabled {
-    background-color: $bg-color-secondary;
-    cursor: not-allowed;
+  &:active {
+    color: darken($custom-primary-color, 15%);
   }
+}
+
+// ==================== 标题样式 ====================
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  margin-bottom: $custom-spacing-md;
+  color: $custom-text-color-primary;
+  font-weight: 500;
+}
+
+h1 { font-size: $custom-font-size-3xl; }
+h2 { font-size: $custom-font-size-2xl; }
+h3 { font-size: $custom-font-size-xl; }
+h4 { font-size: $custom-font-size-lg; }
+h5 { font-size: $custom-font-size-base; }
+h6 { font-size: $custom-font-size-sm; }
+
+// ==================== 段落和文本 ====================
+p {
+  margin-top: 0;
+  margin-bottom: $custom-spacing-md;
+}
+
+strong {
+  font-weight: 600;
+}
+
+// ==================== 列表样式 ====================
+ul, ol {
+  margin-top: 0;
+  margin-bottom: $custom-spacing-md;
+  padding-left: $custom-spacing-lg;
+}
+
+li {
+  margin-bottom: $custom-spacing-xs;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// ==================== 表单控件 ====================
+input, textarea, select {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+button,
+[type="button"],
+[type="reset"],
+[type="submit"] {
+  -webkit-appearance: button;
 }
 
 button {
-  padding: $spacing-sm $spacing-md;
-  border: 1px solid $border-color-base;
-  border-radius: $border-radius-base;
-  background-color: $bg-color-primary;
+  border: none;
+  background: transparent;
   cursor: pointer;
-  transition: all 0.3s;
-
-  &:hover:not(:disabled) {
-    border-color: $primary-color;
-    color: $primary-color;
-  }
-
-  &:active:not(:disabled) {
-    background-color: $bg-color-hover;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
+  padding: 0;
 }
 
-// 表格基础样式
+// ==================== 表格样式 ====================
 table {
-  width: 100%;
   border-collapse: collapse;
-  border-spacing: 0;
+  width: 100%;
+  margin-bottom: $custom-spacing-md;
+  box-shadow: $custom-shadow-1;
+  border-radius: $custom-border-radius-base;
+  overflow: hidden;
 }
 
-th,
-td {
-  padding: $spacing-md $spacing-sm;
-  text-align: left;
-  border-bottom: 1px solid $border-color-light;
+th, td {
+  padding: $custom-spacing-sm $custom-spacing-md;
+  vertical-align: top;
+  border-top: 1px solid $custom-border-color-base;
 }
 
-th {
+thead th {
+  vertical-align: bottom;
+  border-bottom: 2px solid $custom-border-color-base;
+  background-color: $custom-bg-color-secondary;
   font-weight: 600;
-  background-color: $bg-color-secondary;
 }
+
+tbody + tbody {
+  border-top: 2px solid $custom-border-color-base;
+}
+
+// ==================== 代码样式 ====================
+code,
+kbd,
+pre,
+samp {
+  font-family: $custom-font-family-mono;
+}
+
+code {
+  padding: $custom-spacing-xs $custom-spacing-sm;
+  font-size: $custom-font-size-sm;
+  background-color: $custom-bg-color-secondary;
+  border-radius: $custom-border-radius-sm;
+}
+
+pre {
+  display: block;
+  padding: $custom-spacing-md;
+  margin-bottom: $custom-spacing-md;
+  overflow: auto;
+  font-size: $custom-font-size-sm;
+  background-color: $custom-bg-color-secondary;
+  border-radius: $custom-border-radius-base;
+  box-shadow: $custom-shadow-1;
+
+  code {
+    padding: 0;
+    font-size: inherit;
+    background-color: transparent;
+    border-radius: 0;
+  }
+}
+
+// ==================== 其他元素 ====================
+hr {
+  margin: $custom-spacing-lg 0;
+  border: 0;
+  border-top: 1px solid $custom-border-color-base;
+}
+
+small {
+  font-size: $custom-font-size-sm;
+}
+
+mark {
+  padding: $custom-spacing-xs;
+  background-color: $custom-warning-color-light;
+}
+
+// ==================== 卡片样式 ====================
+.card {
+  background: $custom-bg-color-primary;
+  border-radius: $custom-card-border-radius;
+  box-shadow: $custom-card-shadow;
+  padding: $custom-card-padding-base;
+  margin-bottom: $custom-spacing-lg;
+
+  &.card-hover {
+    transition: box-shadow $custom-animation-duration-base $custom-animation-easing-base;
+
+    &:hover {
+      box-shadow: $custom-shadow-3;
+    }
+  }
+}
+
+// ==================== 选择器增强 ====================
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+label {
+  display: inline-block;
+  margin-bottom: $custom-spacing-xs;
+}
+
+// ==================== 默认边距重置 ====================
+blockquote,
+figure {
+  margin: 0 0 $custom-spacing-md;
+}
+
+// ==================== 禁用状态 ====================
+[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+// ==================== 按钮基础样式 ====================
+.btn {
+  display: inline-block;
+  padding: $custom-spacing-sm $custom-spacing-md;
+  border-radius: $custom-btn-border-radius;
+  font-size: $custom-font-size-base;
+  line-height: $custom-line-height-base;
+  text-align: center;
+  cursor: pointer;
+  transition: $custom-transition-base;
+  border: 1px solid transparent;
+
+  &:focus {
+    outline: none;
+  }
+
+  &.btn-block {
+    display: block;
+    width: 100%;
+  }
+}
+
+// ==================== 工具类 ====================
+.custom-shadow-sm { box-shadow: $custom-shadow-1 !important; }
+.custom-shadow { box-shadow: $custom-shadow-2 !important; }
+.custom-shadow-lg { box-shadow: $custom-shadow-3 !important; }
+.custom-shadow-none { box-shadow: none !important; }
+
+.custom-rounded { border-radius: $custom-border-radius-base !important; }
+.custom-rounded-sm { border-radius: $custom-border-radius-sm !important; }
+.custom-rounded-lg { border-radius: $custom-border-radius-lg !important; }
+.custom-rounded-full { border-radius: $custom-border-radius-full !important; }
+.custom-rounded-none { border-radius: $custom-border-radius-none !important; }
+
+// 宽度和高度工具类
+.w-full { width: 100% !important; }
+.h-full { height: 100% !important; }
+.min-w-full { min-width: 100% !important; }
+.min-h-full { min-height: 100% !important; }
+
+// 位置工具类
+.relative { position: relative !important; }
+.absolute { position: absolute !important; }
+.fixed { position: fixed !important; }
+
+// 显示工具类
+.hidden { display: none !important; }
+.block { display: block !important; }
+.inline { display: inline !important; }
+.flex { display: flex !important; }
+
+// 文本工具类
+.text-left { text-align: left !important; }
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+
+// 间距工具类（基础版本）
+.m-0 { margin: 0 !important; }
+.m-1 { margin: $custom-spacing-xs !important; }
+.m-2 { margin: $custom-spacing-sm !important; }
+.m-3 { margin: $custom-spacing-md !important; }
+.m-4 { margin: $custom-spacing-lg !important; }
+
+.p-0 { padding: 0 !important; }
+.p-1 { padding: $custom-spacing-xs !important; }
+.p-2 { padding: $custom-spacing-sm !important; }
+.p-3 { padding: $custom-spacing-md !important; }
+.p-4 { padding: $custom-spacing-lg !important; }
+
+// Flexbox 工具类
+.flex-row { flex-direction: row !important; }
+.flex-col { flex-direction: column !important; }
+.justify-center { justify-content: center !important; }
+.items-center { align-items: center !important; }

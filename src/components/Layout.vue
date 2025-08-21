@@ -74,7 +74,7 @@
   </el-container>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import MenuItem from './MenuItem.vue'
@@ -207,24 +207,6 @@ const removeTag = (tag) => {
     router.push(targetTag.path)
   }
 }
-/**
- * 关闭所有标签页
- * 只保留固定标签，并跳转到第一个固定标签或首页
- */
-const closeAllTags = () => {
-  // 只保留固定标签
-  const affixTags = tagsView.value.filter(tag => tag.meta?.affix)
-  tagsView.value = affixTags
-
-  // 更新localStorage
-  localStore.set('tagsView', JSON.stringify(tagsView.value))
-
-  // 如果当前页不是固定标签，则跳转到第一个固定标签或首页
-  if (!affixTags.some(tag => tag.path === route.path)) {
-    router.push(affixTags[0]?.path || '/home')
-  }
-}
-
 // 修改 MainLayout.vue 中的 onMounted 部分
 onMounted(async () => {
 })

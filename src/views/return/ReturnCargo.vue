@@ -343,7 +343,7 @@ import {DataLine, Refresh, RefreshLeft, Search} from "@element-plus/icons-vue"
 import {computed, onMounted, reactive, ref} from "vue"
 import type {ReturnCargo, ReturnStatic} from "@/types/return/returnCargo.ts"
 import {ElMessage} from 'element-plus'
-import {returnPage, returnStatic} from "@api/return/returnCargo.ts"
+import {returnPage} from "@api/return/returnCargo.ts"
 import {formatDate} from "@/utils";
 
 // ========== 类型定义 ==========
@@ -443,27 +443,9 @@ const searchData = async () => {
   }
 }
 
-const fetchStaticData = async () => {
-  try {
-    const response = await returnStatic()
-    console.log('统计响应:', response)
-
-    if (response && response.code === 200) {
-      staticData.value = response.data || null
-    } else {
-      throw new Error(response?.message || '获取统计失败')
-    }
-  } catch (error: any) {
-    ElMessage.error('获取统计失败: ' + (error.message || '未知错误'))
-    console.error('获取统计失败:', error)
-    staticData.value = null
-  }
-}
-
 const refreshData = async () => {
   await Promise.all([
-    searchData(),
-    fetchStaticData()
+    searchData()
   ])
 }
 

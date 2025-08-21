@@ -10,24 +10,24 @@
   justify-content: space-between;
   align-items: center;
   font-size: 18px;
-  color: $text-color-primary;
-  padding: 0 $spacing-sm;
+  color: $custom-text-color-primary;
+  padding: 0 $custom-spacing-sm;
 }
 
 // 卡片内容区域
 .card-content {
-  padding: $spacing-sm 0;
+  padding: $custom-spacing-sm 0;
 }
 
 // 基础卡片样式
 .base-card {
-  margin-bottom: $spacing-md;
-  border-radius: $border-radius-large;
-  box-shadow: $shadow-1;
+  margin-bottom: $custom-spacing-md;
+  border-radius: $custom-border-radius-base;
+  box-shadow: $custom-shadow-1;
 
   &.hover-effect:hover {
     transform: translateY(-2px);
-    box-shadow: $shadow-2;
+    box-shadow: $custom-shadow-2;
     transition: all 0.3s ease;
   }
 }
@@ -44,82 +44,85 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  padding: $custom-spacing-lg $custom-spacing-lg 0;
 }
 
 // ==================== 表单相关样式 ====================
 // 搜索表单统一样式
 .search-form {
-  margin-bottom: $spacing-lg;
-  padding: $spacing-lg;
+  margin-bottom: $custom-spacing-lg;
+  padding: $custom-spacing-lg;
   background-color: #f8f9fa;
-  border-radius: $border-radius-base;
+  border-radius: $custom-border-radius-base;
 }
 
-.el-form .el-form-item {
-  margin-bottom: $spacing-md;
+:deep(.el-form) {
+  .el-form-item {
+    margin-bottom: $custom-spacing-md;
+  }
 }
 
 // Cascader 级联选择器样式
 .el-cascader {
   width: 100%;
-  
+
   :deep(.el-input__wrapper) {
     background-color: var(--el-fill-color-blank, #fff);
     border: 1px solid var(--el-border-color, #dcdfe6);
     border-radius: var(--el-border-radius-base, 4px);
     box-shadow: 0 0 0 1px transparent;
     transition: var(--el-transition-duration);
-    
+
     &:hover {
       border-color: var(--el-border-color-hover, #c0c4cc);
     }
-    
+
     &.is-focus {
-      border-color: var(--el-color-primary, $primary-color);
-      box-shadow: 0 0 0 1px var(--el-color-primary-light-5, rgba($primary-color, 0.2));
+      border-color: var(--el-color-primary, $custom-primary-color);
+      box-shadow: 0 0 0 1px var(--el-color-primary-light-5, rgba($custom-primary-color, 0.2));
     }
   }
-  
+
   :deep(.el-input__inner) {
-    color: var(--el-text-color-primary, $text-color-primary);
-    font-size: var(--el-font-size-base, $font-size-base);
+    color: var(--el-text-color-primary, $custom-text-color-primary);
+    font-size: var(--el-font-size-base, $custom-font-size-base);
   }
-  
+
   :deep(.el-input__suffix) {
     color: var(--el-text-color-placeholder, #c0c4cc);
   }
 }
 
 // Cascader 下拉菜单样式
-.el-popper.is-pure.el-cascader__dropdown {
+:deep(.el-popper.is-pure.el-cascader__dropdown) {
   border-radius: var(--el-border-radius-base, 4px);
   box-shadow: var(--el-box-shadow-light, 0 2px 12px 0 rgba(0, 0, 0, 0.1));
-  
+
   .el-cascader-menu {
     border-right: 1px solid var(--el-border-color-light, #e4e7ed);
-    
+
     &:last-child {
       border-right: none;
     }
   }
-  
+
   .el-cascader-node {
     padding: 8px 20px;
-    
+
     &:hover {
       background-color: var(--el-fill-color-light, #f5f7fa);
     }
-    
+
     &.is-active {
-      color: var(--el-color-primary, $primary-color);
+      color: var(--el-color-primary, $custom-primary-color);
       font-weight: bold;
       background-color: var(--el-color-primary-light-9, #ecf5ff);
     }
-    
+
     .el-cascader-node__label {
       padding-right: 8px;
     }
-    
+
     .el-cascader-node__postfix {
       color: var(--el-text-color-secondary, #909399);
     }
@@ -138,32 +141,64 @@
 
 // ==================== 表格相关样式 ====================
 // 表格统一样式
-.el-table th {
-  font-weight: bold;
-  color: $text-color-primary;
+:deep(.el-table) {
+  th {
+    font-weight: bold;
+    color: $custom-text-color-primary;
+  }
+
+  .el-table__cell {
+    padding: 8px 0;
+  }
 }
 
 // 分页统一样式
 .pagination-container {
-  margin-top: $spacing-lg;
+  margin-top: $custom-spacing-lg;
   min-height: 60px;
-  background: $bg-color-primary;
+  background: $custom-bg-color-primary;
   width: 100%;
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  padding: $custom-spacing-md 0;
+
+  :deep(.el-pagination) {
+    .el-pagination__total {
+      margin-right: $custom-spacing-md;
+    }
+
+    .el-pager li {
+      min-width: 30px;
+    }
+  }
 }
 
 // ==================== 标签相关样式 ====================
 // 状态标签统一样式
-.el-tag {
+:deep(.el-tag) {
   &.success {
     background: #f0f9eb;
-    color: $success-color;
+    color: $custom-success-color;
+    border-color: #e1f3d8;
   }
 
   &.info {
     background: #f4f4f5;
     color: #909399;
+    border-color: #e9e9eb;
+  }
+
+  &.warning {
+    background: #fdf6ec;
+    color: #e6a23c;
+    border-color: #faecd8;
+  }
+
+  &.danger {
+    background: #fef0f0;
+    color: #f56c6c;
+    border-color: #fbc4c4;
   }
 }
 
@@ -174,55 +209,59 @@
   min-height: 44px;
   margin-bottom: 0;
   background: #f5f7fa;
-  padding: 0 $spacing-md;
-  border-bottom: 1px solid $header-border-color;
+  padding: 0 $custom-spacing-md;
+  border-bottom: 1px solid $custom-header-border-color;
   overflow-x: auto;
   white-space: nowrap;
-  
+
   // 隐藏滚动条但保留滚动功能
   &::-webkit-scrollbar {
     display: none;
   }
-  
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
 
-  .el-tag {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+
+  :deep(.el-tag) {
     height: 36px;
-    line-height: 36px;
-    font-size: $font-size-large;
-    margin-right: $spacing-md;
+    line-height: 34px;
+    font-size: $custom-font-size-base;
+    margin-right: $custom-spacing-md;
     margin-top: 4px;
     margin-bottom: 4px;
     padding: 0 20px;
     border-radius: 20px;
     cursor: pointer;
     background: #e3eaff;
-    color: $primary-color;
-    border: none;
+    color: $custom-primary-color;
+    border: 1px solid #d3d4e4;
     transition: all 0.2s;
 
     &.el-tag--dark {
-      background: $primary-color !important;
+      background: $custom-primary-color !important;
       color: #fff !important;
       font-weight: bold;
       box-shadow: 0 2px 8px rgba(64, 158, 255, 0.12);
+      border-color: $custom-primary-color;
     }
-    
+
     // 关闭图标样式
     .el-icon {
       margin-left: 5px;
       border-radius: 50%;
       text-align: center;
       transition: all .3s;
-      
+      width: 16px;
+      height: 16px;
+      line-height: 16px;
+
       &:hover {
         background-color: rgba(0, 0, 0, 0.1);
         color: #fff;
       }
     }
   }
-  
+
   // 标签操作菜单
   .tags-view-menu {
     position: absolute;
@@ -232,13 +271,13 @@
     background: #fff;
     border-radius: 4px;
     box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-    
+
     .menu-item {
       padding: 8px 16px;
       cursor: pointer;
       font-size: 14px;
       color: #606266;
-      
+
       &:hover {
         background: #f5f7fa;
       }
@@ -250,29 +289,32 @@
 // 布局容器
 .layout-container {
   height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 // 侧边栏
 .sidebar {
-  background-color: $sidebar-bg-color;
+  background-color: $custom-sidebar-bg-color;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
   position: relative;
   transition: width 0.3s ease;
+  height: 100%;
 
   &-header {
-    padding: $spacing-md;
+    padding: $custom-spacing-md;
     text-align: center;
     border-bottom: 1px solid #435266;
     cursor: pointer;
 
     h3 {
-      color: $sidebar-text-color;
+      color: $custom-sidebar-text-color;
       margin: 0;
-      font-size: $font-size-large;
+      font-size: $custom-font-size-base;
       font-weight: 500;
     }
   }
-  
+
   // 折叠按钮样式
   .collapse-btn {
     position: absolute;
@@ -290,7 +332,7 @@
     cursor: pointer;
     transition: all 0.3s;
     z-index: 10;
-    
+
     &:hover {
       background-color: #263445;
       color: #fff;
@@ -299,28 +341,29 @@
 }
 
 // Element Plus 组件样式覆盖
-.el-aside {
-  background-color: $sidebar-bg-color;
+:deep(.el-aside) {
+  background-color: $custom-sidebar-bg-color;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  height: 100%;
 }
 
-.el-menu-vertical {
+:deep(.el-menu-vertical) {
   border-right: none;
   height: 100%;
 
   .el-menu-item {
     height: 50px;
     line-height: 50px;
-    border-radius: $border-radius-base;
+    border-radius: $custom-border-radius-base;
     margin: 4px 8px;
     transition: all 0.3s ease;
 
     &:hover {
-      background-color: $sidebar-hover-color !important;
+      background-color: $custom-sidebar-hover-color !important;
     }
 
     &.is-active {
-      background-color: $sidebar-active-color !important;
+      background-color: $custom-sidebar-active-color !important;
       color: #fff !important;
     }
   }
@@ -328,18 +371,18 @@
   .el-sub-menu__title {
     height: 50px;
     line-height: 50px;
-    border-radius: $border-radius-base;
+    border-radius: $custom-border-radius-base;
     margin: 4px 8px;
     transition: all 0.3s ease;
 
     &:hover {
-      background-color: $sidebar-hover-color !important;
+      background-color: $custom-sidebar-hover-color !important;
     }
   }
 }
 
 // 折叠状态下的样式
-.el-menu--collapse {
+:deep(.el-menu--collapse) {
   .el-menu-item,
   .el-sub-menu__title {
     margin-left: 4px;
@@ -347,11 +390,11 @@
   }
 }
 
-.el-header {
-  background-color: $header-bg-color;
-  border-bottom: 1px solid $header-border-color;
-  padding: 0 $spacing-lg;
-  box-shadow: $header-shadow;
+:deep(.el-header) {
+  background-color: $custom-header-bg-color;
+  border-bottom: 1px solid $custom-header-border-color;
+  padding: 0 $custom-spacing-lg;
+  box-shadow: $custom-header-shadow;
 }
 
 .header-content {
@@ -364,38 +407,46 @@
 .header-right {
   display: flex;
   align-items: center;
+  gap: $custom-spacing-md;
 }
 
 .user-profile {
   display: flex;
   align-items: center;
   cursor: pointer;
-  color: $text-color-secondary;
+  color: $custom-text-color-secondary;
+  padding: $custom-spacing-sm 0;
 
   .el-icon {
     margin-left: 5px;
+    transition: transform 0.3s;
+  }
+
+  &:hover {
+    color: $custom-primary-color;
   }
 }
 
-.el-main {
-  background-color: $main-bg-color;
-  padding: $main-padding;
+:deep(.el-main) {
+  background-color: $custom-main-bg-color;
+  padding: $custom-main-padding;
   overflow: auto;
   height: 100%;
   min-height: 0;
+  flex: 1;
 }
 
 // ==================== API响应样式 ====================
 .api-response {
-  background: $bg-color-primary;
-  padding: $spacing-lg;
-  border-radius: $border-radius-base;
+  background: $custom-bg-color-primary;
+  padding: $custom-spacing-lg;
+  border-radius: $custom-border-radius-base;
   box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
 
   h3 {
     margin-top: 0;
-    margin-bottom: $spacing-md;
-    color: $text-color-primary;
+    margin-bottom: $custom-spacing-md;
+    color: $custom-text-color-primary;
   }
 
   pre {
@@ -404,8 +455,13 @@
     word-wrap: break-word;
     background-color: #f5f7fa;
     padding: 12px;
-    border-radius: $border-radius-base;
-    color: $text-color-secondary;
+    border-radius: $custom-border-radius-base;
+    color: $custom-text-color-secondary;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    max-height: 400px;
+    overflow: auto;
   }
 }
 
@@ -420,15 +476,19 @@
 
 .login-card {
   width: 400px;
-  padding: $spacing-lg;
-  background-color: $bg-color-primary;
-  border-radius: $border-radius-base;
+  padding: $custom-spacing-lg;
+  background-color: $custom-bg-color-primary;
+  border-radius: $custom-border-radius-base;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 
   h2 {
     text-align: center;
-    margin-bottom: $spacing-lg;
-    color: $text-color-primary;
+    margin-bottom: $custom-spacing-lg;
+    color: $custom-text-color-primary;
+  }
+
+  :deep(.el-form-item) {
+    margin-bottom: $custom-spacing-lg;
   }
 }
 
@@ -441,4 +501,35 @@
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+// ==================== 响应式设计 ====================
+@media (max-width: 768px) {
+  .header-right {
+    gap: $custom-spacing-sm;
+  }
+
+  .login-card {
+    width: 90%;
+    margin: 0 $custom-spacing-md;
+  }
+
+  .tags-view {
+    :deep(.el-tag) {
+      font-size: $custom-font-size-sm;
+      padding: 0 12px;
+      height: 28px;
+      line-height: 26px;
+    }
+  }
+
+  .pagination-container {
+    justify-content: center;
+
+    :deep(.el-pagination) {
+      .el-pagination__sizes {
+        display: none;
+      }
+    }
+  }
 }
