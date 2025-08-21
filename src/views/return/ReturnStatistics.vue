@@ -21,8 +21,8 @@
       <el-form-item label="店铺名称">
         <el-input v-model="filters.shopName" placeholder="输入店铺名称"/>
       </el-form-item>
-      <el-form-item label="商品ID">
-        <el-input v-model="filters.vendorItemId" placeholder="输入商品ID"/>
+      <el-form-item label="VID">
+        <el-input v-model="filters.vendorItemId" placeholder="输入VID"/>
       </el-form-item>
       <el-form-item label="SKU编码">
         <el-input v-model="filters.externalSkuCode" placeholder="输入SKU编码"/>

@@ -7,8 +7,8 @@
       <el-form-item label="结束时间">
         <el-date-picker v-model="filters.endTime" type="datetime" placeholder="选择结束时间" />
       </el-form-item>
-      <el-form-item label="商品ID">
-        <el-input v-model="filters.vendorItemId" placeholder="输入商品ID" />
+      <el-form-item label="VID">
+        <el-input v-model="filters.vendorItemId" placeholder="输入VID" />
       </el-form-item>
       <el-form-item label="商品名称">
         <el-input v-model="filters.productName" placeholder="输入商品名称" />
