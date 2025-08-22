@@ -1,268 +1,230 @@
-<!-- src/components/Layout.vue-->
 <template>
   <el-container class="layout-container">
-    <el-aside :width="isCollapse ? '64px' : '200px'" class="sidebar">
-      <div class="sidebar-header" @click="goHome" style="cursor:pointer;">
-        <h3 v-if="!isCollapse">麦进数据</h3>
-        <el-icon v-else>
-          <HomeFilled/>
-        </el-icon>
-      </div>
-      <el-menu
-          :default-active="activeMenu"
-          class="el-menu-vertical"
-          :unique-opened="true"
-          :collapse="isCollapse"
-          background-color="#304156"
-          text-color="#fff"
-          active-text-color="#409EFF"
-          @select="onMenuSelect">
-        <MenuItem v-for="item in menuStore.menuTree" :key="item.id" :item="item"/>
-      </el-menu>
-      <!-- 侧边栏折叠按钮 -->
-      <div class="collapse-btn" @click="toggleSidebar">
-        <el-icon>
-          <component :is="isCollapse ? 'Expand' : 'Fold'"/>
-        </el-icon>
-      </div>
-    </el-aside>
+    <!-- 侧边栏 -->
+    <Sidebar/>
 
-    <el-container>
-      <el-header height="60px">
+  <el-container :class="{ 'with-sidebar': !isCollapsed }">
+      <!-- 顶部导航栏 -->
+      <el-header class="layout-header">
         <div class="header-content">
-          <!-- 多标签页 -->
-          <div class="tags-view">
-            <el-tag
-                v-for="tag in tagsView"
-                :key="tag.path"
-                :closable="tagsView.length > 1"
-                :effect="tag.path === route.path ? 'dark' : 'plain'"
-                @close="removeTag(tag)"
-                @click="onTagClick(tag)"
-                style="margin-right: 8px; cursor: pointer;"
-            >
-              {{ tag.name }}
-            </el-tag>
-          </div>
-          <div class="header-right">
-            <el-dropdown>
-              <span class="user-profile">
-                {{ userStore.userInfo?.username || '管理员' }}
-                <el-icon><CaretBottom/></el-icon>
-              </span>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item>个人信息</el-dropdown-item>
-                  <el-dropdown-item @click="onLogout">退出登录</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+          <!-- 面包屑导航 -->
+          <BreadCrumb class="breadcrumb"/>
+
+          <!-- 右侧功能区 -->
+          <div class="header-actions">
+            <FullScreen class="header-action-item"/>
+            <UserProfile class="header-action-item"/>
           </div>
         </div>
       </el-header>
-      <el-main>
-        <!-- 添加过渡效果，只对内容区域进行动画处理 -->
-        <router-view v-slot="{ Component }">
-          <transition name="fade" mode="out-in">
-            <keep-alive>
-              <component :is="Component"/>
+
+      <!-- 标签页 -->
+      <TagsView/>
+
+      <!-- 主内容区 -->
+      <el-main class="layout-main">
+        <!-- 路由视图 -->
+        <router-view v-slot="{ Component, route }">
+          <transition name="fade-transform" mode="out-in">
+            <keep-alive :include="cachedViews">
+                <component
+                    :is="Component"
+                    :key="route.path"
+                    class="main-content"
+                    v-bind="$attrs"
+                />
             </keep-alive>
           </transition>
         </router-view>
       </el-main>
+
+      <!-- 底部 -->
+      <el-footer
+          v-if="showFooter"
+          class="layout-footer"
+          height="40px"
+      >
+        <Footer/>
+      </el-footer>
     </el-container>
   </el-container>
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
-import MenuItem from './MenuItem.vue'
-import {useUserStore} from '@store/user'
-import {useMenuStore} from '@store/menu'
-import {CaretBottom, HomeFilled} from '@element-plus/icons-vue'
-import {localStore} from "@/utils";
+import {computed, onMounted} from 'vue'
+import {useRoute} from 'vue-router'
+import {useUserStore} from '@/store/user.ts'
+import {useMenuStore} from '@/store/menu.ts'
+import {useTagsViewStore} from '@/store/tagView.ts'
+import {useSidebar} from '@/components/useSidebar.ts'
+import Sidebar from '@/components/SideBar.vue'
+import BreadCrumb from '@/components/BreadCrumb.vue'
+import TagsView from '@/components/TagView.vue'
+import UserProfile from '@/components/UserProfile.vue'
+import FullScreen from '@/components/FullScreen.vue'
+import Footer from '@/components/Footer.vue'
 
-const router = useRouter()
-const route = useRoute()
+// Store
 const userStore = useUserStore()
 const menuStore = useMenuStore()
-const activeMenu = computed(() => route.path)
-
-// 侧边栏折叠状态
-const isCollapse = ref(localStorage.getItem('sidebarStatus') === '1')
-
-/**
- * 切换侧边栏折叠状态
- * 并保存到localStorage，确保刷新页面后状态保持一致
- */
-const toggleSidebar = () => {
-  isCollapse.value = !isCollapse.value
-  localStorage.setItem('sidebarStatus', isCollapse.value ? '1' : '0')
-}
-
-// 多标签页 tagsView
-const tagsView = ref([])
+const tagsViewStore = useTagsViewStore()
+const route = useRoute()
+// 使用单例模式的侧边栏状态
+const { isCollapse: isCollapsed } = useSidebar()
 
 /**
- * 添加标签页
- * 确保不重复添加相同路径的标签
+ * 计算属性
  */
-const addTag = (menu) => {
-  if (!menu) return
-
-  // 检查是否已存在相同路径的标签
-  if (!tagsView.value.find(t => t.path === menu.path)) {
-    // 添加新标签
-    tagsView.value.push({
-      path: menu.path,
-      name: menu.permName || menu.name || route.meta.title || '未命名页面',
-      // 保存更多元数据，以便在标签中显示更多信息
-      meta: {
-        icon: menu.icon || route.meta.icon,
-        keepAlive: menu.keepAlive || route.meta.keepAlive
-      }
-    })
-
-    // 将标签数据保存到localStorage，以便在页面刷新后恢复
-    try {
-      localStore.set('tagsView', JSON.stringify(tagsView.value))
-    } catch (e) {
-      console.error('保存标签页数据失败:', e)
-    }
-  }
-}
-
-// 从localStorage恢复标签页数据
-const restoreTagsView = () => {
-  try {
-    const savedTags = localStore.get('tagsView')
-    if (savedTags) {
-      tagsView.value = JSON.parse(savedTags)
-    }
-  } catch (e) {
-    console.error('恢复标签页数据失败:', e)
-  }
-}
-
-// 在组件挂载时恢复标签页
-onMounted(() => {
-  restoreTagsView()
+const showFooter = computed(() => {
+  return route.meta?.showFooter !== false
 })
 
-// 监听路由变化，自动添加标签页
-watch(
-    () => route.path,
-    (newPath) => {
-      // 找到当前菜单
-      const flatMenus = menuStore.flatMenus || []
-      const current = flatMenus.find(m => m.path === newPath)
-
-      if (current) {
-        // 添加标签页
-        addTag(current)
-      } else {
-        // 如果在扁平菜单中找不到，则使用路由元数据创建标签
-        addTag({
-          path: newPath,
-          name: route.meta.title,
-          icon: route.meta.icon
-        })
-      }
-    },
-    {immediate: true}
-)
+const cachedViews = computed(() => {
+  return tagsViewStore.tags
+      .filter(tag => tag.meta?.keepAlive)
+      .map(tag => tag.name)
+})
 
 /**
- * 点击标签页
- * 跳转到对应路由
+ * 生命周期钩子
  */
-const onTagClick = (tag) => {
-  if (tag.path !== route.path) {
-    router.push(tag.path)
-  }
-}
-
-/**
- * 移除标签页
- * 如果关闭的是当前页，自动切换到其他标签
- */
-const removeTag = (tag) => {
-  const idx = tagsView.value.findIndex(t => t.path === tag.path)
-  if (idx === -1) return
-
-  tagsView.value.splice(idx, 1)
-
-  // 更新localStorage
-  try {
-    localStore.set('tagsView', JSON.stringify(tagsView.value))
-  } catch (e) {
-    console.error('保存标签页数据失败:', e)
-  }
-
-  // 如果关闭的是当前页，自动切换到其他标签
-  if (route.path === tag.path && tagsView.value.length) {
-    // 优先切换到左侧标签，如果没有左侧标签则切换到右侧标签
-    const targetTag = tagsView.value[idx] || tagsView.value[idx - 1] || tagsView.value[0]
-    router.push(targetTag.path)
-  }
-}
-// 修改 MainLayout.vue 中的 onMounted 部分
 onMounted(async () => {
+  try {
+    // 初始化用户信息
+    if (!userStore.userInfo) {
+      // 如果getUserInfo方法不存在，则跳过
+      if (typeof userStore.getUserInfo === 'function') {
+        await userStore.getUserInfo()
+      }
+    }
+
+    // 初始化菜单数据
+    menuStore.generateRoutes()
+
+    // 恢复标签页数据
+    tagsViewStore.restoreTags()
+  } catch (error) {
+    console.error('Layout初始化失败:', error)
+  }
 })
 
-/**
- * 处理菜单选择事件
- * 确保路由跳转时只更新内容区域，保持侧边栏和顶部导航栏不变
- */
-const onMenuSelect = (path) => {
-  console.log('尝试导航到:', path)
+// 监听路由变化，同步标签页
+// 已在 TagsView.vue 中处理
+</script>
 
-  // 确保路径以/开头
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`
+<style scoped lang="scss">
+.layout-container {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  
+  // 主容器样式
+  > .el-container {
+    // 为主容器添加左侧边距，避免被侧边栏遮挡
+    &.with-sidebar {
+      margin-left: 200px; // 侧边栏展开时的宽度
+      transition: margin-left 0.3s;
+    }
+    
+    // 侧边栏折叠时的边距
+    &:not(.with-sidebar) {
+      margin-left: 64px; // 侧边栏折叠时的宽度
+      transition: margin-left 0.3s;
+    }
+  }
 
-  // 检查路由是否存在
-  const routeExists = router.getRoutes().some(r => {
-    // 检查完整路径匹配
-    if (r.path === normalizedPath) return true
+  .layout-header {
+    height: 50px !important;
+    padding: 0;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+    border-bottom: 1px solid #dcdfe6;
+    z-index: 999;
 
-    // 检查子路由匹配（考虑到嵌套路由的情况）
-    return r.path.startsWith('/') && normalizedPath.startsWith(r.path);
+    .header-content {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
 
+      .breadcrumb {
+        flex: 1;
+      }
 
-  })
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        height: 100%;
+      }
+    }
+  }
 
-  if (routeExists) {
-    // 使用replace而不是push可以减少浏览器历史记录堆积
-    router.push(normalizedPath).catch(error => {
-      console.error('导航失败:', error)
-      // 回退到首页
-      router.push('/home')
-    })
-  } else {
-    console.warn('路由不存在:', normalizedPath)
-
-    // 延迟重试
-    setTimeout(() => {
-      router.push(normalizedPath).catch(() => router.push('/home'))
-    }, 300)
+  .layout-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-top: 1px solid #dcdfe6;
+    color: #606266;
+    font-size: 12px;
   }
 }
 
-const onLogout = () => {
-  userStore.enhancedLogout()
-  menuStore.clearMenuCache()
-  router.replace('/login')
+// 动画效果
+.fade-transform-leave-active,
+.fade-transform-enter-active {
+  transition: all 0.3s;
 }
 
-const goHome = () => {
-  router.push('/home')
+.fade-transform-enter-from {
+  opacity: 0;
+  transform: translateX(-30px);
 }
 
-</script>
-
-<script>
-export default {
-  name: 'MainLayout'
+.fade-transform-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
 }
-</script>
+
+// 响应式设计
+@media (max-width: 768px) {
+  .layout-container {
+    .layout-header {
+      .header-content {
+        padding: 0 10px;
+
+        .header-actions {
+          gap: 10px;
+        }
+      }
+    }
+
+    .layout-main {
+      padding: 10px;
+      height: calc(100vh - 114px); // 移动端调整高度计算
+
+      .main-content {
+        padding: 15px;
+      }
+    }
+  }
+}
+
+// 滚动条样式优化
+.layout-main {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c0c4cc;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f0f2f5;
+  }
+}
+</style>

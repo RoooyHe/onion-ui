@@ -33,7 +33,7 @@ export const useUserStore = defineStore('user', {
             const hasToken = !!state.token
             const hasUserInfo = !!state.userInfo
             const loginStatus = hasToken && hasUserInfo
-            console.log('🔐 登录状态计算:', {hasToken, hasUserInfo, loginStatus})
+            console.log('登录状态计算:', {hasToken, hasUserInfo, loginStatus})
             return loginStatus
         },
         getUserInfo: (state): UserInfo | null => state.userInfo,
@@ -48,7 +48,7 @@ export const useUserStore = defineStore('user', {
             try {
                 const response = await login(loginForm)
                 const {data} = response
-                console.log('🔑 登录响应:', response)
+                console.log('登录响应:', response)
 
                 if (response.code === 200) {
                     const token = data.token
@@ -56,13 +56,13 @@ export const useUserStore = defineStore('user', {
                     setUserInfo(data.user)
                     setUserPermissions(data.permissions)
                     this.isLogin = true
-                    console.log('✅ 登录成功，token已设置')
+                    console.log('登录成功，token已设置')
                     return '登录成功'
                 } else {
                     throw new Error(data.msg || '登录失败')
                 }
             } catch (error) {
-                console.error('❌ 登录失败:', error)
+                console.error('登录失败:', error)
                 throw error
             }
         },
@@ -71,7 +71,7 @@ export const useUserStore = defineStore('user', {
          * 增强版登出
          */
         async enhancedLogout(): Promise<void> {
-            console.log('🚀 执行增强版登出')
+            console.log('执行增强版登出')
 
             // 清除本地状态
             this.resetState()
@@ -79,7 +79,7 @@ export const useUserStore = defineStore('user', {
             // 清除token
             removeToken()
 
-            console.log('✅ 增强版登出完成')
+            console.log('增强版登出完成')
         },
 
         /**
@@ -90,7 +90,7 @@ export const useUserStore = defineStore('user', {
             this.userInfo = null
             this.permissions = []
             this.isLogin = false
-            console.log('🔄 用户状态已重置')
+            console.log('用户状态已重置')
         }
     }
 })

@@ -32,12 +32,17 @@
   </el-menu-item>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { defineProps, defineAsyncComponent } from 'vue'
+
+// 先定义props，避免循环引用问题
 const { item } = defineProps({
   item: {
     type: Object,
     required: true
   }
 })
-import MenuItem from './MenuItem.vue'
+
+// 组件自引用需要在defineProps之后
+const MenuItem = defineAsyncComponent(() => import('./MenuItem.vue'))
 </script>

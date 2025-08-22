@@ -22,6 +22,7 @@
     "nprogress": "^0.2.0",
     "pinia": "^3.0.3",
     "pinia-plugin-persistedstate": "^4.4.1",
+    "screenfull": "^6.0.2",
     "vue": "^3.4.0",
     "vue-router": "^4.0.0",
     "xlsx": "^0.18.5"

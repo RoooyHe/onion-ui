@@ -5,7 +5,6 @@ import {ElMessage} from 'element-plus'
 import type {UserInfo, UserRole} from "@/types/system/user.ts";
 import {localStore} from "@/utils/storage";
 import {check} from "@api/system/user.ts";
-import type {PermissionItem} from "@/types/system/permission.ts";
 
 
 // ==================== 常量定义 ====================
@@ -69,7 +68,7 @@ export function removeUserInfo(): void {
 /**
  * 获取用户权限列表
  */
-export function getUserPermissions(): PermissionItem[] {
+export function getUserPermissions(): string[] {
     const permissionsStr = localStore.get(PERMISSIONS_KEY)
     if (permissionsStr) {
         try {
@@ -85,7 +84,7 @@ export function getUserPermissions(): PermissionItem[] {
 /**
  * 设置用户权限列表
  */
-export function setUserPermissions(permissions: PermissionItem[]): void {
+export function setUserPermissions(permissions: string[]): void {
     localStore.set(PERMISSIONS_KEY, JSON.stringify(permissions))
 }
 
@@ -137,7 +136,7 @@ export function hasRole(requiredRoles: UserRole | UserRole[]): boolean {
 /**
  * 检查用户是否具有指定权限
  */
-export function hasPermission(requiredPermissions: PermissionItem | PermissionItem[]): boolean {
+export function hasPermission(requiredPermissions: string | string[]): boolean {
     const userPermissions = getUserPermissions()
 
     if (Array.isArray(requiredPermissions)) {
@@ -152,7 +151,7 @@ export function hasPermission(requiredPermissions: PermissionItem | PermissionIt
 /**
  * 检查用户是否具有所有指定权限
  */
-export function hasAllPermissions(requiredPermissions: PermissionItem[]): boolean {
+export function hasAllPermissions(requiredPermissions: string[]): boolean {
     const userPermissions = getUserPermissions()
     return requiredPermissions.every(permission =>
         userPermissions.includes(permission)
@@ -232,7 +231,7 @@ export async function asyncAuthGuard(
 
     // 如果路由需要特定角色或权限
     const requiredRoles = to.meta.roles as UserRole[] | undefined
-    const requiredPermissions = to.meta.permissions as PermissionItem[] | undefined
+    const requiredPermissions = to.meta.permissions as string[] | undefined
 
     if (requiredRoles && !hasRole(requiredRoles)) {
         ElMessage.error('权限不足')
@@ -260,7 +259,7 @@ export function getCurrentUserRoles(): UserRole[] {
 /**
  * 获取当前用户权限
  */
-export function getCurrentUserPermissions(): PermissionItem[] {
+export function getCurrentUserPermissions(): string[] {
     return getUserPermissions()
 }
 
