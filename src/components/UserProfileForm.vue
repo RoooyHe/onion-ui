@@ -57,7 +57,6 @@ import {onMounted, reactive, ref} from 'vue'
 import type {FormInstance, FormRules} from 'element-plus'
 import {ElMessage} from 'element-plus'
 import {Plus} from '@element-plus/icons-vue'
-import {useUserStore} from '@/store/user'
 import type {UserInfo} from '@/types/system/user.ts'
 
 const props = defineProps<{
@@ -68,7 +67,6 @@ const emit = defineEmits<{
   (e: 'update-success', userInfo: UserInfo): void
 }>()
 
-const userStore = useUserStore()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 
@@ -176,45 +174,3 @@ const submitForm = async (): Promise<void> => {
   })
 }
 </script>
-
-<style scoped lang="scss">
-.avatar-uploader {
-  :deep(.el-upload) {
-    border: 1px dashed #d9d9d9;
-    border-radius: 6px;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    transition: var(--el-transition-duration-fast);
-
-    &:hover {
-      border-color: var(--el-color-primary);
-    }
-  }
-}
-
-.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 120px;
-  height: 120px;
-  text-align: center;
-  line-height: 120px;
-}
-
-.avatar {
-  width: 120px;
-  height: 120px;
-  display: block;
-}
-
-.el-form {
-  :deep(.el-form-item) {
-    margin-bottom: 22px;
-  }
-
-  :deep(.el-form-item__label) {
-    font-weight: 500;
-  }
-}
-</style>

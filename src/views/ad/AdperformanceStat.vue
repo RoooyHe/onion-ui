@@ -75,30 +75,8 @@
           <template #default="scope">
             <div class="metric-cell">
               <div class="metric-value">{{ formatNumber(scope.row.impressions) }}</div>
-              <div v-if="scope.row.impressionsDiff !== null" :class="getDiffClass(scope.row.impressionsDiff)">
+              <div v-if="scope.row.impressionsDiff !== null">
                 ({{ formatDiff(scope.row.impressionsDiff) }})
-              </div>
-            </div>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="点击量" width="100" sortable="custom">
-          <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatNumber(scope.row.clicks) }}</div>
-              <div v-if="scope.row.clicksDiff !== null" :class="getDiffClass(scope.row.clicksDiff)">
-                ({{ formatDiff(scope.row.clicksDiff) }})
-              </div>
-            </div>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="订单量" width="100" sortable="custom">
-          <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatNumber(scope.row.orders) }}</div>
-              <div v-if="scope.row.ordersDiff !== null" :class="getDiffClass(scope.row.ordersDiff)">
-                ({{ formatDiff(scope.row.ordersDiff) }})
               </div>
             </div>
           </template>
@@ -107,19 +85,19 @@
         <el-table-column label="CTR (%)" width="100" sortable="custom">
           <template #default="scope">
             <div class="metric-cell">
-              <div class="metric-value">{{ formatPercentage(scope.row.CTR) }}</div>
-              <div v-if="scope.row.ctrDiff !== null" :class="getDiffClass(scope.row.ctrDiff)">
+              <div class="metric-value">{{ formatPercent(scope.row.ctr) }}</div>
+              <div v-if="scope.row.ctrDiff !== null">
                 ({{ formatDiff(scope.row.ctrDiff) }})
               </div>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="CVR (%)" width="100" sortable="custom">
+        <el-table-column label="CVR (%)" width="120" sortable="custom">
           <template #default="scope">
             <div class="metric-cell">
-              <div class="metric-value">{{ formatPercentage(scope.row.CVR) }}</div>
-              <div v-if="scope.row.cvrDiff !== null" :class="getDiffClass(scope.row.cvrDiff)">
+              <div class="metric-value">{{ formatPercent(scope.row.cvr) }}</div>
+              <div v-if="scope.row.cvrDiff !== null">
                 ({{ formatDiff(scope.row.cvrDiff) }})
               </div>
             </div>
@@ -129,8 +107,8 @@
         <el-table-column label="CPC" width="100" sortable="custom">
           <template #default="scope">
             <div class="metric-cell">
-              <div class="metric-value">{{ formatCurrency(scope.row.CPC) }}</div>
-              <div v-if="scope.row.cpcDiff !== null" :class="getDiffClass(scope.row.cpcDiff)">
+              <div class="metric-value">{{ scope.row.cpc }}</div>
+              <div v-if="scope.row.cpcDiff !== null">
                 ({{ formatDiff(scope.row.cpcDiff) }})
               </div>
             </div>
@@ -140,8 +118,8 @@
         <el-table-column label="ACOS (%)" width="110" sortable="custom">
           <template #default="scope">
             <div class="metric-cell">
-              <div class="metric-value">{{ formatPercentage(scope.row.ACOS) }}</div>
-              <div v-if="scope.row.acosDiff !== null" :class="getDiffClass(scope.row.acosDiff, true)">
+              <div class="metric-value">{{ formatPercent(scope.row.acos) }}</div>
+              <div v-if="scope.row.acosDiff !== null">
                 ({{ formatDiff(scope.row.acosDiff) }})
               </div>
             </div>
@@ -151,9 +129,20 @@
         <el-table-column label="ROAS" width="100" sortable="custom">
           <template #default="scope">
             <div class="metric-cell">
-              <div class="metric-value">{{ formatNumber(scope.row.ROAS, 2) }}</div>
-              <div v-if="scope.row.roasDiff !== null" :class="getDiffClass(scope.row.roasDiff)">
+              <div class="metric-value">{{ formatNumber(scope.row.roas) }}</div>
+              <div v-if="scope.row.roasDiff !== null">
                 ({{ formatDiff(scope.row.roasDiff) }})
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="TACoS" width="100" sortable="custom">
+          <template #default="scope">
+            <div class="metric-cell">
+              <div class="metric-value">{{ formatNumber(scope.row.tacos) }}</div>
+              <div v-if="scope.row.tacosDiff !== null">
+                ({{ formatDiff(scope.row.tacosDiff) }})
               </div>
             </div>
           </template>
@@ -169,14 +158,14 @@
       </el-table>
 
       <!-- 空数据状态 -->
-      <div class="empty-container" v-if="stats.length === 0 && !loading">
+      <div class="empty-state" v-if="stats.length === 0 && !loading">
         <el-empty description="暂无广告性能统计数据">
           <el-button type="primary" @click="refreshData">刷新数据</el-button>
         </el-empty>
       </div>
 
       <!-- 分页 -->
-      <div class="pagination-container" v-if="pagination.total > 0">
+      <div class="page-container" v-if="pagination.total > 0">
         <el-pagination
             v-model:current-page="pagination.pageNum"
             v-model:page-size="pagination.pageSize"
@@ -194,12 +183,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
-import type { AdvertisingPerformanceStat } from "@/types/ad/AdPerformanceStat.ts";
-import { getPage } from "@api/ad/stats.ts";
-import { DataLine, Search, Refresh } from "@element-plus/icons-vue";
-import type { TableSort } from 'element-plus';
-import { ElMessage } from "element-plus";
+import {onMounted, reactive, ref} from 'vue';
+import type {AdvertisingPerformanceStat} from "@/types/ad/AdPerformanceStat.ts";
+import {getPage} from "@api/ad/stats.ts";
+import {DataLine, Refresh, Search} from "@element-plus/icons-vue";
+import {ElMessage} from "element-plus";
+import {formatDate, formatNumber, formatPercent} from "@/utils";
 
 interface Pagination {
   pageNum: number
@@ -224,7 +213,7 @@ const pagination = reactive<Pagination>({
 
 // 排序信息
 const sortParams = reactive({
-  field: 'statDate',
+  sortBy: 'statDate',
   order: 'desc'
 })
 
@@ -233,44 +222,9 @@ const filters = reactive<Filters>({
   endDate: ''
 });
 
-// 格式化工具函数
-const formatDate = (dateString: string | undefined): string => {
-  if (!dateString) return '-';
-  return dateString;
-};
-
-const formatNumber = (value: number | undefined, decimals: number = 0): string => {
-  if (value === undefined || value === null) return '-';
-  return value.toLocaleString(undefined, {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals
-  });
-};
-
-const formatPercentage = (value: number | undefined): string => {
-  if (value === undefined || value === null) return '-';
-  return value.toFixed(2) + '%';
-};
-
-const formatCurrency = (value: number | undefined): string => {
-  if (value === undefined || value === null) return '-';
-  return '¥' + value.toFixed(2);
-};
-
 const formatDiff = (value: number | undefined): string => {
   if (value === undefined || value === null) return '';
   return (value >= 0 ? '+' : '') + value.toFixed(2);
-};
-
-const getDiffClass = (value: number | undefined, isAcos: boolean = false): string => {
-  if (value === undefined || value === null) return '';
-
-  // ACOS 指标特殊处理：值越小越好
-  if (isAcos) {
-    return value > 0 ? 'diff-down' : value < 0 ? 'diff-up' : '';
-  }
-
-  return value > 0 ? 'diff-up' : value < 0 ? 'diff-down' : '';
 };
 
 // 数据获取函数
@@ -278,10 +232,10 @@ const fetchData = async () => {
   loading.value = true;
   try {
     const params: Record<string, any> = {
-      pageNum: pagination.pageNum,
+      pageNum: pagination.pageNum -1 ,
       pageSize: pagination.pageSize,
-      sortBy: sortParams.field,
-      sortOrder: sortParams.order === 'ascending' ? 'ASC' : 'DESC'
+      sortBy: sortParams.sortBy,
+      order: sortParams.order === 'ascending' ? 'ASC' : 'DESC'
     };
 
     // 添加日期筛选条件
@@ -320,7 +274,7 @@ const resetFilters = () => {
   filters.startDate = '';
   filters.endDate = '';
   pagination.pageNum = 1;
-  sortParams.field = 'statDate';
+  sortParams.sortBy = 'statDate';
   sortParams.order = 'desc';
   fetchData();
 };
@@ -336,14 +290,14 @@ const handleCurrentChange = (page: number) => {
   fetchData();
 };
 
-const handleSortChange = ({ prop, order }: TableSort) => {
+const handleSortChange = ({prop, order}: { prop: string; order: string }) => {
   console.log('排序变化:', prop, order);
   if (prop && order) {
-    sortParams.field = prop;
+    sortParams.sortBy = prop;
     sortParams.order = order;
   } else {
     // 重置为默认排序
-    sortParams.field = 'statDate';
+    sortParams.sortBy = 'statDate';
     sortParams.order = 'desc';
   }
   pagination.pageNum = 1;
