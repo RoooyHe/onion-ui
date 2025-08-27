@@ -42,6 +42,7 @@
                 <el-option-group
                     v-for="(groups, key) in displayAdGroups"
                     :key="key"
+                    :label="getAdGroupLabel(key)"
                 >
                   <el-option
                       v-for="group in groups"
@@ -89,20 +90,10 @@
       >
         <el-table-column prop="strategyName" label="策略名称" min-width="120" show-overflow-tooltip></el-table-column>
         <el-table-column prop="adGroup" label="广告组" min-width="120" show-overflow-tooltip></el-table-column>
-        <el-table-column prop="strategyType" label="策略类型" min-width="100">
+        <el-table-column prop="alertChannels" label="告警类型" min-width="120">
           <template #default="scope">
-            <el-tag :type="scope.row.strategyType" effect="light">
-              {{ scope.row.strategyType }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="priority" label="优先级" width="80" align="center">
-          <template #default="scope">
-            <el-tag
-                :type="scope.row.priority > 50 ? 'danger' : scope.row.priority > 20 ? 'warning' : 'info'"
-                effect="plain"
-            >
-              {{ scope.row.priority }}
+            <el-tag effect="light">
+              {{ getAlertChannelLabel(scope.row.alertChannels) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -120,7 +111,6 @@
                 :active-value="true"
                 :inactive-value="false"
                 @change="handleStatusChange(scope.row)"
-                :loading="scope.row.statusLoading"
             />
           </template>
         </el-table-column>
@@ -137,12 +127,6 @@
                   <Edit/>
                 </el-icon>
                 编辑
-              </el-button>
-              <el-button size="small" type="success" plain @click="handleValidateStrategy(scope.row)">
-                <el-icon class="mr-1">
-                  <Check/>
-                </el-icon>
-                验证
               </el-button>
               <el-popconfirm
                   title="确定删除该策略吗？"
@@ -242,6 +226,7 @@
                   <el-option-group
                       v-for="(groups, key) in displayAdGroups"
                       :key="key"
+                      :label="getAdGroupLabel(key)"
                   >
                     <el-option
                         v-for="group in groups"
@@ -257,7 +242,7 @@
             <el-col :span="12">
               <el-form-item label="告警级别" prop="alertLevel">
                 <el-select v-model="currentStrategy.alertLevel" placeholder="请选择告警级别" class="full-width">
-                  <el-option label="警告" value="YELLO"/>
+                  <el-option label="警告" value="YELLOW"/>
                   <el-option label="错误" value="RED"/>
                 </el-select>
               </el-form-item>
@@ -289,7 +274,7 @@
           </template>
 
           <!-- 常规渠道阈值 -->
-          <template v-if="!currentStrategy.alertChannels || currentStrategy.alertChannels === 'ROUTINE'">
+          <template v-if="!currentStrategy.alertChannels || currentStrategy.alertChannels === 1">
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="CTR 最小值%" prop="ctrMinThreshold">
@@ -342,7 +327,7 @@
 
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="最小曝光量%" prop="clicksMinThreshold">
+                <el-form-item label="最小曝光量%" prop="impressionsMinThreshold">
                   <el-input-number
                       v-model="currentStrategy.impressionsMinThreshold"
                       :min="-100"
@@ -355,7 +340,7 @@
           </template>
 
           <!-- 新客渠道阈值 -->
-          <template v-if="currentStrategy.alertChannels === 'NEW'">
+          <template v-if="currentStrategy.alertChannels === 2">
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="CPNC MAX" prop="cpncMaxThreshold">
@@ -445,8 +430,8 @@ const initStrategy = (): Partial<AdGroupMonitorStrategy> => {
     strategyType: 'DEFAULT',
     enabled: true,
     priority: 10,
-    alertLevel: 'YELLO',
-    alertChannels: 'ROUTINE', // 默认为常规渠道
+    alertLevel: 'YELLOW',
+    alertChannels: 1, // 默认为常规渠道
     description: '',
     ctrMinThreshold: -15,
     cvrMinThreshold: -15,
@@ -462,12 +447,26 @@ const currentStrategy = ref<Partial<AdGroupMonitorStrategy>>(initStrategy());
 
 // 计算告警渠道标签
 const alertChannelLabel = computed(() => {
-  if (currentStrategy.value.alertChannels === 'NEW') {
+  if (currentStrategy.value.alertChannels === 2) {
     return '新客';
   } else {
     return '常规';
   }
 });
+
+// 获取告警渠道标签
+const getAlertChannelLabel = (channel?: number): string => {
+  if (channel === 2) {
+    return '新客';
+  } else {
+    return '常规';
+  }
+};
+
+// 获取广告组标签
+const getAdGroupLabel = (key: number): string => {
+  return key === 1 ? '常规广告组' : '新客广告组';
+};
 
 // 表单验证规则
 const strategyRules = {
@@ -559,11 +558,11 @@ const handleAdGroupChange = (value: string) => {
   const groups2 = adGroups.value[2] || [];
 
   if (groups1.includes(value)) {
-    currentStrategy.value.alertChannels = 'ROUTINE';
+    currentStrategy.value.alertChannels = 1;
   } else if (groups2.includes(value)) {
-    currentStrategy.value.alertChannels = 'NEW';
+    currentStrategy.value.alertChannels = 2;
   } else {
-    currentStrategy.value.alertChannels = 'ROUTINE'; // 默认值
+    currentStrategy.value.alertChannels = 1; // 默认值
   }
 };
 
@@ -572,15 +571,16 @@ const fetchData = async () => {
   loading.value = true;
   try {
     const params = {
-      page: currentPage.value - 1,
-      size: pageSize.value,
-      sort: 'createdAt,desc',
+      pageNum: currentPage.value - 1,
+      pageSize: pageSize.value,
+      sortBy: 'createdAt',
+      order: 'desc',
       ...searchForm
     };
 
     const res = await getStrategies(params);
-    strategies.value = res.content || [];
-    total.value = res.totalElements || 0;
+    strategies.value = res.data.content || [];
+    total.value = res.data.totalElements || 0;
   } catch (error) {
     console.error('获取策略列表失败:', error);
     ElMessage.error('获取策略列表失败');
@@ -593,7 +593,7 @@ const fetchData = async () => {
 const getAlertLevelLabel = (level?: string): string => {
   if (!level) return '无';
   const map: Record<string, string> = {
-    'YELLO': '警告',
+    'YELLOW': '警告',
     'RED': '错误',
   };
   return map[level] || level;
@@ -602,10 +602,8 @@ const getAlertLevelLabel = (level?: string): string => {
 const getAlertLevelTag = (level?: string): string => {
   if (!level) return 'info';
   const map: Record<string, string> = {
-    'INFO': 'info',
-    'WARN': 'warning',
-    'ERROR': 'danger',
-    'CRITICAL': 'danger'
+    'YELLOW': 'warning',
+    'RED': 'danger'
   };
   return map[level] || 'info';
 };
@@ -667,11 +665,11 @@ const handleEditStrategy = (row: AdGroupMonitorStrategy) => {
   const groups2 = adGroups.value[2] || [];
 
   if (groups1.includes(row.adGroup)) {
-    currentStrategy.value.alertChannels = 'ROUTINE';
+    currentStrategy.value.alertChannels = 1;
   } else if (groups2.includes(row.adGroup)) {
-    currentStrategy.value.alertChannels = 'NEW';
+    currentStrategy.value.alertChannels = 2;
   } else {
-    currentStrategy.value.alertChannels = 'ROUTINE'; // 默认值
+    currentStrategy.value.alertChannels = 1; // 默认值
   }
   dialogVisible.value = true;
 };
@@ -723,24 +721,6 @@ const handleDeleteStrategy = async (id?: string) => {
     ElMessage.error('删除策略失败');
   } finally {
     loading.value = false;
-  }
-};
-
-// 验证策略
-const handleValidateStrategy = async (strategy: AdGroupMonitorStrategy) => {
-  validateLoading.value = true;
-  try {
-    const result = await validateStrategy(strategy);
-    if (result.valid) {
-      ElMessage.success(result.message || '策略配置验证通过');
-    } else {
-      ElMessage.warning(result.message || '策略配置验证不通过');
-    }
-  } catch (error) {
-    console.error('验证策略失败:', error);
-    ElMessage.error('验证策略失败');
-  } finally {
-    validateLoading.value = false;
   }
 };
 

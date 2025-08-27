@@ -3,7 +3,7 @@
 import type {BaseResponse, PageParams, PageResponse} from "@/types/global";
 import type {AdGroupMonitorStrategy} from "@/types/ad/AdGroupMonitorStrategy.ts";
 
-export function createStrategy(data: AdGroupMonitorStrategy): Promise<AdGroupMonitorStrategy> {
+export function createStrategy(data: AdGroupMonitorStrategy): Promise<BaseResponse<AdGroupMonitorStrategy>> {
     return request({
         url: '/api/v1/ad/strategy',
         method: 'POST',
@@ -29,7 +29,7 @@ export function deleteStrategy(id: string): Promise<void> {
 }
 
 // 分页获取策略列表
-export function getStrategies(query: PageParams): Promise<PageResponse<AdGroupMonitorStrategy>> {
+export function getStrategies(query: PageParams): Promise<BaseResponse<PageResponse<AdGroupMonitorStrategy>>> {
     return request({
         url: `api/v1/ad/strategy`,
         method: 'GET',

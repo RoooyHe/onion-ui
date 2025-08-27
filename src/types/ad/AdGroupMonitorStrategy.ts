@@ -8,7 +8,7 @@ export interface AdGroupMonitorStrategy {
     enabled: boolean;
     priority: number;
     alertLevel: string;
-    alertChannels: string; // 修改为单个字符串值
+    alertChannels: number; // 修改为单个字符串值
     description?: string;
 
     // 常规阈值
