@@ -1,156 +1,174 @@
 <template>
-  <div class="ad-performance-stat-view">
-    <el-card class="main-card">
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <el-icon class="header-icon">
-              <DataLine/>
-            </el-icon>
-            <span class="card-title">广告性能统计数据</span>
-          </div>
-          <div class="header-right">
-            <el-button type="primary" @click="refreshData" :loading="loading">刷新数据</el-button>
-          </div>
+  <div class="page-container">
+    <div class="content-card">
+      <div class="flex-between page-title">
+        <div class="flex gap-sm">
+          <el-icon class="text-primary" :size="20">
+            <DataLine />
+          </el-icon>
+          <span>广告性能统计数据</span>
         </div>
-      </template>
+        <div>
+          <el-button type="primary" @click="refreshData" :loading="loading" class="btn-primary">
+            <el-icon class="mr-1"><Refresh /></el-icon>刷新数据
+          </el-button>
+        </div>
+      </div>
 
       <!-- 查询条件 -->
-      <el-form :inline="true" class="stat-filter" @submit.prevent="fetchData">
-        <el-form-item label="起始日期">
-          <el-date-picker
-              v-model="filters.startDate"
-              type="date"
-              placeholder="选择起始日期"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
-              style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="结束日期">
-          <el-date-picker
-              v-model="filters.endDate"
-              type="date"
-              placeholder="选择结束日期"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
-              style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="fetchData" :icon="Search">查询</el-button>
-          <el-button @click="resetFilters" :icon="Refresh">重置</el-button>
-        </el-form-item>
-      </el-form>
+      <el-card class="mb-4" shadow="hover">
+        <el-form :inline="true" class="flex-between" @submit.prevent="fetchData">
+          <div class="flex gap-md flex-wrap">
+            <el-form-item label="起始日期">
+              <el-date-picker
+                v-model="filters.startDate"
+                type="date"
+                placeholder="选择起始日期"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                style="width: 150px"
+              />
+            </el-form-item>
+            <el-form-item label="结束日期">
+              <el-date-picker
+                v-model="filters.endDate"
+                type="date"
+                placeholder="选择结束日期"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                style="width: 150px"
+              />
+            </el-form-item>
+          </div>
+          <div class="flex gap-sm">
+            <el-button type="primary" @click="fetchData">
+              <el-icon class="mr-1"><Search /></el-icon>查询
+            </el-button>
+            <el-button @click="resetFilters">
+              <el-icon class="mr-1"><Refresh /></el-icon>重置
+            </el-button>
+          </div>
+        </el-form>
+      </el-card>
 
       <!-- 数据统计提示 -->
-      <div class="data-stats" v-if="pagination.total > 0">
+      <div v-if="pagination.total > 0" class="mb-4">
         <el-alert
-            :title="`共找到 ${pagination.total} 条广告性能数据，当前显示第 ${pagination.pageNum} 页，共 ${Math.ceil(pagination.total / pagination.pageSize)} 页`"
-            type="info"
-            show-icon
-            :closable="false"
-            class="stats-alert"
+          :title="`共找到 ${pagination.total} 条广告性能数据，当前显示第 ${pagination.pageNum} 页，共 ${Math.ceil(pagination.total / pagination.pageSize)} 页`"
+          type="info"
+          show-icon
+          :closable="false"
+          effect="light"
         />
       </div>
 
       <!-- 数据表格 -->
       <el-table
-          :data="stats"
-          border
-          style="width: 100%; margin-top: 16px;"
-          v-loading="loading"
-          :default-sort="{prop: 'statDate', order: 'descending'}"
-          @sort-change="handleSortChange"
-          row-key="id"
+        :data="stats"
+        border
+        stripe
+        highlight-current-row
+        style="width: 100%"
+        v-loading="loading"
+        :default-sort="{prop: 'statDate', order: 'descending'}"
+        @sort-change="handleSortChange"
+        row-key="id"
+        class="mb-4"
       >
-        <el-table-column prop="adGroup" label="广告组" min-width="120" sortable="custom"></el-table-column>
+        <el-table-column prop="adGroup" label="广告组" min-width="120" sortable="custom" show-overflow-tooltip></el-table-column>
         <el-table-column prop="statDate" label="统计日期" width="120" sortable="custom">
           <template #default="scope">
-            {{ formatDate(scope.row.statDate) }}
+            <span class="text-primary">{{ formatDate(scope.row.statDate) }}</span>
           </template>
         </el-table-column>
 
         <el-table-column label="曝光量" width="120" sortable="custom">
           <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatNumber(scope.row.impressions) }}</div>
-              <div v-if="scope.row.impressionsDiff !== null">
+            <div class="flex-column">
+              <span class="font-bold">{{ formatNumber(scope.row.impressions) }}</span>
+              <span v-if="scope.row.impressionsDiff !== null" 
+                :class="scope.row.impressionsDiff >= 0 ? 'text-success' : 'text-error'">
                 ({{ formatDiff(scope.row.impressionsDiff) }})
-              </div>
+              </span>
             </div>
           </template>
         </el-table-column>
 
         <el-table-column label="CTR (%)" width="100" sortable="custom">
           <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatPercent(scope.row.ctr) }}</div>
-              <div v-if="scope.row.ctrDiff !== null">
+            <div class="flex-column">
+              <span class="font-bold">{{ formatPercent(scope.row.ctr) }}</span>
+              <span v-if="scope.row.ctrDiff !== null" 
+                :class="scope.row.ctrDiff >= 0 ? 'text-success' : 'text-error'">
                 ({{ formatDiff(scope.row.ctrDiff) }})
-              </div>
+              </span>
             </div>
           </template>
         </el-table-column>
 
         <el-table-column label="CVR (%)" width="120" sortable="custom">
           <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatPercent(scope.row.cvr) }}</div>
-              <div v-if="scope.row.cvrDiff !== null">
+            <div class="flex-column">
+              <span class="font-bold">{{ formatPercent(scope.row.cvr) }}</span>
+              <span v-if="scope.row.cvrDiff !== null" 
+                :class="scope.row.cvrDiff >= 0 ? 'text-success' : 'text-error'">
                 ({{ formatDiff(scope.row.cvrDiff) }})
-              </div>
+              </span>
             </div>
           </template>
         </el-table-column>
 
         <el-table-column label="CPC" width="100" sortable="custom">
           <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ scope.row.cpc }}</div>
-              <div v-if="scope.row.cpcDiff !== null">
+            <div class="flex-column">
+              <span class="font-bold">{{ scope.row.cpc }}</span>
+              <span v-if="scope.row.cpcDiff !== null" 
+                :class="scope.row.cpcDiff >= 0 ? 'text-error' : 'text-success'">
                 ({{ formatDiff(scope.row.cpcDiff) }})
-              </div>
+              </span>
             </div>
           </template>
         </el-table-column>
 
         <el-table-column label="ACOS (%)" width="110" sortable="custom">
           <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatPercent(scope.row.acos) }}</div>
-              <div v-if="scope.row.acosDiff !== null">
+            <div class="flex-column">
+              <span class="font-bold">{{ formatPercent(scope.row.acos) }}</span>
+              <span v-if="scope.row.acosDiff !== null" 
+                :class="scope.row.acosDiff >= 0 ? 'text-error' : 'text-success'">
                 ({{ formatDiff(scope.row.acosDiff) }})
-              </div>
+              </span>
             </div>
           </template>
         </el-table-column>
 
         <el-table-column label="ROAS" width="100" sortable="custom">
           <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatNumber(scope.row.roas) }}</div>
-              <div v-if="scope.row.roasDiff !== null">
+            <div class="flex-column">
+              <span class="font-bold">{{ formatNumber(scope.row.roas) }}</span>
+              <span v-if="scope.row.roasDiff !== null" 
+                :class="scope.row.roasDiff >= 0 ? 'text-success' : 'text-error'">
                 ({{ formatDiff(scope.row.roasDiff) }})
-              </div>
+              </span>
             </div>
           </template>
         </el-table-column>
 
         <el-table-column label="TACoS" width="100" sortable="custom">
           <template #default="scope">
-            <div class="metric-cell">
-              <div class="metric-value">{{ formatNumber(scope.row.tacos) }}</div>
-              <div v-if="scope.row.tacosDiff !== null">
+            <div class="flex-column">
+              <span class="font-bold">{{ formatNumber(scope.row.tacos) }}</span>
+              <span v-if="scope.row.tacosDiff !== null" 
+                :class="scope.row.tacosDiff >= 0 ? 'text-error' : 'text-success'">
                 ({{ formatDiff(scope.row.tacosDiff) }})
-              </div>
+              </span>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column prop="zeroOrderGroups" label="零订单广告组" width="120" sortable="custom">
+        <el-table-column prop="zeroOrderGroups" label="零订单广告组" width="120" sortable="custom" align="center">
           <template #default="scope">
-            <el-tag :type="scope.row.zeroOrderGroups > 0 ? 'warning' : 'success'">
+            <el-tag :type="scope.row.zeroOrderGroups > 0 ? 'warning' : 'success'" effect="light">
               {{ scope.row.zeroOrderGroups }}
             </el-tag>
           </template>
@@ -160,35 +178,38 @@
       <!-- 空数据状态 -->
       <div class="empty-state" v-if="stats.length === 0 && !loading">
         <el-empty description="暂无广告性能统计数据">
-          <el-button type="primary" @click="refreshData">刷新数据</el-button>
+          <template #image>
+            <el-icon :size="48" class="empty-icon"><DataLine /></el-icon>
+          </template>
+          <el-button type="primary" @click="refreshData" class="empty-action">刷新数据</el-button>
         </el-empty>
       </div>
 
       <!-- 分页 -->
-      <div class="page-container" v-if="pagination.total > 0">
+      <div class="flex-between" v-if="pagination.total > 0">
+        <span class="text-disabled">共 {{ pagination.total }} 条记录</span>
         <el-pagination
-            v-model:current-page="pagination.pageNum"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            background
-            style="width: 100%;"
+          v-model:current-page="pagination.pageNum"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          background
         />
       </div>
-    </el-card>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import {onMounted, reactive, ref} from 'vue';
-import type {AdvertisingPerformanceStat} from "@/types/ad/AdPerformanceStat.ts";
-import {getPage} from "@api/ad/stats.ts";
-import {DataLine, Refresh, Search} from "@element-plus/icons-vue";
-import {ElMessage} from "element-plus";
-import {formatDate, formatNumber, formatPercent} from "@/utils";
+import { onMounted, reactive, ref } from 'vue';
+import type { AdvertisingPerformanceStat } from "@/types/ad/AdPerformanceStat.ts";
+import { getPage } from "@api/ad/stats.ts";
+import { DataLine, Refresh, Search } from "@element-plus/icons-vue";
+import { ElMessage } from "element-plus";
+import { formatDate, formatNumber, formatPercent } from "@/utils";
 
 interface Pagination {
   pageNum: number
@@ -227,12 +248,21 @@ const formatDiff = (value: number | undefined): string => {
   return (value >= 0 ? '+' : '') + value.toFixed(2);
 };
 
+// 定义分页参数接口
+interface PageParams {
+  pageNum: number;
+  pageSize: number;
+  sortBy: string;
+  order: string;
+  [key: string]: any;
+}
+
 // 数据获取函数
 const fetchData = async () => {
   loading.value = true;
   try {
-    const params: Record<string, any> = {
-      pageNum: pagination.pageNum -1 ,
+    const params: PageParams = {
+      pageNum: pagination.pageNum - 1,
       pageSize: pagination.pageSize,
       sortBy: sortParams.sortBy,
       order: sortParams.order === 'ascending' ? 'ASC' : 'DESC'
@@ -246,9 +276,7 @@ const fetchData = async () => {
       params.endDate = filters.endDate;
     }
 
-    console.log('请求参数:', params);
     const response = await getPage(params);
-    console.log('响应数据:', response);
 
     if (response && response.code === 200) {
       stats.value = response.data?.content || [];

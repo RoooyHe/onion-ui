@@ -2,14 +2,14 @@
 <template>
   <div class="fullscreen-container">
     <el-tooltip
-        :content="isFullscreen ? '退出全屏' : '全屏'"
-        placement="bottom"
+      :content="isFullscreen ? '退出全屏' : '全屏'"
+      placement="bottom"
     >
       <el-button
-          :icon="isFullscreen ? 'FullScreen' : 'FullScreen'"
-          circle
-          @click="toggleFullscreen"
-          class="fullscreen-btn"
+        :icon="isFullscreen ? 'FullScreen' : 'FullScreen'"
+        circle
+        @click="toggleFullscreen"
+        class="fullscreen-btn"
       />
     </el-tooltip>
   </div>
@@ -46,25 +46,3 @@ onUnmounted(() => {
   }
 })
 </script>
-
-<style scoped lang="scss">
-.fullscreen-container {
-  .fullscreen-btn {
-    :deep(.el-button) {
-      padding: 8px;
-      border: none;
-      background: transparent;
-      color: #606266;
-
-      &:hover {
-        background: #f5f7fa;
-        color: #409eff;
-      }
-
-      &:focus {
-        outline: none;
-      }
-    }
-  }
-}
-</style>

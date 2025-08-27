@@ -1,6 +1,6 @@
 // api/ad/strategyApi.ts
 
-import type {PageParams, PageResponse} from "@/types/global";
+import type {BaseResponse, PageParams, PageResponse} from "@/types/global";
 import type {AdGroupMonitorStrategy} from "@/types/ad/AdGroupMonitorStrategy.ts";
 
 export function createStrategy(data: AdGroupMonitorStrategy): Promise<AdGroupMonitorStrategy> {
@@ -61,5 +61,13 @@ export function validateStrategy(data: AdGroupMonitorStrategy): Promise<{ valid:
         url: `api/v1/ad/strategy/validate`,
         method: 'POST',
         data: data
+    })
+}
+
+export function getAllGroup(param: string): Promise<BaseResponse<Record<number, string[]>>> {
+    return request({
+        url: `/api/v1/ad/stat/adGroup`,
+        method: 'GET',
+        params: param
     })
 }

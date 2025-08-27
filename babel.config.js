@@ -19,19 +19,19 @@ module.exports = {
         modules: false
       }
     ],
-    // 如果使用 TypeScript
-    // ['@babel/preset-typescript'],
-
-    // 如果使用 JSX
-    // ['@babel/preset-react']
+    // TypeScript 支持
+    '@babel/preset-typescript'
   ],
   plugins: [
     // Vue 3 JSX 支持
-    // '@vue/babel-plugin-jsx',
+    '@vitejs/plugin-vue-jsx',
 
-    // 其他必要的插件
+    // 现代 JavaScript 特性支持
     '@babel/plugin-proposal-optional-chaining',
     '@babel/plugin-proposal-nullish-coalescing-operator',
-    '@babel/plugin-proposal-class-properties'
+    '@babel/plugin-proposal-class-properties',
+    
+    // 装饰器支持 (如果需要)
+    ['@babel/plugin-proposal-decorators', { legacy: true }]
   ]
 }

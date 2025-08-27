@@ -50,7 +50,7 @@
     >
       <UserProfileForm
           v-if="showProfileDialog"
-          :user-info="userStore.userInfo"
+          :user-info="userStore.userInfo || undefined"
           @update-success="handleProfileUpdateSuccess"
       />
     </el-dialog>
@@ -165,107 +165,3 @@ const handleProfileUpdateSuccess = (userInfo: UserInfo): void => {
   ElMessage.success('个人信息更新成功')
 }
 </script>
-
-<style scoped lang="scss">
-.user-profile-container {
-  height: 100%;
-  display: flex;
-  align-items: center;
-
-  .user-dropdown {
-    height: 100%;
-
-    .user-info {
-      display: flex;
-      align-items: center;
-      height: 100%;
-      padding: 0 15px;
-      cursor: pointer;
-      transition: all 0.3s;
-      border-radius: 4px;
-
-      &:hover {
-        background-color: #f5f7fa;
-      }
-
-      .user-avatar {
-        margin-right: 10px;
-      }
-
-      .user-name {
-        font-size: 14px;
-        color: #606266;
-        margin-right: 5px;
-        max-width: 120px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .dropdown-icon {
-        font-size: 12px;
-        color: #909399;
-        transition: transform 0.3s;
-      }
-    }
-
-    &:deep(.el-dropdown-selfdefine:focus-visible) {
-      outline: none;
-    }
-  }
-
-  // 折叠状态下的样式
-  :deep(.el-dropdown) {
-    .user-info {
-      padding: 0 8px;
-
-      .user-name,
-      .dropdown-icon {
-        display: none;
-      }
-
-      .user-avatar {
-        margin-right: 0;
-      }
-    }
-  }
-}
-
-// 下拉菜单样式
-.user-dropdown-menu {
-  :deep(.el-dropdown-menu__item) {
-    padding: 0 20px;
-
-    .el-icon {
-      margin-right: 8px;
-      font-size: 14px;
-    }
-
-    span {
-      font-size: 14px;
-    }
-  }
-
-  :deep(.el-dropdown-menu__item--divided) {
-    margin-top: 6px;
-
-    &::before {
-      margin: 0 -20px;
-    }
-  }
-}
-
-// 响应式设计
-@media (max-width: 768px) {
-  .user-profile-container {
-    .user-info {
-      padding: 0 10px;
-
-      .user-name {
-        max-width: 80px;
-        font-size: 13px;
-      }
-    }
-  }
-}
-</style>

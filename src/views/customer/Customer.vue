@@ -414,6 +414,7 @@ import {
   updateCustomerService
 } from '@api/customer/custom.ts'
 import type {CustomerServiceItem, QueryParams} from '@/types/customer/customer.ts'
+import {Picture} from "@element-plus/icons-vue";
 
 // 类型定义
 interface FormInstance extends InstanceType<typeof ElForm> {

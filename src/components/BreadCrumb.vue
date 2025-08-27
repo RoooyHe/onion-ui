@@ -3,19 +3,19 @@
   <el-breadcrumb class="breadcrumb-container" separator="/">
     <transition-group name="breadcrumb">
       <el-breadcrumb-item
-          v-for="(item, index) in breadcrumbs"
-          :key="item.path"
+        v-for="(item, index) in breadcrumbs"
+        :key="item.path"
       >
         <span
-            v-if="index === breadcrumbs.length - 1"
-            class="no-redirect"
+          v-if="index === breadcrumbs.length - 1"
+          class="no-redirect"
         >
           {{ item.name }}
         </span>
         <a
-            v-else
-            @click.prevent="handleLink(item)"
-            class="redirect-link"
+          v-else
+          @click.prevent="handleLink(item)"
+          class="redirect-link"
         >
           {{ item.name }}
         </a>
@@ -53,42 +53,3 @@ const handleLink = (item: { path: string }) => {
   router.push(item.path)
 }
 </script>
-
-<style scoped lang="scss">
-.breadcrumb-container {
-  display: inline-block;
-  font-size: 14px;
-
-  :deep(.el-breadcrumb__inner) {
-    a {
-      font-weight: 400 !important;
-      color: #606266 !important;
-
-      &:hover {
-        color: #409eff !important;
-      }
-    }
-
-    .no-redirect {
-      color: #909399 !important;
-      cursor: text;
-    }
-  }
-}
-
-// 动画效果
-.breadcrumb-enter-active,
-.breadcrumb-leave-active {
-  transition: all 0.3s;
-}
-
-.breadcrumb-enter-from,
-.breadcrumb-leave-to {
-  opacity: 0;
-  transform: translateX(20px);
-}
-
-.breadcrumb-leave-active {
-  position: absolute;
-}
-</style>

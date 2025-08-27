@@ -3,10 +3,14 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 __pycache__/
+
 # Build outputs
 dist/
+dist-ssr/
 build/
+*.local
 
 # Environment files
 .env
@@ -16,7 +20,10 @@ build/
 .env.production.local
 
 # IDE files
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
 .idea/
 .codebuddy/
 *.swp
@@ -49,6 +56,9 @@ coverage/
 tmp/
 temp/
 
-#vite
+# Vite generated types
 /src/types/auto-imports.d.ts
 /src/types/components.d.ts
+
+# Stats
+stats.html

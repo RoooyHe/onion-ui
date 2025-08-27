@@ -2,22 +2,27 @@
 
 export interface AdGroupMonitorStrategy {
     id?: string;
-    adGroup: string;
     strategyName: string;
-    strategyType: 'DEFAULT' | 'CUSTOM' | 'TEMPLATE';
+    adGroup: string;
+    strategyType: string;
+    enabled: boolean;
+    priority: number;
+    alertLevel: string;
+    alertChannels: string; // 修改为单个字符串值
+    description?: string;
+
+    // 常规阈值
     ctrMinThreshold?: number;
-    ctrMaxThreshold?: number;
     cvrMinThreshold?: number;
-    cvrMaxThreshold?: number;
     cpcMaxThreshold?: number;
     acosMaxThreshold?: number;
     impressionsMinThreshold?: number;
-    clicksMinThreshold?: number;
-    enabled: boolean;
-    alertLevel?: 'INFO' | 'WARN' | 'ERROR' | 'CRITICAL';
-    alertChannels?: string;
-    priority?: number;
-    description?: string;
-    createdAt?: string; // ISO 格式时间
+
+    // 新客阈值
+    cpncMaxThreshold?: number;
+    ncAcosMaxThreshold?: number;
+
+    createdAt?: string;
     updatedAt?: string;
 }
+
