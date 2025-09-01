@@ -2,8 +2,9 @@
 
 export interface AdvertisingPerformanceStat {
     id?: string;
-    adGroup?: string;
+    campaignName?: string;
     statDate: string; // LocalDate 格式，通常用 'YYYY-MM-DD'
+    metricType: string;
 
     // 曝光量
     impressions?: number;
