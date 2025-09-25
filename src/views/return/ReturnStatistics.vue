@@ -1,13 +1,20 @@
 <template>
   <div class="return-statistics">
     <el-form :model="filters" inline>
-
+      <el-form-item label="类型选择">
+        <el-select v-model="filters.deliveryType" placeholder="请选择类型" @change="onDeliveryTypeChange" style="width: 150px;">
+          <el-option label="CGF" value="CGF"></el-option>
+          <el-option label="RG" value="RG"></el-option>
+          <el-option label="自发货" value="SELF_SHIPMENT"></el-option>
+          <el-option label="CGF+自发货" value="CGF_AND_SELF_SHIPMENT"></el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="开始时间">
         <el-date-picker
             v-model="filters.startTime"
             type="datetime"
             placeholder="选择开始时间"
-            value-format="YYYY-MM-DDTHH:mm:ss[Z]"
+            value-format="YYYY-MM-DDTHH:mm:ss"
         />
       </el-form-item>
       <el-form-item label="结束时间">
@@ -15,11 +22,16 @@
             v-model="filters.endTime"
             type="datetime"
             placeholder="选择结束时间"
-            value-format="YYYY-MM-DDTHH:mm:ss[Z]"
+            value-format="YYYY-MM-DDTHH:mm:ss"
         />
       </el-form-item>
-      <el-form-item label="店铺名称">
-        <el-input v-model="filters.shopName" placeholder="输入店铺名称"/>
+      <el-form-item label="店铺名称" v-show="filters.deliveryType !== 'RG'">
+        <el-select v-model="selectedShop" placeholder="请选择店铺" clearable style="width: 200px;" @change="onShopChange">
+          <el-option label="MAIJIN (C00556181)" value="C00556181"/>
+          <el-option label="AOZE (C01080988)" value="C01080988"/>
+          <el-option label="HAOFANG (C00484556)" value="C00484556"/>
+          <el-option label="A (A01165005)" value="A01165005"/>
+        </el-select>
       </el-form-item>
       <el-form-item label="VID">
         <el-input v-model="filters.vendorItemId" placeholder="输入VID"/>
@@ -90,6 +102,7 @@ import {
   fetchTopReturnProducts,
   fetchTopReturnReasons,
 } from '@/api/return/static.ts';
+import { fetchOrderStaticsRG } from '@/api/return/staticRG.ts';
 import type {
   OrderStaticDTO,
   ReturnClassisStaticDTO,
@@ -119,14 +132,18 @@ const getDefaultEndDate = () => {
 
 // 查询过滤器 - 设置默认日期
 const filters = ref({
+  deliveryType: 'CGF_AND_SELF_SHIPMENT', // 默认选择CGF+自发货
   startTime: getDefaultStartDate(),
   endTime: getDefaultEndDate(),
   shopName: '',
   vendorItemId: '',
   externalSkuCode: '',
   productName: '',
-  deliveryStatus: 'all',
+  shipmentType: 'CH', // 默认为CGF+自发货
 });
+
+// 店铺选择状态
+const selectedShop = ref('');
 
 // 计算属性
 const isQueryEmpty = computed(() => {
@@ -136,15 +153,30 @@ const isQueryEmpty = computed(() => {
 // 重置过滤器
 const resetFilters = () => {
   filters.value = {
+    deliveryType: 'CGF_AND_SELF_SHIPMENT', // 默认选择CGF+自发货
     startTime: getDefaultStartDate(),
     endTime: getDefaultEndDate(),
     shopName: '',
     vendorItemId: '',
     externalSkuCode: '',
     productName: '',
-    deliveryStatus: 'all',
+    shipmentType: 'CH', // 默认为CGF+自发货
   };
+  selectedShop.value = '';
   loadData();
+};
+
+// 处理类型选择变化
+const onDeliveryTypeChange = () => {
+  // 可以在这里添加特定类型选择的处理逻辑
+  console.log('类型选择变化:', filters.value.deliveryType);
+};
+
+// 处理店铺选择变化
+const onShopChange = (value) => {
+  // 将选中的店铺ID赋值给filters.shopName
+  filters.value.shopName = value || '';
+  console.log('店铺选择变化:', value);
 };
 
 const loadData = async () => {
@@ -152,22 +184,76 @@ const loadData = async () => {
     loading.value = true;
     error.value = '';
 
+    // 根据类型设置 deliveryStatus 参数
+    let deliveryStatusValue = '';
+    switch (filters.value.deliveryType) {
+      case 'CGF':
+        deliveryStatusValue = 'CGF';
+        break;
+      case 'RG':
+        deliveryStatusValue = ''; // RG 不传值
+        break;
+      case 'SELF_SHIPMENT':
+        deliveryStatusValue = 'THIRD_PARTY';
+        break;
+      case 'CGF_AND_SELF_SHIPMENT':
+        deliveryStatusValue = 'CH';
+        break;
+      default:
+        deliveryStatusValue = '';
+    }
+
     // 格式化日期参数
     const formattedFilters = {
       ...filters.value,
       startTime: filters.value.startTime,
-      endTime: filters.value.endTime
+      endTime: filters.value.endTime,
+      shipmentType: deliveryStatusValue
     };
+
+    // RG 类型不传店铺名称
+    if (filters.value.deliveryType === 'RG') {
+      delete formattedFilters.shopName;
+    }
 
     console.log('开始查询数据:', formattedFilters);
 
-    // 并发请求数据
-    const [staticData, topProductsData, topReasonsData, topByReasonData] = await Promise.all([
-      fetchOrderStatics(formattedFilters),
-      fetchTopReturnProducts(formattedFilters),
-      fetchTopReturnReasons(formattedFilters),
-      fetchTopProductsByReason(formattedFilters),
-    ]);
+    let staticData, topProductsData, topReasonsData, topByReasonData;
+
+    // 根据选择的类型调用不同的接口
+    switch (filters.value.deliveryType) {
+      case 'CGF':
+      case 'SELF_SHIPMENT':
+        // 这里需要补充CGF和自发货的逻辑
+        // 暂时使用原接口作为示例
+        [staticData, topProductsData, topReasonsData, topByReasonData] = await Promise.all([
+          fetchOrderStatics(formattedFilters),
+          fetchTopReturnProducts(formattedFilters),
+          fetchTopReturnReasons(formattedFilters),
+          fetchTopProductsByReason(formattedFilters),
+        ]);
+        break;
+      case 'RG':
+        // 这里需要补充RG的逻辑
+        // 暂时使用RG接口作为示例
+        const rgData = await fetchOrderStaticsRG(formattedFilters);
+        // 注意：RG接口返回的数据结构可能不同，需要根据实际情况调整
+        staticData = { data: rgData.data.orderStaticDTO };
+        topProductsData = { data: rgData.data.returnTop10ProductDTOList };
+        topReasonsData = { data: rgData.data.reasonPresentDTOList };
+        topByReasonData = { data: rgData.data.returnClassisStaticDTOS };
+        break;
+      case 'CGF_AND_SELF_SHIPMENT':
+      default:
+        // 默认使用原接口（CGF+自发货）
+        [staticData, topProductsData, topReasonsData, topByReasonData] = await Promise.all([
+          fetchOrderStatics(formattedFilters),
+          fetchTopReturnProducts(formattedFilters),
+          fetchTopReturnReasons(formattedFilters),
+          fetchTopProductsByReason(formattedFilters),
+        ]);
+        break;
+    }
 
     // 添加调试日志
     console.log('接口返回数据:', {

@@ -1,5 +1,5 @@
 import type {
-    OrderStaticDTO,
+    ReturnBody,
     ReturnClassisStaticDTO,
     ReturnProductStatisticsDTO,
     ReturnQuery,
@@ -8,7 +8,7 @@ import type {
 import type {BaseResponse} from "@/types/global";
 
 
-export function fetchOrderStaticsRG(params: ReturnQuery): Promise<BaseResponse<OrderStaticDTO>> {
+export function fetchOrderStaticsRG(params: ReturnQuery): Promise<BaseResponse<ReturnBody>> {
     return request({
         url: '/api/v1/return/dataRG/static',
         method: 'get',

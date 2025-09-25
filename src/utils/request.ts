@@ -414,11 +414,11 @@ class RequestManager {
 // 主请求实例（Vue后端）
 const mainRequest = new RequestManager({
     // 使用相对路径，让请求通过 Vite 代理
-    baseURL: import.meta.env.MODE === 'development' ? '' : 'http://8.220.211.177:9199'
+    baseURL: import.meta.env.MODE === 'development' ? '' : 'http://192.168.0.121:9199'
 })
 const pyRequest = new RequestManager({
     // 使用相对路径，让请求通过 Vite 代理
-    baseURL: import.meta.env.MODE === 'development' ? '' : 'http://8.220.211.177:8099'
+    baseURL: import.meta.env.MODE === 'development' ? '' : 'http://192.168.0.121:8099'
 })
 
 // ==================== 创建兼容函数 ====================

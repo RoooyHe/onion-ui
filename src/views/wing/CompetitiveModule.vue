@@ -399,7 +399,7 @@ const searchData = async () => {
   loading.value = true
   try {
     const params: CompetitivePageQuery = {
-      pageNum: pagination.value.pageNum,
+      pageNum: pagination.value.pageNum - 1,
       pageSize: pagination.value.pageSize,
       productNameQueryType: productNameQueryType.value,
       onlyLatest: !!onlyLatest.value

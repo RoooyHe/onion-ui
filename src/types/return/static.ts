@@ -38,5 +38,12 @@ export interface ReturnQuery {
     vendorItemId: string
     skuCode: string
     productName: string
-    deliveryStatus: string
+    shipmentType: string
+}
+
+export interface ReturnBody {
+    orderStaticDTO: OrderStaticDTO
+    returnTop10ProductDTOList: ReturnProductStatisticsDTO[]
+    reasonPresentDTOList: ReturnReasonStatisticsDTO[]
+    returnClassisStaticDTOS: ReturnClassisStaticDTO[]
 }
