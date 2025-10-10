@@ -2,11 +2,12 @@
   <div class="return-statistics">
     <el-form :model="filters" inline>
       <el-form-item label="类型选择">
-        <el-select v-model="filters.deliveryType" placeholder="请选择类型" @change="onDeliveryTypeChange" style="width: 150px;">
+        <el-select v-model="filters.shipmentType" placeholder="请选择类型" @change="onDeliveryTypeChange"
+                   style="width: 150px;">
           <el-option label="CGF" value="CGF"></el-option>
           <el-option label="RG" value="RG"></el-option>
-          <el-option label="自发货" value="SELF_SHIPMENT"></el-option>
-          <el-option label="CGF+自发货" value="CGF_AND_SELF_SHIPMENT"></el-option>
+          <el-option label="自发货" value="THIRD_PARTY"></el-option>
+          <el-option label="CGF+自发货" value="CH"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="开始时间">
@@ -25,8 +26,9 @@
             value-format="YYYY-MM-DDTHH:mm:ss"
         />
       </el-form-item>
-      <el-form-item label="店铺名称" v-show="filters.deliveryType !== 'RG'">
-        <el-select v-model="selectedShop" placeholder="请选择店铺" clearable style="width: 200px;" @change="onShopChange">
+      <el-form-item label="店铺名称" v-show="filters.shipmentType !== 'RG'">
+        <el-select v-model="selectedShop" placeholder="请选择店铺" clearable style="width: 200px;"
+                   @change="onShopChange">
           <el-option label="MAIJIN (C00556181)" value="C00556181"/>
           <el-option label="AOZE (C01080988)" value="C01080988"/>
           <el-option label="HAOFANG (C00484556)" value="C00484556"/>
@@ -35,6 +37,9 @@
       </el-form-item>
       <el-form-item label="VID">
         <el-input v-model="filters.vendorItemId" placeholder="输入VID"/>
+      </el-form-item>
+      <el-form-item label="PID">
+        <el-input v-model="filters.productId" placeholder="输入VID"/>
       </el-form-item>
       <el-form-item label="SKU编码">
         <el-input v-model="filters.externalSkuCode" placeholder="输入SKU编码"/>
@@ -59,7 +64,7 @@
     <div v-if="loading" class="loading-container">
       <el-skeleton animated>
         <template #template>
-          <el-skeleton-item variant="rect" style="width: 100%; height: 200px;" />
+          <el-skeleton-item variant="rect" style="width: 100%; height: 200px;"/>
         </template>
       </el-skeleton>
     </div>
@@ -91,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue';
+import {computed, onMounted, ref} from 'vue';
 import OrderSummary from '@components/echarts/OrderSummary.vue';
 import TopReturnBarChart from '@components/echarts/TopReturnBarCharts.vue';
 import ReturnReasonPieChart from '@components/echarts/ReturnReasonPieChart.vue';
@@ -102,14 +107,14 @@ import {
   fetchTopReturnProducts,
   fetchTopReturnReasons,
 } from '@/api/return/static.ts';
-import { fetchOrderStaticsRG } from '@/api/return/staticRG.ts';
+import {fetchOrderStaticsRG} from '@/api/return/staticRG.ts';
 import type {
   OrderStaticDTO,
   ReturnClassisStaticDTO,
   ReturnProductStatisticsDTO,
   ReturnReasonStatisticsDTO
 } from '@/types/return/static.ts';
-import { dayjs } from "element-plus";
+import {dayjs} from "element-plus";
 
 // 状态管理
 const loading = ref(false);
@@ -132,12 +137,12 @@ const getDefaultEndDate = () => {
 
 // 查询过滤器 - 设置默认日期
 const filters = ref({
-  deliveryType: 'CGF_AND_SELF_SHIPMENT', // 默认选择CGF+自发货
   startTime: getDefaultStartDate(),
   endTime: getDefaultEndDate(),
   shopName: '',
   vendorItemId: '',
   externalSkuCode: '',
+  productId: '',
   productName: '',
   shipmentType: 'CH', // 默认为CGF+自发货
 });
@@ -153,12 +158,12 @@ const isQueryEmpty = computed(() => {
 // 重置过滤器
 const resetFilters = () => {
   filters.value = {
-    deliveryType: 'CGF_AND_SELF_SHIPMENT', // 默认选择CGF+自发货
     startTime: getDefaultStartDate(),
     endTime: getDefaultEndDate(),
     shopName: '',
     vendorItemId: '',
     externalSkuCode: '',
+    productId: '',
     productName: '',
     shipmentType: 'CH', // 默认为CGF+自发货
   };
@@ -169,11 +174,11 @@ const resetFilters = () => {
 // 处理类型选择变化
 const onDeliveryTypeChange = () => {
   // 可以在这里添加特定类型选择的处理逻辑
-  console.log('类型选择变化:', filters.value.deliveryType);
+  console.log('类型选择变化:', filters.value.shipmentType);
 };
 
 // 处理店铺选择变化
-const onShopChange = (value) => {
+const onShopChange = (value: any) => {
   // 将选中的店铺ID赋值给filters.shopName
   filters.value.shopName = value || '';
   console.log('店铺选择变化:', value);
@@ -184,35 +189,16 @@ const loadData = async () => {
     loading.value = true;
     error.value = '';
 
-    // 根据类型设置 deliveryStatus 参数
-    let deliveryStatusValue = '';
-    switch (filters.value.deliveryType) {
-      case 'CGF':
-        deliveryStatusValue = 'CGF';
-        break;
-      case 'RG':
-        deliveryStatusValue = ''; // RG 不传值
-        break;
-      case 'SELF_SHIPMENT':
-        deliveryStatusValue = 'THIRD_PARTY';
-        break;
-      case 'CGF_AND_SELF_SHIPMENT':
-        deliveryStatusValue = 'CH';
-        break;
-      default:
-        deliveryStatusValue = '';
-    }
-
     // 格式化日期参数
     const formattedFilters = {
       ...filters.value,
       startTime: filters.value.startTime,
       endTime: filters.value.endTime,
-      shipmentType: deliveryStatusValue
+      shipmentType: filters.value.shipmentType
     };
 
     // RG 类型不传店铺名称
-    if (filters.value.deliveryType === 'RG') {
+    if (filters.value.shipmentType === 'RG') {
       delete formattedFilters.shopName;
     }
 
@@ -221,7 +207,7 @@ const loadData = async () => {
     let staticData, topProductsData, topReasonsData, topByReasonData;
 
     // 根据选择的类型调用不同的接口
-    switch (filters.value.deliveryType) {
+    switch (filters.value.shipmentType) {
       case 'CGF':
       case 'SELF_SHIPMENT':
         // 这里需要补充CGF和自发货的逻辑
@@ -238,10 +224,10 @@ const loadData = async () => {
         // 暂时使用RG接口作为示例
         const rgData = await fetchOrderStaticsRG(formattedFilters);
         // 注意：RG接口返回的数据结构可能不同，需要根据实际情况调整
-        staticData = { data: rgData.data.orderStaticDTO };
-        topProductsData = { data: rgData.data.returnTop10ProductDTOList };
-        topReasonsData = { data: rgData.data.reasonPresentDTOList };
-        topByReasonData = { data: rgData.data.returnClassisStaticDTOS };
+        staticData = {data: rgData.data.orderStaticDTO};
+        topProductsData = {data: rgData.data.returnTop10ProductDTOList};
+        topReasonsData = {data: rgData.data.reasonPresentDTOList};
+        topByReasonData = {data: rgData.data.returnClassisStaticDTOS};
         break;
       case 'CGF_AND_SELF_SHIPMENT':
       default:

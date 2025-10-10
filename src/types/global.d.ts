@@ -73,6 +73,12 @@ export interface Sort {
     unsorted: boolean
 }
 
+export interface Pagination {
+    pageNum: number
+    pageSize: number
+    total: number
+}
+
 // 下拉选项
 export interface SelectOption {
     value: string | number
@@ -103,4 +109,3 @@ interface StorageItem<T = any> {
     /** 创建时间戳 */
     timestamp: number;
 }
-

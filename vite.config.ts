@@ -20,8 +20,8 @@ export default defineConfig(({ mode }) => {
   // 加载环境变量
   const env = loadEnv(mode, process.cwd(), '')
 
-  const VITE_API_BASE_URL = env.VITE_API_BASE_URL || 'http://localhost:9199'
-  const VITE_DJANGO_BASE_URL = env.VITE_DJANGO_BASE_URL || 'http://localhost:8099'
+  const VITE_API_BASE_URL = env.VITE_API_BASE_URL || 'http://47.110.66.25:17777'
+  const VITE_DJANGO_BASE_URL = env.VITE_DJANGO_BASE_URL || 'http://47.110.66.25:17777'
   const VITE_DROP_CONSOLE = env.VITE_DROP_CONSOLE === 'true'
   const VITE_DROP_DEBUGGER = env.VITE_DROP_DEBUGGER === 'true'
   const VITE_HTTPS = env.VITE_HTTPS === 'true'

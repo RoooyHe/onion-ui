@@ -17,6 +17,17 @@ export function keywordAdd(data: Keyword): Promise<BaseResponse<Keyword>> {
 }
 
 /**
+ * 批量更新关键词
+ */
+export function keywordBatchUpdate(data: Keyword[]): Promise<BaseResponse> {
+    return request({
+        url: '/api/v1/wing/dict/batchUpdate',
+        method: 'PUT',
+        data,
+    })
+}
+
+/**
  * 删除关键字
  */
 export function keywordDelete(id: number): Promise<BaseResponse<void>> {

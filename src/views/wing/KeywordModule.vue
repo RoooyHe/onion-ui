@@ -40,6 +40,24 @@
             >
               获取数据({{ selectedRows.length }})
             </el-button>
+            <!-- 新增的批量修改状态按钮 -->
+            <el-dropdown @command="handleBatchStatusChange" :disabled="selectedRows.length === 0">
+              <el-button
+                  type="warning"
+                  :disabled="selectedRows.length === 0"
+              >
+                批量修改状态
+                <el-icon class="el-icon--right">
+                  <arrow-down/>
+                </el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="enable">批量开启</el-dropdown-item>
+                  <el-dropdown-item command="disable">批量关闭</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </div>
         </div>
       </template>
@@ -99,6 +117,17 @@
               />
             </el-select>
           </el-form-item>
+          <el-form-item label="开启状态">
+            <el-select
+                v-model="searchForm.enabled"
+                placeholder="请选择开启状态"
+                clearable
+                style="width: 80px"
+            >
+              <el-option label="开启" :value="true"/>
+              <el-option label="关闭" :value="false"/>
+            </el-select>
+          </el-form-item>
           <el-form-item>
             <el-button
                 type="primary"
@@ -131,6 +160,7 @@
           style="width: 100%; margin-top: 16px;"
           v-loading="loading"
           @selection-change="handleSelectionChange"
+          @sort-change="handleSortChange"
           row-key="id"
           :default-sort="{prop: 'id', order: 'descending'}"
           border
@@ -149,7 +179,26 @@
             label="关联关键词"
             min-width="120"
             show-overflow-tooltip
-        />
+            v-if="hasProductType"
+        >
+          <template #default="scope">
+            <span v-if="scope.row.linkKeyword">{{ scope.row.linkKeyword }}</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+            prop="enabled"
+            label="开启状态"
+            min-width="70"
+            show-overflow-tooltip
+        >
+          <template #default="scope">
+            <el-tag :type="scope.row.enabled ? 'primary' : 'success'">
+              {{ scope.row.enabled ? '开启' : '关闭' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
         <el-table-column prop="type" label="类型" width="100" align="center">
           <template #default="scope">
             <el-tag :type="scope.row.type === 1 ? 'primary' : 'success'">
@@ -174,7 +223,7 @@
             prop="createTime"
             label="创建时间"
             width="160"
-            sortable
+            sortable="custom"
             align="center"
         >
           <template #default="scope">
@@ -369,6 +418,7 @@ import type {FormInstance, FormRules, UploadRequestOptions} from 'element-plus'
 import {ElMessage, ElMessageBox, ElNotification} from 'element-plus'
 import {
   keywordAdd,
+  keywordBatchUpdate,
   keywordDelete,
   keywordExportTemplate,
   keywordImport,
@@ -377,6 +427,7 @@ import {
 } from "@api/wing/keyword"
 import {getCompetitiveMultiData} from "@api/wing/competitive"
 import {
+  ArrowDown,
   DataAnalysis,
   DataLine,
   Delete,
@@ -390,56 +441,27 @@ import {
 } from "@element-plus/icons-vue"
 import {formatDate} from "@/utils";
 import axios, {type Canceler} from "axios";
-
-// ========== 类型定义 ==========
-interface SearchForm {
-  type: number | null
-  keyword: string
-  definCron: string
-}
-
-interface KeywordForm {
-  id: number | null
-  keyword: string
-  linkKeyword: string
-  type: number
-  definCron: string
-  customCron: string
-  enabled: boolean
-}
-
-interface KeywordItem {
-  id: number
-  keyword: string
-  linkKeyword: string
-  type: number
-  definCron: string
-  customCron: string
-  enabled: boolean
-  createTime: string
-  updateTime: string
-  statusLoading?: boolean
-}
-
-interface Pagination {
-  pageNum: number
-  pageSize: number
-  total: number
-}
+import type {Pagination} from "@/types/global";
+import type {Keyword, KeywordListQuery, KeywordPageQuery} from "@/types/wing/keyword.ts";
 
 // ========== 响应式数据 ==========
 const importDialogVisible = ref(false)
 const fileList = ref([])
 
 // 搜索表单
-const searchForm = reactive<SearchForm>({
+const searchForm = reactive<KeywordPageQuery>({
   type: 1,
   keyword: '',
-  definCron: ''
+  definCron: '',
+  pageSize: 10,
+  pageNum: 1,
+  sortBy: '',
+  order: '',
+  enabled: undefined
 })
 
 // 表格数据
-const tableData = ref<KeywordItem[]>([])
+const tableData = ref<Keyword[]>([])
 const loading = ref(false)
 
 // 对话框相关
@@ -447,29 +469,33 @@ const showDialog = ref(false)
 const formRef = ref<FormInstance>()
 const saveLoading = ref(false)
 const isEdit = ref(false)
+const sortBy = ref<string | undefined>(undefined)
+const sortOrder = ref<string | undefined>(undefined)
 
 // 分页信息
 const pagination = reactive<Pagination>({
   pageNum: 1,
   pageSize: 10,
-  total: 0
+  total: 0,
 })
 
 // 表单数据
-const form = reactive<KeywordForm>({
-  id: null,
+const form = reactive<Keyword>({
+  id: undefined,
   keyword: '',
   linkKeyword: '',
   type: 1,
   definCron: '',
   customCron: '',
-  enabled: true
+  enabled: true,
+  createdAt: undefined,
+  updatedAt: undefined
 })
 
 // 关键词选项
 const keywordOptions = ref<{ id: number, keyword: string }[]>([])
 const keywordLoading = ref(false)
-const selectedRows = ref<KeywordItem[]>([])
+const selectedRows = ref<Keyword[]>([])
 
 // ========== 计算属性 ==========
 const dialogTitle = computed(() => isEdit.value ? '编辑关键词' : '新增关键词')
@@ -503,13 +529,9 @@ const rules = reactive<FormRules>({
 
 // ========== Cron配置选项 ==========
 const cronOptions = [
-  {label: '每周一', value: 'EVERY_MONDAY'},
-  {label: '每周二', value: 'EVERY_TUESDAY'},
-  {label: '每周三', value: 'EVERY_WEDNESDAY'},
   {label: '每周四', value: 'EVERY_THURSDAY'},
   {label: '每周五', value: 'EVERY_FRIDAY'},
-  {label: '每周六', value: 'EVERY_SATURDAY'},
-  {label: '每周日', value: 'EVERY_SUNDAY'}
+  {label: '每周六', value: 'EVERY_SATURDAY'}
 ]
 
 const cronLabelMap = Object.fromEntries(cronOptions.map(item => [item.value, item.label]))
@@ -526,7 +548,13 @@ const searchData = async () => {
       keyword: searchForm.keyword || undefined,
       definCron: searchForm.definCron || undefined,
       pageNum: pagination.pageNum - 1,
-      pageSize: pagination.pageSize
+      pageSize: pagination.pageSize,
+      enabled: searchForm.enabled !== undefined ? Boolean(searchForm.enabled) : undefined
+    } as KeywordPageQuery
+
+    if (sortBy.value) {
+      params.sortBy = sortBy.value
+      params.order = sortOrder.value
     }
 
     console.log('搜索参数:', params)
@@ -536,7 +564,11 @@ const searchData = async () => {
     if (response && response.code === 200) {
       tableData.value = response.data?.content || []
       pagination.total = response.data?.totalElements || 0
-
+      console.log('表格数据 enable 值:', tableData.value.map(item => ({
+        keyword: item.keyword,
+        enable: item.enabled,
+        type: typeof item.enabled
+      })))
       // 重置选中状态
       selectedRows.value = []
     } else {
@@ -560,6 +592,7 @@ const resetSearch = () => {
   searchForm.keyword = ''
   searchForm.definCron = ''
   pagination.pageNum = 1
+  searchForm.enabled = false
   searchData()
 }
 
@@ -577,10 +610,22 @@ const handleCurrentChange = (page: number) => {
   searchData()
 }
 
+const handleSortChange = ({prop, order}: { prop: string; order: string }) => {
+  sortBy.value = prop || undefined
+  sortOrder.value = order === 'ascending' ? 'ASC' : order === 'descending' ? 'DESC' : undefined
+  pagination.pageNum = 1
+  searchData()
+}
+
+// 计算是否有产品ID类型的数据
+const hasProductType = computed(() => {
+  return tableData.value.some(item => item.type === 2)
+})
+
 /**
  * 编辑关键词
  */
-const editItem = (row: KeywordItem) => {
+const editItem = (row: Keyword) => {
   isEdit.value = true
   Object.assign(form, {
     ...row,
@@ -592,7 +637,7 @@ const editItem = (row: KeywordItem) => {
 /**
  * 删除关键词
  */
-const deleteItem = async (row: KeywordItem) => {
+const deleteItem = async (row: Keyword) => {
   try {
     await ElMessageBox.confirm(
         `确定要删除关键词 "${row.keyword}" 吗？`,
@@ -653,6 +698,50 @@ const saveItem = async () => {
 }
 
 /**
+ * 批量更新关键词
+ */
+const handleBatchStatusChange = async (command: 'enable' | 'disable') => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请至少选择一行数据')
+    return
+  }
+  try {
+    const actionText = command === 'enable' ? '开启' : '关闭'
+    const enabled = command === 'enable'
+
+    await ElMessageBox.confirm(
+        `确定要${actionText}选中的 ${selectedRows.value.length} 个关键词吗？`,
+        '确认操作',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+    )
+// 准备批量更新的数据
+    const updateData = selectedRows.value.map(row => ({
+      ...row,
+      enabled: enabled
+    }))
+    const response = await keywordBatchUpdate(updateData)
+
+    if (response && response.code === 200) {
+      ElMessage.success(`批量${actionText}成功`)
+      await searchData()
+      // 清空选中状态
+      selectedRows.value = []
+    } else {
+      throw new Error(response?.message || `批量${actionText}失败`)
+    }
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      ElMessage.error(`批量修改状态失败: ${error.message || '未知错误'}`)
+      console.error('批量修改状态失败:', error)
+    }
+  }
+}
+
+/**
  * 取消对话框
  */
 const cancelDialog = () => {
@@ -684,9 +773,7 @@ const fetchKeywordOptions = async (query: string) => {
     const params = {
       type: 1,
       keyword: query || undefined,
-      pageNum: 1,
-      pageSize: 20
-    }
+    } as KeywordListQuery
     const response = await keywordList(params, {
       cancelToken: new axios.CancelToken(c => {
         cancel = c
@@ -784,7 +871,7 @@ const handleTypeChange = () => {
 /**
  * 多选
  */
-const handleSelectionChange = (selection: KeywordItem[]) => {
+const handleSelectionChange = (selection: Keyword[]) => {
   selectedRows.value = selection
 }
 
