@@ -5,7 +5,7 @@ export function createAutoAdvertising(body: AutoAdvertising): Promise<BaseRespon
     return request({
         url: '/api/v1/ad/auto/create',
         method: 'POST',
-        body
+        data: body
     })
 }
 
@@ -13,7 +13,7 @@ export function updateAutoAdvertising(body: AutoAdvertising): Promise<BaseRespon
     return request({
         url: '/api/v1/ad/auto/update',
         method: 'PUT',
-        body
+        data: body
     })
 }
 

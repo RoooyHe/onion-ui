@@ -27,18 +27,32 @@
           label-width="auto"
           class="search-form"
       >
-        <el-form-item label="广告名称">
-          <el-input
-              v-model="searchForm.adName"
-              placeholder="请输入广告名称"
+        <el-form-item label="供应商ID">
+          <el-select
+              v-model="searchForm.vendorId"
+              placeholder="请选择供应商ID"
               clearable
-          />
+              style="width: 180px"
+          >
+            <el-option label="MAIJIN" value="C00556181"/>
+            <el-option label="HAOFANG" value="C00484556"/>
+            <el-option label="A" value="A01165005"/>
+          </el-select>
         </el-form-item>
         <el-form-item label="活动名称">
           <el-input
               v-model="searchForm.campaignName"
               placeholder="请输入活动名称"
               clearable
+              style="width: 180px"
+          />
+        </el-form-item>
+        <el-form-item label="广告名称">
+          <el-input
+              v-model="searchForm.adName"
+              placeholder="请输入广告名称"
+              clearable
+              style="width: 180px"
           />
         </el-form-item>
         <el-form-item label="状态">
@@ -46,14 +60,15 @@
               v-model="searchForm.status"
               placeholder="请选择状态"
               clearable
+              style="width: 180px"
           >
             <el-option label="启用" :value="true"/>
             <el-option label="禁用" :value="false"/>
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="fetchList()">查询</el-button>
-          <el-button @click="resetSearch()">重置</el-button>
+          <el-button type="primary" @click="handleSearch()" :icon="Search">查询</el-button>
+          <el-button @click="resetSearch()" :icon="Refresh">重置</el-button>
         </el-form-item>
       </el-form>
 
@@ -67,11 +82,19 @@
         <el-table-column prop="vendorId" label="供应商ID" width="120"/>
         <el-table-column prop="campaignName" label="活动名称" width="150"/>
         <el-table-column prop="adName" label="广告名称" width="150"/>
-        <el-table-column prop="startTime" label="开始时间" width="150"/>
-        <el-table-column prop="endTime" label="结束时间" width="150"/>
-        <el-table-column prop="budget" label="预算" width="100">
+        <el-table-column prop="startTime" label="开始时间" width="150">
           <template #default="{ row }">
-            ¥{{ row.budget }}
+            {{ formatTimeDisplay(row.startTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="endTime" label="结束时间" width="150">
+          <template #default="{ row }">
+            {{ formatTimeDisplay(row.endTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="budget" label="预算" width="120">
+          <template #default="{ row }">
+            ¥{{ Number(row.budget).toFixed(2) }}
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
@@ -81,8 +104,8 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="150"/>
-        <el-table-column prop="updateTime" label="更新时间" width="150"/>
+        <el-table-column prop="createTime" label="创建时间" width="170"/>
+        <el-table-column prop="updateTime" label="更新时间" width="170"/>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button
@@ -126,11 +149,15 @@
             label-width="100px"
         >
           <el-form-item label="供应商ID" prop="vendorId">
-            <el-input
+            <el-select
                 v-model="dialog.form.vendorId"
                 :disabled="dialog.type === 'edit'"
-                placeholder="请输入供应商ID"
-            />
+                placeholder="请选择供应商ID"
+            >
+              <el-option label="MAIJIN" value="C00556181"/>
+              <el-option label="HAOFANG" value="C00484556"/>
+              <el-option label="A" value="A01165005"/>
+            </el-select>
           </el-form-item>
           <el-form-item label="活动名称" prop="campaignName">
             <el-input
@@ -145,19 +172,19 @@
             />
           </el-form-item>
           <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
-                v-model="dialog.form.startTime"
-                type="datetime"
+            <el-time-picker
+                v-model="dialog.form.startTimeDate"
                 placeholder="选择开始时间"
-                value-format="YYYY-MM-DD HH:mm:ss"
+                format="HH:mm"
+                value-format="HH:mm"
             />
           </el-form-item>
           <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
-                v-model="dialog.form.endTime"
-                type="datetime"
+            <el-time-picker
+                v-model="dialog.form.endTimeDate"
                 placeholder="选择结束时间"
-                value-format="YYYY-MM-DD HH:mm:ss"
+                format="HH:mm"
+                value-format="HH:mm"
             />
           </el-form-item>
           <el-form-item label="预算" prop="budget">
@@ -186,22 +213,42 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { DataLine, Plus } from '@element-plus/icons-vue'
-import type { AutoAdvertising } from '@/types/ad/AutoAdvertising'
-import { 
-  createAutoAdvertising, 
-  updateAutoAdvertising, 
-  autoAdvertisingPage, 
-  deleteAutoAdvertising 
-} from '@/api/ad/autoAd'
+import {onMounted, reactive, ref} from 'vue'
+import {ElMessage, ElMessageBox} from 'element-plus'
+import {DataLine, Plus, Search, Refresh} from '@element-plus/icons-vue'
+import type {AutoAdvertising} from '@/types/ad/AutoAdvertising'
+import {autoAdvertisingPage, createAutoAdvertising, deleteAutoAdvertising, updateAutoAdvertising} from '@/api/ad/autoAd'
+
+// 扩展表单类型，添加用于时间选择器的字段
+interface DialogForm extends AutoAdvertising {
+  startTimeDate?: string
+  endTimeDate?: string
+}
+
+// 搜索表单接口
+interface SearchForm {
+  vendorId: string
+  campaignName: string
+  adName: string
+  startTime: string
+  endTime: string
+  startTimeDate: string
+  endTimeDate: string
+  budget: number | null
+  status: boolean | null
+}
 
 // 搜索表单
-const searchForm = reactive({
-  adName: '',
+const searchForm = reactive<SearchForm>({
+  vendorId: '',
   campaignName: '',
-  status: null as boolean | null
+  adName: '',
+  startTime: '',
+  endTime: '',
+  startTimeDate: '',
+  endTimeDate: '',
+  budget: null,
+  status: null
 })
 
 // 分页信息
@@ -227,41 +274,103 @@ const dialog = reactive({
     adName: '',
     startTime: '',
     endTime: '',
+    startTimeDate: '',
+    endTimeDate: '',
     budget: 0,
     status: true
-  } as AutoAdvertising,
+  } as DialogForm,
   rules: {
     vendorId: [
-      { required: true, message: '请输入供应商ID', trigger: 'blur' }
+      {required: true, message: '请选择供应商ID', trigger: 'change'}
     ],
     campaignName: [
-      { required: true, message: '请输入活动名称', trigger: 'blur' }
+      {required: true, message: '请输入活动名称', trigger: 'blur'}
     ],
     adName: [
-      { required: true, message: '请输入广告名称', trigger: 'blur' }
+      {required: true, message: '请输入广告名称', trigger: 'blur'}
+    ],
+    startTime: [
+      {required: true, message: '请选择开始时间', trigger: 'change'}
+    ],
+    endTime: [
+      {required: true, message: '请选择结束时间', trigger: 'change'}
     ],
     budget: [
-      { required: true, message: '请输入预算', trigger: 'blur' },
-      { type: 'number', min: 0, message: '预算必须大于等于0', trigger: 'blur' }
+      {required: true, message: '请输入预算', trigger: 'blur'},
+      {type: 'number', min: 0, message: '预算必须大于等于0', trigger: 'blur'}
     ]
   }
 })
 
 const dialogFormRef = ref()
 
+/**
+ * 将 HHmm 格式转换为 HH:mm 格式用于显示
+ */
+const formatTimeDisplay = (time: string): string => {
+  if (!time || time.length !== 4) return time
+  const hours = time.substring(0, 2)
+  const minutes = time.substring(2, 4)
+  return `${hours}:${minutes}`
+}
+
+/**
+ * 将 HHmm 格式转换为 HH:mm 格式用于时间选择器
+ */
+const convertHHmmToTimeString = (time: string): string => {
+  if (!time || time.length !== 4) return ''
+  const hours = time.substring(0, 2)
+  const minutes = time.substring(2, 4)
+  return `${hours}:${minutes}`
+}
+
+/**
+ * 将 HH:mm 格式转换为 HHmm 格式用于后端
+ */
+const convertTimeStringToHHmm = (time: string): string => {
+  if (!time) return ''
+  const [hours, minutes] = time.split(':')
+  return `${hours}${minutes}`
+}
+
+/**
+ * 构建查询参数
+ */
+const buildSearchParams = () => {
+
+  // 构建参数对象，过滤空值
+  const params: any = {
+    pageNum: pagination.pageNum - 1,
+    pageSize: pagination.pageSize
+  }
+
+  if (searchForm.vendorId) {
+    params.vendorId = searchForm.vendorId
+  }
+  if (searchForm.campaignName) {
+    params.campaignName = searchForm.campaignName
+  }
+  if (searchForm.adName) {
+    params.adName = searchForm.adName
+  }
+  if (searchForm.status !== null && searchForm.status !== undefined) {
+    params.status = searchForm.status
+  }
+
+  return params
+}
+
 // 获取列表数据
 const fetchList = async () => {
   loading.value = true
   try {
-    const params = {
-      ...searchForm,
-      pageNum: pagination.pageNum,
-      pageSize: pagination.pageSize
-    }
+    const params = buildSearchParams()
+    console.log('查询参数:', params)
+
     const response = await autoAdvertisingPage(params)
     if (response.code === 200) {
-      tableData.value = response.data.list
-      pagination.total = response.data.total
+      tableData.value = response.data?.content || []
+      pagination.total = response.data?.totalElements || 0
     } else {
       ElMessage.error(response.msg || '获取数据失败')
     }
@@ -273,10 +382,22 @@ const fetchList = async () => {
   }
 }
 
+// 处理搜索
+const handleSearch = () => {
+  pagination.pageNum = 1
+  fetchList()
+}
+
 // 重置搜索
 const resetSearch = () => {
-  searchForm.adName = ''
+  searchForm.vendorId = ''
   searchForm.campaignName = ''
+  searchForm.adName = ''
+  searchForm.startTime = ''
+  searchForm.endTime = ''
+  searchForm.startTimeDate = ''
+  searchForm.endTimeDate = ''
+  searchForm.budget = null
   searchForm.status = null
   pagination.pageNum = 1
   fetchList()
@@ -287,7 +408,12 @@ const openDialog = (type: 'add' | 'edit' = 'add', row?: AutoAdvertising) => {
   dialog.type = type
   if (type === 'edit' && row) {
     dialog.title = '编辑自动化广告'
-    dialog.form = { ...row }
+    dialog.form = {
+      ...row,
+      // 将 HHmm 格式转换为 HH:mm 格式供时间选择器使用
+      startTimeDate: convertHHmmToTimeString(row.startTime),
+      endTimeDate: convertHHmmToTimeString(row.endTime)
+    }
   } else {
     dialog.title = '创建自动化广告'
     dialog.form = {
@@ -295,8 +421,10 @@ const openDialog = (type: 'add' | 'edit' = 'add', row?: AutoAdvertising) => {
       vendorId: '',
       campaignName: '',
       adName: '',
-      startTime: '',
-      endTime: '',
+      startTime: '0000',
+      endTime: '2359',
+      startTimeDate: '00:00',
+      endTimeDate: '23:59',
       budget: 0,
       status: true
     }
@@ -306,21 +434,48 @@ const openDialog = (type: 'add' | 'edit' = 'add', row?: AutoAdvertising) => {
 
 // 确认对话框
 const confirmDialog = async () => {
-  await dialogFormRef.value.validate()
-  
   try {
+    await dialogFormRef.value.validate()
+
+    // 将时间选择器的值转换为后端需要的 HHmm 格式
+    const submitData: AutoAdvertising = {
+      ...dialog.form,
+      startTime: convertTimeStringToHHmm(dialog.form.startTimeDate || ''),
+      endTime: convertTimeStringToHHmm(dialog.form.endTimeDate || '')
+    }
+
+    // 移除临时字段
+    delete (submitData as any).startTimeDate
+    delete (submitData as any).endTimeDate
+
+    // 验证时间格式
+    if (!submitData.startTime || submitData.startTime.length !== 4) {
+      ElMessage.error('开始时间格式不正确')
+      return
+    }
+    if (!submitData.endTime || submitData.endTime.length !== 4) {
+      ElMessage.error('结束时间格式不正确')
+      return
+    }
+
+    console.log('提交数据:', submitData)
+
     if (dialog.type === 'add') {
-      await createAutoAdvertising(dialog.form)
+      await createAutoAdvertising(submitData)
       ElMessage.success('创建成功')
     } else {
-      await updateAutoAdvertising(dialog.form)
+      await updateAutoAdvertising(submitData)
       ElMessage.success('更新成功')
     }
     dialog.visible = false
-    fetchList()
-  } catch (error) {
+    await fetchList()
+  } catch (error: any) {
+    // 表单验证失败会抛出异常，但不需要显示错误消息
+    if (error && typeof error === 'object' && !error.response) {
+      return
+    }
     console.error('操作失败:', error)
-    ElMessage.error('操作失败')
+    ElMessage.error(error?.response?.data?.msg || '操作失败')
   }
 }
 
@@ -332,14 +487,14 @@ const deleteItem = async (id: string) => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-    
+
     await deleteAutoAdvertising(id)
     ElMessage.success('删除成功')
-    fetchList()
-  } catch (error) {
+    await fetchList()
+  } catch (error: any) {
     if (error !== 'cancel') {
       console.error('删除失败:', error)
-      ElMessage.error('删除失败')
+      ElMessage.error(error?.response?.data?.msg || '删除失败')
     }
   }
 }
@@ -370,12 +525,22 @@ onMounted(() => {
   margin-right: 8px;
 }
 
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .search-form {
   margin-bottom: 20px;
 }
 
+.search-form :deep(.el-form-item) {
+  margin-bottom: 16px;
+}
+
 .pagination {
   margin-top: 20px;
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
 }
 </style>
