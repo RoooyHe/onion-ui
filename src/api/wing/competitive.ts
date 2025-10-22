@@ -3,6 +3,7 @@
 import type {BaseResponse, PageResponse} from '@/types/global';
 import type {Competitive, CompetitivePageQuery, MultiSearchBody, SearchBody} from '@/types/wing/competitive';
 import request from '@/utils/request';
+import type {FrontData, FrontQuery} from "@/types/wing/frontData.ts";
 
 /**
  * 分页查询竞品数据
@@ -29,12 +30,21 @@ export function getCompetitiveData(body: SearchBody): Promise<BaseResponse<void>
 /**
  * 多关键词获取竞品数据
  */
-export function getCompetitiveMultiData(body: MultiSearchBody): Promise<BaseResponse<Record<string, any>>> {
+export function getCompetitiveMultiData(body: MultiSearchBody, noLink: boolean): Promise<BaseResponse<Record<string, any>>> {
     return request({
         url: '/api/v1/wing/pk/multiData',
         method: 'post',
+        params: {noLink},
         data: body,
     });
+}
+
+export function getFrontDataByProductId(query: FrontQuery): Promise<BaseResponse<FrontData[]>> {
+    return request({
+        url: '/api/v1/wing/pk/frontDataList',
+        method: 'get',
+        params: query,
+    })
 }
 
 /**
@@ -56,7 +66,7 @@ export function exportCompetitiveWithImg(ids: number[]): Promise<Blob> {
     return request({
         url: '/api/v1/wing/pk/exportWithImg',
         method: 'get',
-        params: { ids }, // 将数组作为对象的属性传递
+        params: {ids}, // 将数组作为对象的属性传递
         paramsSerializer: {
             indexes: null // 阻止添加索引
         },

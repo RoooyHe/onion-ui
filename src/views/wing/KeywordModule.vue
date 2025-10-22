@@ -781,8 +781,6 @@ const fetchKeywordOptions = async (query: string) => {
     })
     if (response && response.code === 200) {
       keywordOptions.value = Array.isArray(response.data) ? response.data : []
-    } else {
-      throw new Error(response?.message || '获取关键词失败')
     }
   } catch (error: any) {
     if (axios.isCancel(error)) {
@@ -886,7 +884,7 @@ const getData = async () => {
 
   try {
     const keywords = selectedRows.value.map(row => row.keyword)
-    const response = await getCompetitiveMultiData({keywords: keywords})
+    const response = await getCompetitiveMultiData({keywords: keywords}, false)
 
     if (response && response.code === 200) {
       ElNotification({

@@ -1,9 +1,10 @@
-import type {BaseResponse} from "@/types/global";
-import type {PriceMonitor} from "@/types/price/priceMonitor.ts";
+import type {BaseResponse, PageResponse} from "@/types/global";
+import type {PriceMonitor, PriceMonitorPageQuery} from "@/types/price/priceMonitor.ts";
 
-export function priceAnalyzeData(): Promise<BaseResponse<PriceMonitor[]>> {
+export function priceAnalyzeData(param: PriceMonitorPageQuery): Promise<BaseResponse<PageResponse<PriceMonitor>>> {
     return request({
-        url: '/api/v1/coupang/product-coupons',
+        url: '/api/v1/coupang/page',
         method: 'GET',
+        params: param,
     })
 }

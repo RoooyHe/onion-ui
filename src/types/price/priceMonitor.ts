@@ -1,3 +1,5 @@
+import type {PageParams} from "@/types/global";
+
 export interface PriceMonitor {
     /** 注册商品id */
     sellProductId: number;
@@ -72,4 +74,10 @@ export interface PriceMonitor {
     useDownloadCoupons: boolean;
 
     useImmediateCoupons: boolean;
+}
+
+export interface PriceMonitorPageQuery extends PageParams {
+    vendorItemId: number | undefined;
+    priceDate: string;
+    latest: boolean;
 }

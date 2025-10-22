@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This is a Vue 3-based web application named "Scrapy-UI" (version 0.2.2). It serves as a data management and analysis platform, specifically branded as "麦进数据中台" (Maijin Data Platform). The application provides a dashboard with quick stats, navigation to various data modules (like reports, competitive analysis, brand management), and a comprehensive layout with sidebar navigation, top header, tags view, and footer.
+This is a Vue 3-based web application named "Scrapy-UI" (version 0.2.3). It serves as a data management and analysis platform, specifically branded as "麦进数据中台" (Maijin Data Platform). The application provides a dashboard with quick stats, navigation to various data modules (like reports, competitive analysis, brand management), and a comprehensive layout with sidebar navigation, top header, tags view, and footer.
 
 Key technologies used:
 - **Framework**: Vue 3 (Composition API)

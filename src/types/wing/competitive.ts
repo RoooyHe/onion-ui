@@ -27,14 +27,7 @@ export interface Competitive {
     categoryHierarchy?: string;
     keyword?: string;
 
-    // 忽略字段不包含在类型中（如 ExcelIgnore 注解的字段）
-    // itemId, itemName, categoryId 等未映射到 Excel 输出，因此省略
-
-    // 如果你需要完整字段也可以加上这些忽略字段：
-    // itemId?: string;
-    // itemName?: string;
-    // categoryId?: string;
-    // ...
+    rank: number;
 }
 
 export interface CompetitivePageQuery extends PageParams {
