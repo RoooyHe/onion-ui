@@ -1,6 +1,6 @@
 // src/composables/useSidebar.ts
-import { ref, onMounted } from 'vue'
-import { localStore } from '@/utils'
+import {ref} from 'vue'
+import {localStore} from '@/utils'
 
 // 创建一个单例模式的侧边栏状态管理
 // 使用模块级别的变量，确保所有组件共享同一个状态
