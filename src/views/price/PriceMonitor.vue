@@ -5,9 +5,9 @@
         <div class="card-header">
           <div class="header-left">
             <el-icon class="ui-icon" :size="20">
-              <DataLine/>
+              <DataLine />
             </el-icon>
-            <span class="page-title">价格监控数据</span>
+            <span class="page-title">Coupang价格监控</span>
           </div>
         </div>
       </template>
@@ -15,42 +15,59 @@
       <!-- 搜索条件表单 -->
       <div class="search-wrapper">
         <el-form
-            :model="searchForm"
-            @submit.prevent="priceAnalyze"
-            :inline="true"
-            label-width="90px"
-            class="search-form"
+          :model="searchForm"
+          :inline="true"
+          label-width="90px"
+          class="search-form"
         >
-          <el-form-item label="VID">
+          <el-form-item label="选项ID">
             <el-input
-                v-model="searchForm.vendorItemId"
-                placeholder="请输入VID"
-                clearable
-                style="width: 200px"
-                @keyup.enter="priceAnalyze"
+              v-model.number="searchForm.vendorItemId"
+              placeholder="请输入选项ID"
+              clearable
+              style="width: 200px"
+              @keyup.enter="handleSearch"
             />
           </el-form-item>
-          <el-form-item label="开启状态">
+          <el-form-item label="价格日期">
+            <el-date-picker
+              v-model="searchForm.priceDate"
+              type="date"
+              placeholder="选择日期"
+              value-format="YYYY-MM-DD"
+              clearable
+              style="width: 200px"
+            />
+          </el-form-item>
+          <el-form-item label="最新数据">
             <el-select
-                v-model="searchForm.latest"
-                placeholder="请选择状态"
-                clearable
-                style="width: 120px"
+              v-model="searchForm.latest"
+              placeholder="请选择"
+              clearable
+              style="width: 120px"
             >
-              <el-option label="开启" :value="true"/>
-              <el-option label="关闭" :value="false"/>
+              <el-option label="是" :value="true" />
+              <el-option label="否" :value="false" />
             </el-select>
           </el-form-item>
           <el-form-item label-width="0">
             <el-button
-                type="primary"
-                @click="priceAnalyze"
-                :icon="Search"
-                :loading="loading"
+              type="primary"
+              @click="handleSearch"
+              :icon="Search"
+              :loading="loading"
             >
               搜索
             </el-button>
             <el-button @click="resetSearch" :icon="Refresh">重置</el-button>
+            <el-button
+              type="success"
+              @click="triggerCalculation"
+              :loading="calculationLoading"
+              style="margin-left: 8px"
+            >
+              价格计算
+            </el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -58,260 +75,683 @@
       <!-- 数据表格 -->
       <div class="table-container">
         <el-table
-            :data="tableData"
-            height="calc(100vh - 360px)"
-            style="width: 100%"
-            v-loading="loading"
-            @sort-change="handleSortChange"
-            row-key="id"
-            :default-sort="{prop: 'priceDate', order: 'descending'}"
-            border
-            stripe
-            :header-cell-style="{background: '#f5f7fa', color: '#606266', fontWeight: 'bold'}"
+          :data="tableData"
+          height="calc(100vh - 400px)"
+          style="width: 100%"
+          v-loading="loading"
+          row-key="id"
+          border
+          stripe
+          :header-cell-style="{
+            background: '#f5f7fa',
+            color: '#606266',
+            fontWeight: 'bold',
+          }"
+          :default-sort="{ prop: 'priceDate', order: 'descending' }"
+          @sort-change="handleSortChange"
         >
           <el-table-column
-              prop="sellerProductId"
-              label="注册商品ID"
-              width="130"
-              align="center"
-              fixed
-              show-overflow-tooltip
+            prop="id"
+            label="ID"
+            width="100"
+            align="center"
+            show-overflow-tooltip
           />
           <el-table-column
-              prop="vendorItemId"
-              label="选项ID"
-              width="120"
-              align="center"
-              fixed
-              show-overflow-tooltip
+            prop="productId"
+            label="商品ID"
+            width="100"
+            align="center"
+            show-overflow-tooltip
           />
           <el-table-column
-              prop="vendorId"
-              label="商铺ID"
-              width="120"
-              align="center"
-              show-overflow-tooltip
+            prop="vendorItemId"
+            label="选项ID"
+            width="110"
+            align="center"
+            fixed
+            show-overflow-tooltip
           />
           <el-table-column
-              prop="sellerProductName"
-              label="注册商品名"
-              min-width="180"
-              align="left"
-              show-overflow-tooltip
+            prop="vendorId"
+            label="商铺ID"
+            width="100"
+            align="center"
+            show-overflow-tooltip
           />
           <el-table-column
-              prop="itemName"
-              label="选项名称"
-              min-width="150"
-              align="left"
-              show-overflow-tooltip
+            prop="sellerProductName"
+            label="商品名称"
+            min-width="200"
+            align="left"
+            show-overflow-tooltip
           />
           <el-table-column
-              prop="msrp"
-              label="MSRP"
-              width="100"
-              align="right"
-              sortable="custom"
+            prop="itemName"
+            label="选项名称"
+            min-width="150"
+            align="left"
+            show-overflow-tooltip
           />
           <el-table-column
-              prop="asp"
-              label="ASP"
-              width="100"
-              align="right"
-              sortable="custom"
+            prop="salesMethod"
+            label="销售方式"
+            width="100"
+            align="center"
+            show-overflow-tooltip
           />
           <el-table-column
-              prop="lowestPrice"
-              label="最低到手价"
-              width="110"
-              align="right"
-              sortable="custom"
+            prop="priceDate"
+            label="价格日期"
+            width="110"
+            align="center"
+            sortable="custom"
           />
           <el-table-column
-              prop="instantDiscountedPrice"
-              label="立减后到手价"
-              width="120"
-              align="right"
-              sortable="custom"
+            prop="msrp"
+            label="MSRP"
+            width="90"
+            align="right"
+            sortable="custom"
           />
           <el-table-column
-              prop="currentPrice"
-              label="当前到手价"
-              width="110"
-              align="right"
-              sortable="custom"
+            prop="asp"
+            label="ASP"
+            width="90"
+            align="right"
+            sortable="custom"
           />
           <el-table-column
-              prop="historyLowestPrice"
-              label="历史最低价"
-              width="110"
-              align="right"
-              sortable="custom"
+            prop="standardPrice"
+            label="标准到手价"
+            width="110"
+            align="right"
+            sortable="custom"
           />
           <el-table-column
-              prop="discountRateTag"
-              label="折扣率标记"
-              width="100"
-              align="center"
+            prop="lowestPrice"
+            label="历史最低价"
+            width="110"
+            align="right"
+            sortable="custom"
           />
           <el-table-column
-              prop="reductionConditions"
-              label="立减满减条件"
-              width="120"
-              align="center"
-              show-overflow-tooltip
+            prop="lowestPrice30"
+            label="30日最低价"
+            width="110"
+            align="right"
+            sortable="custom"
           />
           <el-table-column
-              prop="immediateReductionPresent"
-              label="立减折扣率"
-              width="110"
-              align="center"
-         />
-          <el-table-column
-              prop="immediateReductionPrice"
-              label="立减最大折扣金额"
-              width="140"
-              align="right"
+            prop="instantDiscountedPrice"
+            label="立减后价格"
+            width="110"
+            align="right"
+            sortable="custom"
           />
           <el-table-column
-              prop="downloadConditions"
-              label="下载满减条件"
-              width="120"
-              align="center"
-              show-overflow-tooltip
+            prop="currentPrice"
+            label="当前价格"
+            width="100"
+            align="right"
+            sortable="custom"
           />
           <el-table-column
-              prop="downloadReductionRates"
-              label="下载折扣率"
-              width="110"
-              align="center"
+            prop="standardPriceRate"
+            label="价格比率"
+            width="100"
+            align="right"
+            sortable="custom"
+            :formatter="(row) => formatRate(row.standardPriceRate)"
           />
           <el-table-column
-              prop="downloadReductionPrice"
-              label="下载最大折扣金额"
-              width="140"
-              align="right"
+            prop="discountRate"
+            label="折扣率"
+            width="100"
+            align="center"
+            sortable="custom"
+            :formatter="(row) => formatRate(row.discountRate)"
           />
           <el-table-column
-              prop="downloadMinUsePrice"
-              label="下载最低使用金额"
-              width="140"
-              align="right"
-         />
-          <el-table-column
-              prop="sku"
-              label="SKU"
-              width="150"
-              align="center"
-              show-overflow-tooltip
+            prop="reductionConditions"
+            label="立减条件"
+            width="120"
+            align="center"
+            show-overflow-tooltip
           />
+          <el-table-column
+            prop="immediateReductionPresent"
+            label="立减折扣率"
+            width="110"
+            align="center"
+          />
+          <el-table-column
+            prop="immediateReductionPrice"
+            label="立减金额"
+            width="100"
+            align="right"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="downloadConditions"
+            label="下载条件"
+            width="120"
+            align="center"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="downloadReductionRates"
+            label="下载折扣率"
+            width="110"
+            align="center"
+          />
+          <el-table-column
+            prop="downloadReductionPrice"
+            label="下载金额"
+            width="100"
+            align="right"
+          />
+          <el-table-column
+            prop="downloadMinUsePrice"
+            label="下载最低使用金额"
+            width="130"
+            align="right"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="orderNum"
+            label="订单数"
+            width="80"
+            align="center"
+          />
+          <el-table-column
+            prop="inventoryNum"
+            label="库存数"
+            width="80"
+            align="center"
+          />
+          <el-table-column
+            prop="inSales"
+            label="在售"
+            width="80"
+            align="center"
+            :formatter="(row) => (row.inSales ? '是' : '否')"
+          />
+          <el-table-column
+            prop="useImmediateCoupons"
+            label="立减券"
+            width="80"
+            align="center"
+            :formatter="(row) => (row.useImmediateCoupons ? '是' : '否')"
+          />
+          <el-table-column
+            prop="useDownloadCoupons"
+            label="下载券"
+            width="80"
+            align="center"
+            :formatter="(row) => (row.useDownloadCoupons ? '是' : '否')"
+          />
+          <el-table-column
+            prop="createTime"
+            label="创建时间"
+            width="180"
+            align="center"
+            sortable="custom"
+          />
+          <el-table-column label="操作" width="120" fixed="right">
+            <template #default="scope">
+              <el-button
+                type="primary"
+                size="small"
+                @click="
+                  openPriceChart(
+                    scope.row.vendorItemId,
+                    scope.row.sellerProductName,
+                  )
+                "
+              >
+                价格趋势
+              </el-button>
+            </template>
+          </el-table-column>
         </el-table>
       </div>
 
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-            v-model:current-page="pagination.pageNum"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            background
+          v-model:current-page="pagination.pageNum"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          background
         />
       </div>
     </el-card>
+
+    <!-- 计算价格对话框 -->
+    <el-dialog
+      v-model="calculationDialogVisible"
+      title="选择价格计算日期"
+      width="400px"
+    >
+      <el-form :model="calculationForm" label-width="80px">
+        <el-form-item label="计算日期">
+          <el-date-picker
+            v-model="calculationForm.date"
+            type="date"
+            placeholder="选择日期"
+            value-format="YYYY-MM-DD"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="calculationDialogVisible = false">取消</el-button>
+        <el-button
+          type="primary"
+          @click="submitCalculation"
+          :loading="calculationLoading"
+        >
+          确认计算
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 价格趋势图对话框 -->
+    <el-dialog
+      v-model="chartDialogVisible"
+      :title="`价格趋势 - ${chartTitle}`"
+      width="90%"
+      @close="chartDialogVisible = false"
+    >
+      <div v-if="chartLoading" style="text-align: center; padding: 40px">
+        <el-icon class="is-loading" :size="40">
+          <Loading />
+        </el-icon>
+        <p>加载价格数据中...</p>
+      </div>
+      <div v-else id="priceChart" style="width: 100%; height: 500px"></div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import {DataLine, Refresh, Search} from "@element-plus/icons-vue";
-import type {PriceMonitor, PriceMonitorPageQuery} from "@/types/price/priceMonitor.ts";
-import {onMounted, ref, reactive} from "vue";
-import {priceAnalyzeData} from "@api/price/priceMonitor.ts";
-import type {Pagination} from "@/types/global";
-import {ElMessage} from 'element-plus';
+import { onMounted, reactive, ref, nextTick } from "vue";
+import { DataLine, Refresh, Search, Loading } from "@element-plus/icons-vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import {
+  calculateCoupangPrice,
+  priceAnalyzeData,
+  getPriceHistory,
+} from "@/api/price/priceMonitor";
+import type {
+  PriceMonitor,
+  PriceMonitorPageQuery,
+} from "@/types/price/priceMonitor";
+import type { Pagination } from "@/types/global";
+
+// 动态导入 ECharts
+let echarts: any;
+
+const initECharts = async () => {
+  if (!echarts) {
+    const module = await import("echarts");
+    echarts = module.default;
+  }
+};
 
 const tableData = ref<PriceMonitor[]>([]);
-const loading = ref(false)
-const sortBy = ref<string | undefined>(undefined)
-const sortOrder = ref<string | undefined>(undefined)
+const loading = ref(false);
+const calculationLoading = ref(false);
+const calculationDialogVisible = ref(false);
+const sortBy = ref<string | undefined>(undefined);
+const sortOrder = ref<string | undefined>(undefined);
+
+// 图表相关
+const chartDialogVisible = ref(false);
+const chartLoading = ref(false);
+const chartTitle = ref("");
+const chartInstance = ref<any>(null);
 
 // 搜索表单
 const searchForm = reactive<PriceMonitorPageQuery>({
   vendorItemId: undefined,
-  priceDate: '',
+  priceDate: "",
   latest: false,
-  pageNum: 1,
-  pageSize: 10,
-  sortBy: "",
-  order: ""
-})
+});
+
+// 计算表单
+const calculationForm = reactive({
+  date: "",
+});
 
 // 分页信息
 const pagination = reactive<Pagination>({
   pageNum: 1,
   pageSize: 10,
   total: 0,
-})
+});
 
-const priceAnalyze = async () => {
-  loading.value = true
+const formatRate = (value: number | undefined) => {
+  if (value === undefined || value === null) return "-";
+  return (Number(value) * 100).toFixed(2) + "%";
+};
+
+const handleSearch = async () => {
+  loading.value = true;
   try {
-    searchForm.pageNum = pagination.pageNum
-    searchForm.pageSize = pagination.pageSize
-    searchForm.sortBy = sortBy.value || ''
-    searchForm.order = sortOrder.value || ''
+    const params: any = {
+      vendorItemId: searchForm.vendorItemId,
+      priceDate: searchForm.priceDate,
+      latest: searchForm.latest,
+      page: pagination.pageNum - 1,
+      size: pagination.pageSize,
+    };
 
-    const response = await priceAnalyzeData(searchForm);
-    if (response && response.code === 200) {
-      tableData.value = response.data?.content || [];
-      pagination.total = response.data?.totalElements || 0
+    if (sortBy.value) {
+      params.sort = `${sortBy.value},${sortOrder.value || "DESC"}`;
+    }
+
+    const response = await priceAnalyzeData(params);
+
+    if (response && response.code === 200 && response.data) {
+      const pageData = response.data;
+      tableData.value = pageData.content || [];
+      pagination.total = pageData.totalElements || 0;
     } else {
-      ElMessage.error(response.msg || '获取价格监控数据失败')
+      ElMessage.error(response?.msg || "获取价格监控数据失败");
     }
   } catch (err: any) {
-    ElMessage.error('获取价格监控数据失败');
+    ElMessage.error("获取价格监控数据失败");
+    console.error("❌ 【请求异常】", err);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
-/**
- * 重置搜索
- */
 const resetSearch = () => {
-  searchForm.vendorItemId = undefined
-  searchForm.latest = false
-  pagination.pageNum = 1
-  sortBy.value = undefined
-  sortOrder.value = undefined
-  priceAnalyze()
-}
+  searchForm.vendorItemId = undefined;
+  searchForm.priceDate = "";
+  searchForm.latest = false;
+  pagination.pageNum = 1;
+  pagination.pageSize = 10;
+  sortBy.value = undefined;
+  sortOrder.value = undefined;
+  handleSearch();
+};
 
-/**
- * 分页事件
- */
 const handleSizeChange = (size: number) => {
-  pagination.pageSize = size
-  pagination.pageNum = 1
-  priceAnalyze()
-}
+  pagination.pageSize = size;
+  pagination.pageNum = 1;
+  handleSearch();
+};
 
 const handleCurrentChange = (page: number) => {
-  pagination.pageNum = page
-  priceAnalyze()
-}
+  pagination.pageNum = page;
+  handleSearch();
+};
 
-const handleSortChange = ({prop, order}: { prop: string; order: string }) => {
-  sortBy.value = prop || undefined
-  sortOrder.value = order === 'ascending' ? 'ASC' : order === 'descending' ? 'DESC' : undefined
-  pagination.pageNum = 1
-  priceAnalyze()
-}
+const handleSortChange = ({ prop, order }: { prop: string; order: string }) => {
+  sortBy.value = prop || undefined;
+  sortOrder.value =
+    order === "ascending" ? "ASC" : order === "descending" ? "DESC" : undefined;
+  pagination.pageNum = 1;
+  handleSearch();
+};
+
+const triggerCalculation = () => {
+  calculationForm.date = "";
+  calculationDialogVisible.value = true;
+};
+
+const submitCalculation = async () => {
+  if (!calculationForm.date) {
+    ElMessage.warning("请选择计算日期");
+    return;
+  }
+
+  ElMessageBox.confirm(
+    `确认计算 ${calculationForm.date} 的价格数据吗？此操作可能需要较长时间。`,
+    "价格计算",
+    {
+      confirmButtonText: "确认",
+      cancelButtonText: "取消",
+      type: "warning",
+    },
+  )
+    .then(async () => {
+      calculationLoading.value = true;
+      try {
+        const response = await calculateCoupangPrice(calculationForm.date);
+        if (response && response.code === 200) {
+          ElMessage.success("价格计算已提交");
+          calculationDialogVisible.value = false;
+          setTimeout(() => {
+            handleSearch();
+          }, 2000);
+        } else {
+          ElMessage.error(response?.msg || "价格计算失败");
+        }
+      } catch (err: any) {
+        ElMessage.error("价格计算失败");
+        console.error("❌ 【计算异常】", err);
+      } finally {
+        calculationLoading.value = false;
+      }
+    })
+    .catch(() => {
+      ElMessage.info("已取消操作");
+    });
+};
+
+const openPriceChart = async (vendorItemId: string, productName: string) => {
+  if (!vendorItemId) {
+    ElMessage.warning("缺少选项ID");
+    return;
+  }
+
+  chartTitle.value = productName || vendorItemId;
+  chartDialogVisible.value = true;
+  chartLoading.value = true;
+
+  try {
+    await initECharts();
+    const response = await getPriceHistory(vendorItemId);
+
+    if (response && response.code === 200 && response.data) {
+      const data = response.data as PriceMonitor[];
+
+      // 按日期排序
+      data.sort((a, b) => {
+        const dateA = new Date(a.priceDate || "").getTime();
+        const dateB = new Date(b.priceDate || "").getTime();
+        return dateA - dateB;
+      });
+
+      // 准备图表数据
+      const dates = data.map((item) => item.priceDate);
+      const currentPrices = data.map((item) => item.currentPrice || 0);
+      const standardPrices = data.map((item) => item.standardPrice || 0);
+      const lowestPrices = data.map((item) => item.lowestPrice || 0);
+
+      // 等待 DOM 更新
+      await nextTick();
+
+      const chartDom = document.getElementById("priceChart");
+      if (chartDom) {
+        chartInstance.value = echarts.init(chartDom);
+
+        const option = {
+          title: {
+            text: "价格趋势图 (最近30天)",
+            left: "center",
+          },
+          tooltip: {
+            trigger: "axis",
+            axisPointer: {
+              type: "cross",
+            },
+          },
+          legend: {
+            data: ["当前价格", "标准价格", "历史最低价"],
+            top: 30,
+          },
+          grid: {
+            left: "3%",
+            right: "4%",
+            bottom: "3%",
+            top: "15%",
+            containLabel: true,
+          },
+          xAxis: {
+            type: "category",
+            data: dates,
+            boundaryGap: false,
+          },
+          yAxis: {
+            type: "value",
+            name: "价格",
+          },
+          series: [
+            {
+              name: "当前价格",
+              data: currentPrices,
+              type: "line",
+              smooth: true,
+              symbol: "circle",
+              symbolSize: 4,
+              lineStyle: {
+                width: 2,
+              },
+              itemStyle: {
+                color: "#FF6B6B",
+              },
+            },
+            {
+              name: "标准价格",
+              data: standardPrices,
+              type: "line",
+              smooth: true,
+              symbol: "circle",
+              symbolSize: 4,
+              lineStyle: {
+                width: 2,
+              },
+              itemStyle: {
+                color: "#4ECDC4",
+              },
+            },
+            {
+              name: "历史最低价",
+              data: lowestPrices,
+              type: "line",
+              smooth: true,
+              symbol: "circle",
+              symbolSize: 4,
+              lineStyle: {
+                width: 2,
+              },
+              itemStyle: {
+                color: "#95E1D3",
+              },
+            },
+          ],
+        };
+
+        chartInstance.value.setOption(option);
+
+        // 监听窗口大小变化
+        window.addEventListener("resize", () => {
+          chartInstance.value?.resize();
+        });
+      }
+    } else {
+      ElMessage.error("获取价格数据失败");
+    }
+  } catch (error) {
+    console.error("获取价格数据异常:", error);
+    ElMessage.error("获取价格数据失败");
+  } finally {
+    chartLoading.value = false;
+  }
+};
 
 onMounted(() => {
-  priceAnalyze()
-})
+  handleSearch();
+  initECharts();
+});
 </script>
+
+<style scoped>
+.price-monitor {
+  padding: 20px;
+  background: #f0f2f5;
+  min-height: 100vh;
+}
+
+.el-card {
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ui-icon {
+  color: #409eff;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.search-wrapper {
+  background: #f5f7fa;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.search-form {
+  width: 100%;
+}
+
+.table-container {
+  margin-bottom: 16px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.is-loading {
+  animation: rotating 2s linear infinite;
+}
+
+@keyframes rotating {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+</style>
