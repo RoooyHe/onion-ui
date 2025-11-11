@@ -192,7 +192,7 @@ const searchData = async () => {
   loading.value = true;
   try {
     const params = {
-      pageNum: pagination.value.pageNum,
+      pageNum: pagination.value.pageNum - 1,
       pageSize: pagination.value.pageSize,
       // 将非空搜索项加入参数
       ...(searchForm.value.sellerProductName
