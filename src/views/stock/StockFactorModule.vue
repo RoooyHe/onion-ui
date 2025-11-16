@@ -16,7 +16,7 @@
             </el-button>
             <el-button
               type="warning"
-              @click="openUpdateDialog"
+              @click="openUpdateDialog()"
               :disabled="selectedRows.length !== 1"
               style="margin-left: 8px"
             >
@@ -64,32 +64,41 @@
         max-height="600"
       >
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="id" label="ID" width="80" show-overflow-tooltip />
-        <el-table-column prop="sku" label="SKU" width="150" show-overflow-tooltip />
+        <el-table-column
+          prop="sku"
+          label="SKU"
+          width="150"
+          show-overflow-tooltip
+        />
         <el-table-column
           prop="vendorItemId"
-          label="项目ID"
+          label="选项ID"
           width="120"
           align="right"
         />
-        <el-table-column
-          prop="zValue"
-          label="Z值"
-          width="120"
-          align="right"
-        />
-        <el-table-column
-          prop="ufValue"
-          label="UF值"
-          width="120"
-          align="right"
-        />
-        <el-table-column
-          prop="rValue"
-          label="R值"
-          width="120"
-          align="right"
-        />
+        <el-table-column prop="zValue" label="Z值" width="120" align="right">
+          <template #default="scope">
+            {{
+              scope.row.zvalue != null
+                ? Number(scope.row.zvalue).toFixed(4)
+                : "-"
+            }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="ufValue" label="UF值" width="120" align="right">
+          <template #default="scope">
+            {{
+              scope.row.ufValue != null
+                ? Number(scope.row.ufValue).toFixed(4)
+                : "-"
+            }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="rValue" label="R值" width="120" align="right">
+          <template #default="scope">
+            {{ scope.row.rvalue != null ? Number(scope.row.rvalue) : "-" }}
+          </template>
+        </el-table-column>
         <el-table-column
           prop="createTime"
           label="创建时间"
@@ -124,7 +133,9 @@
 
       <!-- 分页 -->
       <div class="pagination-container">
-        <div style="margin-bottom: 12px">已选择 {{ selectedRows.length }} 条</div>
+        <div style="margin-bottom: 12px">
+          已选择 {{ selectedRows.length }} 条
+        </div>
         <el-pagination
           v-model:current-page="pagination.pageNum"
           v-model:page-size="pagination.pageSize"
@@ -149,26 +160,101 @@
         :rules="formRules"
         label-width="120px"
       >
+        <!-- 使用说明 -->
+        <el-alert
+          v-if="isCreateMode"
+          title="使用说明"
+          type="info"
+          :closable="false"
+          style="margin-bottom: 16px"
+        >
+          <template #default>
+            <ol style="margin: 0; padding-left: 20px; line-height: 1.6">
+              <li>
+                首先输入 <strong>SKU</strong>，然后点击"查询"按钮或按回车键
+              </li>
+              <li>系统会自动查询该 SKU 对应的所有商品信息</li>
+              <li>
+                如果找到多个商品，请从下拉列表中选择对应的
+                <strong>VendorItemId</strong>
+              </li>
+              <li>选择后系统会自动填充相关商品信息，您可以继续完善其他字段</li>
+            </ol>
+          </template>
+        </el-alert>
+
         <el-form-item label="SKU" prop="sku">
           <el-input
             v-model="formData.sku"
             placeholder="请输入SKU"
-          />
+            class="sku-input-group"
+            @blur="handleSkuChange"
+            @keyup.enter="handleSkuChange"
+          >
+            <template #append>
+              <el-button
+                @click="handleSkuChange"
+                :loading="loadingVendorItems"
+                :icon="Search"
+                type="primary"
+              >
+                查询
+              </el-button>
+            </template>
+          </el-input>
         </el-form-item>
 
-        <el-form-item label="项目ID" prop="vendorItemId">
-          <el-input-number
+        <el-form-item label="选项ID" prop="vendorItemId">
+          <el-select
             v-model="formData.vendorItemId"
-            :min="0"
+            placeholder="请先输入SKU查询"
+            class="vendor-item-select"
+            :loading="loadingVendorItems"
+            @change="handleVendorItemChange"
+            clearable
+            :disabled="vendorItemOptions.length === 0"
             style="width: 100%"
-          />
+          >
+            <el-option
+              v-for="item in vendorItemOptions"
+              :key="item.vendorItemId"
+              :label="`${item.vendorItemId} - ${item.itemName}`"
+              :value="item.vendorItemId"
+            />
+          </el-select>
+          <div
+            v-if="vendorItemOptions.length > 1"
+            class="sku-query-result info"
+          >
+            <el-icon><InfoFilled /></el-icon>
+            找到 {{ vendorItemOptions.length }} 个匹配商品，请选择其中一个
+          </div>
+          <div
+            v-else-if="vendorItemOptions.length === 1"
+            class="sku-query-result success"
+          >
+            <el-icon><SuccessFilled /></el-icon>
+            已自动选择唯一匹配商品
+          </div>
+          <div
+            v-else-if="
+              formData.sku &&
+              vendorItemOptions.length === 0 &&
+              !loadingVendorItems
+            "
+            class="sku-query-result warning"
+          >
+            <el-icon><WarningFilled /></el-icon>
+            未找到匹配的商品，请检查SKU是否正确
+          </div>
         </el-form-item>
 
         <el-form-item label="Z值" prop="zValue">
           <el-input-number
-            v-model="formData.zValue"
+            v-model="formData.zvalue"
             :precision="4"
-            :min="0"
+            :step="0.0001"
+            placeholder="请输入Z值"
             style="width: 100%"
           />
         </el-form-item>
@@ -177,15 +263,17 @@
           <el-input-number
             v-model="formData.ufValue"
             :precision="4"
-            :min="0"
+            :step="0.0001"
+            placeholder="请输入UF值"
             style="width: 100%"
           />
         </el-form-item>
 
         <el-form-item label="R值" prop="rValue">
           <el-input-number
-            v-model="formData.rValue"
-            :min="0"
+            v-model="formData.rvalue"
+            :step="1"
+            placeholder="请输入R值"
             style="width: 100%"
           />
         </el-form-item>
@@ -204,12 +292,23 @@ import { ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { FormInstance } from "element-plus";
 import {
+  Search,
+  InfoFilled,
+  SuccessFilled,
+  WarningFilled,
+} from "@element-plus/icons-vue";
+import {
   stockFactorPage,
   stockFactorCreate,
   stockFactorUpdate,
   stockFactorDelete,
 } from "@/api/stock/stockFactor";
-import type { StockFactor, StockFactorQueryParams } from "@/types/stock/stockFactor";
+import { getListBySku } from "@/api/base/sku";
+import type {
+  StockFactor,
+  StockFactorQueryParams,
+} from "@/types/stock/stockFactor";
+import type { Sku } from "@/types/base/sku";
 
 const formRef = ref<FormInstance>();
 
@@ -222,9 +321,9 @@ const formData = ref<StockFactor>({
   id: undefined,
   sku: "",
   vendorItemId: undefined,
-  zValue: undefined,
+  zvalue: undefined,
   ufValue: undefined,
-  rValue: undefined,
+  rvalue: undefined,
 });
 
 const formRules = {
@@ -236,6 +335,8 @@ const loading = ref(false);
 const selectedRows = ref<StockFactor[]>([]);
 const dialogVisible = ref(false);
 const isCreateMode = ref(true);
+const vendorItemOptions = ref<Sku[]>([]);
+const loadingVendorItems = ref(false);
 
 const pagination = ref({
   pageNum: 1,
@@ -248,7 +349,9 @@ const searchData = async () => {
   try {
     const res = await stockFactorPage(
       pagination.value.pageNum,
-      pagination.value.pageSize
+      pagination.value.pageSize,
+      searchForm.value.sku || undefined,
+      searchForm.value.vendorItemId || undefined,
     );
 
     if (res && res.data) {
@@ -277,6 +380,55 @@ const resetSearch = () => {
   searchData();
 };
 
+// SKU 输入变化时查询 VendorItemId 选项
+const handleSkuChange = async () => {
+  const sku = formData.value.sku;
+  if (!sku || sku.trim() === "") {
+    vendorItemOptions.value = [];
+    formData.value.vendorItemId = undefined;
+    return;
+  }
+
+  loadingVendorItems.value = true;
+  try {
+    const res = await getListBySku(sku.trim());
+    if (res && res.data && res.data.length > 0) {
+      vendorItemOptions.value = res.data;
+      // 如果只有一个选项，自动选中
+      if (res.data.length === 1) {
+        const item = res.data[0];
+        formData.value.vendorItemId = item.vendorItemId;
+        ElMessage.success("已自动填充商品信息");
+      } else {
+        // 多个选项时清空 vendorItemId，让用户选择
+        formData.value.vendorItemId = undefined;
+        ElMessage.info(`找到 ${res.data.length} 个匹配商品，请选择其中一个`);
+      }
+    } else {
+      vendorItemOptions.value = [];
+      formData.value.vendorItemId = undefined;
+      ElMessage.warning(`SKU "${sku}" 未找到对应的商品信息`);
+    }
+  } catch (err) {
+    console.error("查询SKU对应商品失败", err);
+    ElMessage.error("查询SKU对应商品失败，请检查网络连接或联系管理员");
+    vendorItemOptions.value = [];
+    formData.value.vendorItemId = undefined;
+  } finally {
+    loadingVendorItems.value = false;
+  }
+};
+
+// VendorItemId 选择变化时的处理
+const handleVendorItemChange = () => {
+  const selectedVendorItemId = formData.value.vendorItemId;
+  if (selectedVendorItemId) {
+    ElMessage.success("已选择商品");
+  } else {
+    ElMessage.info("已清空商品选择");
+  }
+};
+
 const handleSelectionChange = (selection: StockFactor[]) => {
   selectedRows.value = selection;
 };
@@ -298,10 +450,11 @@ const openCreateDialog = () => {
     id: undefined,
     sku: "",
     vendorItemId: undefined,
-    zValue: undefined,
+    zvalue: undefined,
     ufValue: undefined,
-    rValue: undefined,
+    rvalue: undefined,
   };
+  vendorItemOptions.value = [];
   formRef.value?.clearValidate();
   dialogVisible.value = true;
 };
@@ -358,15 +511,11 @@ const deleteSingle = (row: StockFactor) => {
     return;
   }
 
-  ElMessageBox.confirm(
-    `确认删除 "${row.sku}" 吗?`,
-    "删除提示",
-    {
-      confirmButtonText: "确认",
-      cancelButtonText: "取消",
-      type: "warning",
-    }
-  )
+  ElMessageBox.confirm(`确认删除 "${row.sku}" 吗?`, "删除提示", {
+    confirmButtonText: "确认",
+    cancelButtonText: "取消",
+    type: "warning",
+  })
     .then(async () => {
       loading.value = true;
       try {
@@ -402,7 +551,7 @@ const deleteSelected = () => {
       confirmButtonText: "确认",
       cancelButtonText: "取消",
       type: "warning",
-    }
+    },
   )
     .then(async () => {
       loading.value = true;
@@ -461,5 +610,38 @@ onMounted(() => {
   align-items: flex-end;
   margin-top: 16px;
   gap: 12px;
+}
+
+.vendor-item-select {
+  width: 100%;
+}
+
+.sku-query-result {
+  font-size: 12px;
+  margin-top: 4px;
+  line-height: 1.2;
+}
+
+.sku-query-result.success {
+  color: var(--el-color-success);
+}
+
+.sku-query-result.info {
+  color: var(--el-color-info);
+}
+
+.sku-query-result.warning {
+  color: var(--el-color-warning);
+}
+
+.sku-query-result .el-icon {
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.sku-input-group {
+  .el-input-group__append {
+    padding: 0 8px;
+  }
 }
 </style>

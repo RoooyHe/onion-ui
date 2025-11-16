@@ -4,7 +4,9 @@ import request from "@/utils/request";
 
 export function stockFactorPage(
   pageNum: number,
-  pageSize: number
+  pageSize: number,
+  sku?: string,
+  vendorItemId?: number,
 ): Promise<BaseResponse<PageResponse<StockFactor>>> {
   return request({
     url: "/api/v1/stock/factor/page",
@@ -12,12 +14,14 @@ export function stockFactorPage(
     params: {
       page: pageNum - 1,
       size: pageSize,
+      sku,
+      vendorItemId,
     },
   });
 }
 
 export function stockFactorCreate(
-  data: StockFactor
+  data: StockFactor,
 ): Promise<BaseResponse<StockFactor>> {
   return request({
     url: "/api/v1/stock/factor/create",
@@ -27,7 +31,7 @@ export function stockFactorCreate(
 }
 
 export function stockFactorUpdate(
-  data: StockFactor
+  data: StockFactor,
 ): Promise<BaseResponse<StockFactor>> {
   return request({
     url: "/api/v1/stock/factor/update",

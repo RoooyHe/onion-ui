@@ -42,3 +42,12 @@ export function updateCurrentPrice(
     params: { uuid, price },
   });
 }
+
+// 新增：根据 SKU 查询商品列表
+export function getListBySku(sku: string): Promise<BaseResponse<Sku[]>> {
+  return request({
+    url: "/api/v1/base/sku/bySku",
+    method: "get",
+    params: { sku },
+  });
+}

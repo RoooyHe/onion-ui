@@ -4,7 +4,11 @@ import request from "@/utils/request";
 
 export function stockSkuTimePage(
   pageNum: number,
-  pageSize: number
+  pageSize: number,
+  sku?: string,
+  vendorItemId?: number,
+  warehouseType?: string,
+  transportMode?: string,
 ): Promise<BaseResponse<PageResponse<StockSkuTime>>> {
   return request({
     url: "/api/v1/stock/sku-time/page",
@@ -12,12 +16,16 @@ export function stockSkuTimePage(
     params: {
       page: pageNum - 1,
       size: pageSize,
+      sku,
+      vendorItemId,
+      warehouseType,
+      transportMode,
     },
   });
 }
 
 export function stockSkuTimeCreate(
-  data: StockSkuTime
+  data: StockSkuTime,
 ): Promise<BaseResponse<StockSkuTime>> {
   return request({
     url: "/api/v1/stock/sku-time/create",
@@ -27,7 +35,7 @@ export function stockSkuTimeCreate(
 }
 
 export function stockSkuTimeUpdate(
-  data: StockSkuTime
+  data: StockSkuTime,
 ): Promise<BaseResponse<StockSkuTime>> {
   return request({
     url: "/api/v1/stock/sku-time/update",

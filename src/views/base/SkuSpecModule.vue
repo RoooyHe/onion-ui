@@ -3,7 +3,7 @@
     <el-card>
       <template #header>
         <div
-            style="
+          style="
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -14,25 +14,25 @@
             <el-button type="primary" @click="searchData">搜索</el-button>
             <el-button @click="resetSearch">重置</el-button>
             <el-button
-                type="success"
-                @click="openCreateDialog"
-                style="margin-left: 8px"
+              type="success"
+              @click="openCreateDialog"
+              style="margin-left: 8px"
             >
               新增
             </el-button>
             <el-button
-                type="warning"
-                @click="openUpdateDialog"
-                :disabled="selectedRows.length !== 1"
-                style="margin-left: 8px"
+              type="warning"
+              @click="openUpdateDialog"
+              :disabled="selectedRows.length !== 1"
+              style="margin-left: 8px"
             >
               编辑
             </el-button>
             <el-button
-                type="danger"
-                @click="handleDelete"
-                :disabled="selectedRows.length === 0"
-                style="margin-left: 8px"
+              type="danger"
+              @click="handleDelete"
+              :disabled="selectedRows.length === 0"
+              style="margin-left: 8px"
             >
               删除
             </el-button>
@@ -44,66 +44,72 @@
         <el-form :model="searchForm" inline>
           <el-form-item label="选项名称">
             <el-input
-                v-model="searchForm.itemName"
-                placeholder="选项名称"
-                clearable
+              v-model="searchForm.itemName"
+              placeholder="选项名称"
+              clearable
             />
           </el-form-item>
           <el-form-item label="SKU">
-            <el-input
-                v-model="searchForm.sku"
-                placeholder="SKU"
-                clearable
-            />
+            <el-input v-model="searchForm.sku" placeholder="SKU" clearable />
           </el-form-item>
           <el-form-item label="商品名称">
             <el-input
-                v-model="searchForm.productName"
-                placeholder="商品名称"
-                clearable
+              v-model="searchForm.productName"
+              placeholder="商品名称"
+              clearable
             />
           </el-form-item>
           <el-form-item label="供应商名称">
             <el-input
-                v-model="searchForm.vendorName"
-                placeholder="供应商名称"
-                clearable
+              v-model="searchForm.vendorName"
+              placeholder="供应商名称"
+              clearable
             />
           </el-form-item>
           <el-form-item label="类别">
             <el-input
-                v-model="searchForm.category"
-                placeholder="类别"
-                clearable
+              v-model="searchForm.category"
+              placeholder="类别"
+              clearable
             />
           </el-form-item>
         </el-form>
       </div>
 
       <el-table
-          :data="tableData"
-          v-loading="loading"
-          @selection-change="handleSelectionChange"
-          row-key="id"
-          style="width: 100%"
+        :data="tableData"
+        v-loading="loading"
+        @selection-change="handleSelectionChange"
+        row-key="id"
+        style="width: 100%"
       >
-        <el-table-column type="selection" width="55"/>
-        <el-table-column prop="sku" label="SKU" width="120"/>
-        <el-table-column prop="itemName" label="选项名称" width="150" show-overflow-tooltip/>
-        <el-table-column prop="productName" label="商品名称" width="180" show-overflow-tooltip/>
-        <el-table-column prop="vendorName" label="供应商" width="120"/>
-        <el-table-column prop="category" label="类别" width="100"/>
-        <el-table-column prop="saleMethod" label="销售方式" width="100"/>
-        <el-table-column prop="moq" label="MOQ" width="80" align="center"/>
-        <el-table-column prop="lt" label="LT" width="80" align="center"/>
-        <el-table-column prop="port" label="港口" width="100"/>
-        <el-table-column prop="createTime" label="创建时间" width="180"/>
+        <el-table-column type="selection" width="55" />
+        <el-table-column prop="sku" label="SKU" width="120" />
+        <el-table-column
+          prop="itemName"
+          label="选项名称"
+          width="150"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="productName"
+          label="商品名称"
+          width="180"
+          show-overflow-tooltip
+        />
+        <el-table-column prop="vendorName" label="供应商" width="120" />
+        <el-table-column prop="category" label="类别" width="100" />
+        <el-table-column prop="saleMethod" label="销售方式" width="100" />
+        <el-table-column prop="moq" label="MOQ" width="80" align="center" />
+        <el-table-column prop="lt" label="LT" width="80" align="center" />
+        <el-table-column prop="port" label="港口" width="100" />
+        <el-table-column prop="createTime" label="创建时间" width="180" />
         <el-table-column label="操作" width="100" fixed="right">
           <template #default="scope">
             <el-button
-                type="primary"
-                size="small"
-                @click="handleRowEdit(scope.row)"
+              type="primary"
+              size="small"
+              @click="handleRowEdit(scope.row)"
             >
               编辑
             </el-button>
@@ -112,7 +118,7 @@
       </el-table>
 
       <div
-          style="
+        style="
           margin-top: 12px;
           display: flex;
           justify-content: space-between;
@@ -121,43 +127,103 @@
       >
         <div>已选择 {{ selectedRows.length }} 条</div>
         <el-pagination
-            v-model:current-page="pagination.pageNum"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
+          v-model:current-page="pagination.pageNum"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
         />
       </div>
     </el-card>
 
     <!-- 新增/编辑对话框 -->
     <el-dialog
-        v-model="dialogVisible"
-        :title="isEditMode ? '编辑SKU规格' : '新增SKU规格'"
-        width="800px"
-        @close="resetForm"
+      v-model="dialogVisible"
+      :title="isEditMode ? '编辑SKU规格' : '新增SKU规格'"
+      width="800px"
+      @close="resetForm"
     >
+      <!-- 使用说明 -->
+      <el-alert
+        v-if="!isEditMode"
+        title="使用说明"
+        type="info"
+        :closable="false"
+        style="margin-bottom: 16px"
+      >
+        <template #default>
+          <ol style="margin: 0; padding-left: 20px; line-height: 1.6">
+            <li>首先输入 <strong>SKU</strong>，然后点击"查询"按钮或按回车键</li>
+            <li>系统会自动查询该 SKU 对应的所有商品信息</li>
+            <li>
+              如果找到多个商品，请从下拉列表中选择对应的
+              <strong>VendorItemId</strong>
+            </li>
+            <li>选择后系统会自动填充相关商品信息，您可以继续完善其他字段</li>
+          </ol>
+        </template>
+      </el-alert>
+
       <el-form
-          ref="formRef"
-          :model="formData"
-          label-width="120px"
-          :rules="rules"
+        ref="formRef"
+        :model="formData"
+        label-width="120px"
+        :rules="rules"
       >
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="选项ID" prop="vendorItemId">
-              <el-input-number
-                  v-model="formData.vendorItemId"
-                  :min="0"
-                  style="width: 100%"
-              />
+              <el-select
+                v-model="formData.vendorItemId"
+                placeholder="请先输入SKU查询"
+                class="vendor-item-select"
+                :loading="loadingVendorItems"
+                @change="handleVendorItemChange"
+                clearable
+                :disabled="vendorItemOptions.length === 0"
+              >
+                <el-option
+                  v-for="item in vendorItemOptions"
+                  :key="item.vendorItemId"
+                  :label="`${item.vendorItemId} - ${item.itemName}`"
+                  :value="item.vendorItemId"
+                />
+              </el-select>
+              <div
+                v-if="vendorItemOptions.length > 1"
+                class="sku-query-result info"
+              >
+                <el-icon><InfoFilled /></el-icon>
+                找到 {{ vendorItemOptions.length }} 个匹配商品，请选择其中一个
+              </div>
+              <div
+                v-else-if="vendorItemOptions.length === 1"
+                class="sku-query-result success"
+              >
+                <el-icon><SuccessFilled /></el-icon>
+                已自动选择唯一匹配商品
+              </div>
+              <div
+                v-else-if="
+                  formData.sku &&
+                  vendorItemOptions.length === 0 &&
+                  !loadingVendorItems
+                "
+                class="sku-query-result warning"
+              >
+                <el-icon><WarningFilled /></el-icon>
+                未找到匹配的商品，请检查SKU是否正确
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="选项名称" prop="itemName">
-              <el-input v-model="formData.itemName" placeholder="请输入选项名称"/>
+              <el-input
+                v-model="formData.itemName"
+                placeholder="请输入选项名称"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -166,15 +232,18 @@
           <el-col :span="12">
             <el-form-item label="商品ID" prop="sellerProductId">
               <el-input-number
-                  v-model="formData.sellerProductId"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.sellerProductId"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="商品名称" prop="productName">
-              <el-input v-model="formData.productName" placeholder="请输入商品名称"/>
+              <el-input
+                v-model="formData.productName"
+                placeholder="请输入商品名称"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -182,12 +251,32 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="SKU" prop="sku">
-              <el-input v-model="formData.sku" placeholder="请输入SKU"/>
+              <el-input
+                v-model="formData.sku"
+                placeholder="请输入SKU"
+                class="sku-input-group"
+                @blur="handleSkuChange"
+                @keyup.enter="handleSkuChange"
+              >
+                <template #append>
+                  <el-button
+                    @click="handleSkuChange"
+                    :loading="loadingVendorItems"
+                    :icon="Search"
+                    type="primary"
+                  >
+                    查询
+                  </el-button>
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="销售方式" prop="saleMethod">
-              <el-input v-model="formData.saleMethod" placeholder="请输入销售方式"/>
+              <el-input
+                v-model="formData.saleMethod"
+                placeholder="请输入销售方式"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -196,18 +285,18 @@
           <el-col :span="12">
             <el-form-item label="销售量" prop="salesMount">
               <el-input-number
-                  v-model="formData.salesMount"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.salesMount"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="销售预估" prop="salesEstimate">
               <el-input-number
-                  v-model="formData.salesEstimate"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.salesEstimate"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
@@ -216,12 +305,15 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="类别" prop="category">
-              <el-input v-model="formData.category" placeholder="请输入类别"/>
+              <el-input v-model="formData.category" placeholder="请输入类别" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="供应商名称" prop="vendorName">
-              <el-input v-model="formData.vendorName" placeholder="请输入供应商名称"/>
+              <el-input
+                v-model="formData.vendorName"
+                placeholder="请输入供应商名称"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -232,30 +324,30 @@
           <el-col :span="8">
             <el-form-item label="长" prop="productLength">
               <el-input-number
-                  v-model="formData.productLength"
-                  :precision="2"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.productLength"
+                :precision="2"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="宽" prop="productHeight">
               <el-input-number
-                  v-model="formData.productHeight"
-                  :precision="2"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.productHeight"
+                :precision="2"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="重量" prop="productWeight">
               <el-input-number
-                  v-model="formData.productWeight"
-                  :precision="2"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.productWeight"
+                :precision="2"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
@@ -264,12 +356,15 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="产品CBM" prop="productCbm">
-              <el-input v-model="formData.productCbm" placeholder="请输入产品CBM"/>
+              <el-input
+                v-model="formData.productCbm"
+                placeholder="请输入产品CBM"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="外洋" prop="outLand">
-              <el-input v-model="formData.outLand" placeholder="请输入外洋"/>
+              <el-input v-model="formData.outLand" placeholder="请输入外洋" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -280,15 +375,15 @@
           <el-col :span="12">
             <el-form-item label="箱数" prop="boxPcs">
               <el-input-number
-                  v-model="formData.boxPcs"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.boxPcs"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="盒子CBM" prop="boxCbm">
-              <el-input v-model="formData.boxCbm" placeholder="请输入盒子CBM"/>
+              <el-input v-model="formData.boxCbm" placeholder="请输入盒子CBM" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -297,30 +392,30 @@
           <el-col :span="8">
             <el-form-item label="盒长" prop="boxLength">
               <el-input-number
-                  v-model="formData.boxLength"
-                  :precision="2"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.boxLength"
+                :precision="2"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="盒宽" prop="boxHeight">
               <el-input-number
-                  v-model="formData.boxHeight"
-                  :precision="2"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.boxHeight"
+                :precision="2"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="盒重" prop="boxWeight">
               <el-input-number
-                  v-model="formData.boxWeight"
-                  :precision="2"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.boxWeight"
+                :precision="2"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
@@ -331,15 +426,15 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="港口" prop="port">
-              <el-input v-model="formData.port" placeholder="请输入港口"/>
+              <el-input v-model="formData.port" placeholder="请输入港口" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="MOQ" prop="moq">
               <el-input-number
-                  v-model="formData.moq"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.moq"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
@@ -349,9 +444,9 @@
           <el-col :span="12">
             <el-form-item label="LT" prop="lt">
               <el-input-number
-                  v-model="formData.lt"
-                  :min="0"
-                  style="width: 100%"
+                v-model="formData.lt"
+                :min="0"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
@@ -367,11 +462,24 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref} from "vue";
-import type {FormInstance} from "element-plus";
-import {ElMessage, ElMessageBox} from "element-plus";
-import {skuSpecCreate, skuSpecDelete, skuSpecPage, skuSpecUpdate,} from "@/api/base/skuSpec";
-import type {SkuSpec, SkuSpecSearchParams} from "@/types/base/skuSpec";
+import { onMounted, ref } from "vue";
+import type { FormInstance } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
+import {
+  Search,
+  InfoFilled,
+  SuccessFilled,
+  WarningFilled,
+} from "@element-plus/icons-vue";
+import {
+  skuSpecCreate,
+  skuSpecDelete,
+  skuSpecPage,
+  skuSpecUpdate,
+} from "@/api/base/skuSpec";
+import { getListBySku } from "@/api/base/sku";
+import type { SkuSpec, SkuSpecSearchParams } from "@/types/base/skuSpec";
+import type { Sku } from "@/types/base/sku";
 
 const formRef = ref<FormInstance>();
 
@@ -411,8 +519,8 @@ const formData = ref<SkuSpec>({
 });
 
 const rules = {
-  sku: [{required: true, message: "请输入SKU", trigger: "blur"}],
-  itemName: [{required: true, message: "请输入选项名称", trigger: "blur"}],
+  sku: [{ required: true, message: "请输入SKU", trigger: "blur" }],
+  itemName: [{ required: true, message: "请输入选项名称", trigger: "blur" }],
 };
 
 const tableData = ref<SkuSpec[]>([]);
@@ -420,6 +528,8 @@ const loading = ref(false);
 const selectedRows = ref<SkuSpec[]>([]);
 const dialogVisible = ref(false);
 const isEditMode = ref(false);
+const vendorItemOptions = ref<Sku[]>([]);
+const loadingVendorItems = ref(false);
 
 const pagination = ref({
   pageNum: 1,
@@ -431,23 +541,26 @@ const searchData = async () => {
   loading.value = true;
   try {
     const params = {
-      page: pagination.value.pageNum - 1,
-      size: pagination.value.pageSize,
-      ...(searchForm.value.itemName ? {itemName: searchForm.value.itemName} : {}),
-      ...(searchForm.value.sku ? {sku: searchForm.value.sku} : {}),
+      pageNum: pagination.value.pageNum - 1,
+      pageSize: pagination.value.pageSize,
+      sortBy: "createTime",
+      order: "desc",
+      ...(searchForm.value.itemName
+        ? { itemName: searchForm.value.itemName }
+        : {}),
+      ...(searchForm.value.sku ? { sku: searchForm.value.sku } : {}),
       ...(searchForm.value.productName
-          ? {productName: searchForm.value.productName}
-          : {}),
+        ? { productName: searchForm.value.productName }
+        : {}),
       ...(searchForm.value.vendorName
-          ? {vendorName: searchForm.value.vendorName}
-          : {}),
-      ...(searchForm.value.category ? {category: searchForm.value.category} : {}),
+        ? { vendorName: searchForm.value.vendorName }
+        : {}),
+      ...(searchForm.value.category
+        ? { category: searchForm.value.category }
+        : {}),
     };
 
-    const res = await skuSpecPage(
-        pagination.value.pageNum - 1,
-        pagination.value.pageSize
-    );
+    const res = await skuSpecPage(params);
     if (res && res.data) {
       tableData.value = res.data.content || [];
       pagination.value.total = res.data.totalElements || 0;
@@ -462,6 +575,78 @@ const searchData = async () => {
     pagination.value.total = 0;
   } finally {
     loading.value = false;
+  }
+};
+
+// SKU 输入变化时查询 VendorItemId 选项
+const handleSkuChange = async () => {
+  const sku = formData.value.sku;
+  if (!sku || sku.trim() === "") {
+    vendorItemOptions.value = [];
+    formData.value.vendorItemId = undefined;
+    return;
+  }
+
+  loadingVendorItems.value = true;
+  try {
+    const res = await getListBySku(sku.trim());
+    if (res && res.data && res.data.length > 0) {
+      vendorItemOptions.value = res.data;
+      // 如果只有一个选项，自动选中
+      if (res.data.length === 1) {
+        const item = res.data[0];
+        formData.value.vendorItemId = item.vendorItemId;
+        // 同时填充相关信息
+        if (item.itemName) formData.value.itemName = item.itemName;
+        if (item.sellerProductId)
+          formData.value.sellerProductId = item.sellerProductId;
+        if (item.sellerProductName)
+          formData.value.productName = item.sellerProductName;
+
+        ElMessage.success("已自动填充商品信息");
+      } else {
+        // 多个选项时清空 vendorItemId，让用户选择
+        formData.value.vendorItemId = undefined;
+        ElMessage.info(`找到 ${res.data.length} 个匹配商品，请选择其中一个`);
+      }
+    } else {
+      vendorItemOptions.value = [];
+      formData.value.vendorItemId = undefined;
+      ElMessage.warning(`SKU "${sku}" 未找到对应的商品信息`);
+    }
+  } catch (err) {
+    console.error("查询SKU对应商品失败", err);
+    ElMessage.error("查询SKU对应商品失败，请检查网络连接或联系管理员");
+    vendorItemOptions.value = [];
+    formData.value.vendorItemId = undefined;
+  } finally {
+    loadingVendorItems.value = false;
+  }
+};
+
+// VendorItemId 选择变化时填充相关信息
+const handleVendorItemChange = () => {
+  const selectedVendorItemId = formData.value.vendorItemId;
+  if (selectedVendorItemId) {
+    const selectedItem = vendorItemOptions.value.find(
+      (item) => item.vendorItemId === selectedVendorItemId,
+    );
+    if (selectedItem) {
+      // 只在字段为空时才自动填充，避免覆盖用户手动输入的内容
+      if (!formData.value.itemName && selectedItem.itemName) {
+        formData.value.itemName = selectedItem.itemName;
+      }
+      if (!formData.value.sellerProductId && selectedItem.sellerProductId) {
+        formData.value.sellerProductId = selectedItem.sellerProductId;
+      }
+      if (!formData.value.productName && selectedItem.sellerProductName) {
+        formData.value.productName = selectedItem.sellerProductName;
+      }
+      ElMessage.success("已选择商品并填充相关信息");
+    }
+  } else {
+    // 清空选择时的处理
+    ElMessage.info("已清空商品选择");
   }
 };
 
@@ -504,13 +689,13 @@ const openUpdateDialog = () => {
     return;
   }
   isEditMode.value = true;
-  formData.value = {...selectedRows.value[0]};
+  formData.value = { ...selectedRows.value[0] };
   dialogVisible.value = true;
 };
 
 const handleRowEdit = (row: SkuSpec) => {
   isEditMode.value = true;
-  formData.value = {...row};
+  formData.value = { ...row };
   dialogVisible.value = true;
 };
 
@@ -553,35 +738,35 @@ const handleDelete = () => {
   }
 
   ElMessageBox.confirm(
-      `确定删除选中的 ${selectedRows.value.length} 条数据吗?`,
-      "警告",
-      {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning",
-      }
+    `确定删除选中的 ${selectedRows.value.length} 条数据吗?`,
+    "警告",
+    {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning",
+    },
   )
-      .then(async () => {
-        loading.value = true;
-        try {
-          for (const row of selectedRows.value) {
-            if (row.id) {
-              await skuSpecDelete(row.id);
-            }
+    .then(async () => {
+      loading.value = true;
+      try {
+        for (const row of selectedRows.value) {
+          if (row.id) {
+            await skuSpecDelete(row.id);
           }
-          ElMessage.success("删除成功");
-          selectedRows.value = [];
-          searchData();
-        } catch (err) {
-          console.error("删除失败", err);
-          ElMessage.error("删除失败");
-        } finally {
-          loading.value = false;
         }
-      })
-      .catch(() => {
-        ElMessage.info("已取消删除");
-      });
+        ElMessage.success("删除成功");
+        selectedRows.value = [];
+        searchData();
+      } catch (err) {
+        console.error("删除失败", err);
+        ElMessage.error("删除失败");
+      } finally {
+        loading.value = false;
+      }
+    })
+    .catch(() => {
+      ElMessage.info("已取消删除");
+    });
 };
 
 const resetForm = () => {
@@ -611,7 +796,11 @@ const resetForm = () => {
     productCbm: "",
     boxCbm: "",
   };
-  formRef.value?.clearValidate();
+  vendorItemOptions.value = [];
+  isEditMode.value = false;
+  if (formRef.value) {
+    formRef.value.clearValidate();
+  }
 };
 
 onMounted(() => {
@@ -634,5 +823,40 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.vendor-item-select {
+  .el-select {
+    width: 100%;
+  }
+}
+
+.sku-query-result {
+  font-size: 12px;
+  margin-top: 4px;
+  line-height: 1.2;
+}
+
+.sku-query-result.success {
+  color: var(--el-color-success);
+}
+
+.sku-query-result.info {
+  color: var(--el-color-info);
+}
+
+.sku-query-result.warning {
+  color: var(--el-color-warning);
+}
+
+.sku-query-result .el-icon {
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.sku-input-group {
+  .el-input-group__append {
+    padding: 0 8px;
+  }
 }
 </style>

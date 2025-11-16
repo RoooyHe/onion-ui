@@ -2,9 +2,9 @@ export interface StockFactor {
   id?: string;
   sku?: string;
   vendorItemId?: number;
-  zValue?: number;
+  zvalue?: number;
   ufValue?: number;
-  rValue?: number;
+  rvalue?: number;
   createTime?: string;
   updateTime?: string;
 }
