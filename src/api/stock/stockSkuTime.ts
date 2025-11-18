@@ -1,14 +1,39 @@
 import type { BaseResponse, PageParams, PageResponse } from "@/types/global";
-import type { StockSkuTime } from "@/types/stock/stockSkuTime";
+import type { StockSkuTime, StockSkuTimeQueryParams } from "@/types/stock/stockSkuTime";
 import request from "@/utils/request";
+
+// Request interfaces to match backend
+interface CreateStockSkuTimeRequest {
+  sku: string;
+  vendorItemId: number;
+  productTime?: number;
+  consolidationTime?: number;
+  freightTime?: number;
+  clearanceTime?: number;
+  warehousingTime?: number;
+  launchTime?: number;
+  leadTime?: number;
+  warehouseType?: string;
+  chargePerson?: string;
+  chargePersonTel?: string;
+  transportMode?: string;
+}
+
+interface UpdateStockSkuTimeRequest extends CreateStockSkuTimeRequest {
+  id: string;
+}
+
+interface PageStockSkuTimeRequest {
+  sku?: string;
+  vendorItemId?: number;
+  warehouseType?: string;
+  transportMode?: string;
+}
 
 export function stockSkuTimePage(
   pageNum: number,
   pageSize: number,
-  sku?: string,
-  vendorItemId?: number,
-  warehouseType?: string,
-  transportMode?: string,
+  params: StockSkuTimeQueryParams,
 ): Promise<BaseResponse<PageResponse<StockSkuTime>>> {
   return request({
     url: "/api/v1/stock/sku-time/page",
@@ -16,16 +41,17 @@ export function stockSkuTimePage(
     params: {
       page: pageNum - 1,
       size: pageSize,
-      sku,
-      vendorItemId,
-      warehouseType,
-      transportMode,
+      // Pass individual parameters directly
+      sku: params.sku,
+      vendorItemId: params.vendorItemId,
+      warehouseType: params.warehouseType,
+      transportMode: params.transportMode,
     },
   });
 }
 
 export function stockSkuTimeCreate(
-  data: StockSkuTime,
+  data: CreateStockSkuTimeRequest,
 ): Promise<BaseResponse<StockSkuTime>> {
   return request({
     url: "/api/v1/stock/sku-time/create",
@@ -35,7 +61,7 @@ export function stockSkuTimeCreate(
 }
 
 export function stockSkuTimeUpdate(
-  data: StockSkuTime,
+  data: UpdateStockSkuTimeRequest,
 ): Promise<BaseResponse<StockSkuTime>> {
   return request({
     url: "/api/v1/stock/sku-time/update",
@@ -48,5 +74,21 @@ export function stockSkuTimeDelete(id: string): Promise<BaseResponse<boolean>> {
   return request({
     url: `/api/v1/stock/sku-time/delete/${id}`,
     method: "delete",
+  });
+}
+
+export function stockSkuTimeExport(
+  params: StockSkuTimeQueryParams,
+): Promise<Blob> {
+  return request({
+    url: "/api/v1/stock/sku-time/export",
+    method: "get",
+    params: {
+      sku: params.sku,
+      vendorItemId: params.vendorItemId,
+      warehouseType: params.warehouseType,
+      transportMode: params.transportMode,
+    },
+    responseType: "blob",
   });
 }

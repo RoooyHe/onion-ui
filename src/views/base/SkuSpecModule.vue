@@ -36,6 +36,13 @@
             >
               删除
             </el-button>
+            <el-button
+              type="info"
+              @click="exportData"
+              style="margin-left: 8px"
+            >
+              导出
+            </el-button>
           </div>
         </div>
       </template>
@@ -476,6 +483,7 @@ import {
   skuSpecDelete,
   skuSpecPage,
   skuSpecUpdate,
+  skuSpecExport,
 } from "@/api/base/skuSpec";
 import { getListBySku } from "@/api/base/sku";
 import type { SkuSpec, SkuSpecSearchParams } from "@/types/base/skuSpec";
@@ -800,6 +808,27 @@ const resetForm = () => {
   isEditMode.value = false;
   if (formRef.value) {
     formRef.value.clearValidate();
+  }
+};
+
+const exportData = async () => {
+  try {
+    const blob = await skuSpecExport();
+    
+    // Create download link
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `SKU规格数据_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+    
+    ElMessage.success("导出成功");
+  } catch (error) {
+    console.error("导出失败", error);
+    ElMessage.error("导出失败");
   }
 };
 

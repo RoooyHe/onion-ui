@@ -2,6 +2,24 @@ import type { BaseResponse, PageParams, PageResponse } from "@/types/global";
 import type { StockFactor } from "@/types/stock/stockFactor";
 import request from "@/utils/request";
 
+// Request interfaces to match backend
+interface CreateStockFactorRequest {
+  sku: string;
+  vendorItemId: number;
+  zValue?: number;
+  ufValue?: number;
+  rValue?: number;
+}
+
+interface UpdateStockFactorRequest extends CreateStockFactorRequest {
+  id: string;
+}
+
+interface PageStockFactorRequest {
+  sku?: string;
+  vendorItemId?: number;
+}
+
 export function stockFactorPage(
   pageNum: number,
   pageSize: number,
@@ -21,7 +39,7 @@ export function stockFactorPage(
 }
 
 export function stockFactorCreate(
-  data: StockFactor,
+  data: CreateStockFactorRequest,
 ): Promise<BaseResponse<StockFactor>> {
   return request({
     url: "/api/v1/stock/factor/create",
@@ -31,7 +49,7 @@ export function stockFactorCreate(
 }
 
 export function stockFactorUpdate(
-  data: StockFactor,
+  data: UpdateStockFactorRequest,
 ): Promise<BaseResponse<StockFactor>> {
   return request({
     url: "/api/v1/stock/factor/update",
@@ -44,5 +62,20 @@ export function stockFactorDelete(id: string): Promise<BaseResponse<boolean>> {
   return request({
     url: `/api/v1/stock/factor/delete/${id}`,
     method: "delete",
+  });
+}
+
+export function stockFactorExport(
+  sku?: string,
+  vendorItemId?: number,
+): Promise<Blob> {
+  return request({
+    url: "/api/v1/stock/factor/export",
+    method: "get",
+    params: {
+      sku,
+      vendorItemId,
+    },
+    responseType: "blob",
   });
 }

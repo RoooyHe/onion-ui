@@ -32,3 +32,11 @@ export function skuSpecDelete(id: string): Promise<BaseResponse<boolean>> {
         method: 'delete'
     })
 }
+
+export function skuSpecExport(): Promise<Blob> {
+    return request({
+        url: "/api/v1/base/sku-spec/export",
+        method: 'get',
+        responseType: 'blob'
+    })
+}

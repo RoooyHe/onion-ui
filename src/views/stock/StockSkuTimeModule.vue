@@ -30,6 +30,13 @@
             >
               删除
             </el-button>
+            <el-button
+              type="info"
+              @click="exportData"
+              style="margin-left: 8px"
+            >
+              导出
+            </el-button>
           </div>
         </div>
       </template>
@@ -521,6 +528,7 @@ import {
   stockSkuTimeDelete,
   stockSkuTimePage,
   stockSkuTimeUpdate,
+  stockSkuTimeExport,
 } from "@/api/stock/stockSkuTime";
 import { getListBySku } from "@/api/base/sku";
 import type {
@@ -633,10 +641,7 @@ const searchData = async () => {
     const res = await stockSkuTimePage(
       pagination.value.pageNum,
       pagination.value.pageSize,
-      searchForm.value.sku || undefined,
-      searchForm.value.vendorItemId || undefined,
-      searchForm.value.warehouseType || undefined,
-      searchForm.value.transportMode || undefined,
+      searchForm.value,
     );
 
     if (res && res.data) {
@@ -760,14 +765,49 @@ const submitForm = async () => {
     loading.value = true;
     try {
       if (isCreateMode.value) {
-        const res = await stockSkuTimeCreate(formData.value);
+        // Prepare create request data
+        const createData = {
+          sku: formData.value.sku!,
+          vendorItemId: formData.value.vendorItemId!,
+          productTime: formData.value.productTime,
+          consolidationTime: formData.value.consolidationTime,
+          freightTime: formData.value.freightTime,
+          clearanceTime: formData.value.clearanceTime,
+          warehousingTime: formData.value.warehousingTime,
+          launchTime: formData.value.launchTime,
+          leadTime: formData.value.leadTime,
+          warehouseType: formData.value.warehouseType,
+          chargePerson: formData.value.chargePerson,
+          chargePersonTel: formData.value.chargePersonTel?.toString(),
+          transportMode: formData.value.transportMode,
+        };
+        
+        const res = await stockSkuTimeCreate(createData);
         if (res) {
           ElMessage.success("新增成功");
           dialogVisible.value = false;
           searchData();
         }
       } else {
-        const res = await stockSkuTimeUpdate(formData.value);
+        // Prepare update request data
+        const updateData = {
+          id: formData.value.id!,
+          sku: formData.value.sku!,
+          vendorItemId: formData.value.vendorItemId!,
+          productTime: formData.value.productTime,
+          consolidationTime: formData.value.consolidationTime,
+          freightTime: formData.value.freightTime,
+          clearanceTime: formData.value.clearanceTime,
+          warehousingTime: formData.value.warehousingTime,
+          launchTime: formData.value.launchTime,
+          leadTime: formData.value.leadTime,
+          warehouseType: formData.value.warehouseType,
+          chargePerson: formData.value.chargePerson,
+          chargePersonTel: formData.value.chargePersonTel?.toString(),
+          transportMode: formData.value.transportMode,
+        };
+        
+        const res = await stockSkuTimeUpdate(updateData);
         if (res) {
           ElMessage.success("编辑成功");
           dialogVisible.value = false;
@@ -869,6 +909,27 @@ const resetForm = () => {
     transportMode: "",
   };
   formRef.value?.clearValidate();
+};
+
+const exportData = async () => {
+  try {
+    const blob = await stockSkuTimeExport(searchForm.value);
+    
+    // Create download link
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `SKU时间数据_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+    
+    ElMessage.success("导出成功");
+  } catch (error) {
+    console.error("导出失败", error);
+    ElMessage.error("导出失败");
+  }
 };
 
 onMounted(() => {

@@ -30,6 +30,13 @@
             >
               删除
             </el-button>
+            <el-button
+              type="info"
+              @click="exportData"
+              style="margin-left: 8px"
+            >
+              导出
+            </el-button>
           </div>
         </div>
       </template>
@@ -79,8 +86,8 @@
         <el-table-column prop="zValue" label="Z值" width="120" align="right">
           <template #default="scope">
             {{
-              scope.row.zvalue != null
-                ? Number(scope.row.zvalue).toFixed(4)
+              scope.row.zValue != null
+                ? Number(scope.row.zValue).toFixed(4)
                 : "-"
             }}
           </template>
@@ -96,7 +103,7 @@
         </el-table-column>
         <el-table-column prop="rValue" label="R值" width="120" align="right">
           <template #default="scope">
-            {{ scope.row.rvalue != null ? Number(scope.row.rvalue) : "-" }}
+            {{ scope.row.rValue != null ? Number(scope.row.rValue) : "-" }}
           </template>
         </el-table-column>
         <el-table-column
@@ -251,7 +258,7 @@
 
         <el-form-item label="Z值" prop="zValue">
           <el-input-number
-            v-model="formData.zvalue"
+            v-model="formData.zValue"
             :precision="4"
             :step="0.0001"
             placeholder="请输入Z值"
@@ -271,7 +278,7 @@
 
         <el-form-item label="R值" prop="rValue">
           <el-input-number
-            v-model="formData.rvalue"
+            v-model="formData.rValue"
             :step="1"
             placeholder="请输入R值"
             style="width: 100%"
@@ -302,6 +309,7 @@ import {
   stockFactorCreate,
   stockFactorUpdate,
   stockFactorDelete,
+  stockFactorExport,
 } from "@/api/stock/stockFactor";
 import { getListBySku } from "@/api/base/sku";
 import type {
@@ -317,17 +325,28 @@ const searchForm = ref<StockFactorQueryParams>({
   vendorItemId: undefined,
 });
 
-const formData = ref<StockFactor>({
+// Updated form data interface to match backend
+interface StockFactorFormData {
+  id?: string;
+  sku: string;
+  vendorItemId?: number;
+  zValue?: number;
+  ufValue?: number;
+  rValue?: number;
+}
+
+const formData = ref<StockFactorFormData>({
   id: undefined,
   sku: "",
   vendorItemId: undefined,
-  zvalue: undefined,
+  zValue: undefined,
   ufValue: undefined,
-  rvalue: undefined,
+  rValue: undefined,
 });
 
 const formRules = {
   sku: [{ required: true, message: "请输入SKU", trigger: "blur" }],
+  vendorItemId: [{ required: true, message: "请选择选项ID", trigger: "blur" }],
 };
 
 const tableData = ref<StockFactor[]>([]);
@@ -450,9 +469,9 @@ const openCreateDialog = () => {
     id: undefined,
     sku: "",
     vendorItemId: undefined,
-    zvalue: undefined,
+    zValue: undefined,
     ufValue: undefined,
-    rvalue: undefined,
+    rValue: undefined,
   };
   vendorItemOptions.value = [];
   formRef.value?.clearValidate();
@@ -462,9 +481,24 @@ const openCreateDialog = () => {
 const openUpdateDialog = (row?: StockFactor) => {
   isCreateMode.value = false;
   if (row) {
-    formData.value = { ...row };
+    formData.value = { 
+      id: row.id,
+      sku: row.sku || "",
+      vendorItemId: row.vendorItemId,
+      zValue: row.zValue,
+      ufValue: row.ufValue,
+      rValue: row.rValue
+    };
   } else if (selectedRows.value.length === 1) {
-    formData.value = { ...selectedRows.value[0] };
+    const selectedRow = selectedRows.value[0];
+    formData.value = { 
+      id: selectedRow.id,
+      sku: selectedRow.sku || "",
+      vendorItemId: selectedRow.vendorItemId,
+      zValue: selectedRow.zValue,
+      ufValue: selectedRow.ufValue,
+      rValue: selectedRow.rValue
+    };
   } else {
     ElMessage.warning("请选择一条记录进行编辑");
     return;
@@ -481,15 +515,33 @@ const submitForm = async () => {
 
     loading.value = true;
     try {
+      // Prepare data according to backend requirements
       if (isCreateMode.value) {
-        const res = await stockFactorCreate(formData.value);
+        const createData = {
+          sku: formData.value.sku,
+          vendorItemId: formData.value.vendorItemId!,
+          zValue: formData.value.zValue,
+          ufValue: formData.value.ufValue,
+          rValue: formData.value.rValue
+        };
+        
+        const res = await stockFactorCreate(createData);
         if (res) {
           ElMessage.success("新增成功");
           dialogVisible.value = false;
           searchData();
         }
       } else {
-        const res = await stockFactorUpdate(formData.value);
+        const updateData = {
+          id: formData.value.id!,
+          sku: formData.value.sku,
+          vendorItemId: formData.value.vendorItemId!,
+          zValue: formData.value.zValue,
+          ufValue: formData.value.ufValue,
+          rValue: formData.value.rValue
+        };
+        
+        const res = await stockFactorUpdate(updateData);
         if (res) {
           ElMessage.success("编辑成功");
           dialogVisible.value = false;
@@ -573,6 +625,30 @@ const deleteSelected = () => {
     .catch(() => {
       ElMessage.info("已取消删除");
     });
+};
+
+const exportData = async () => {
+  try {
+    const blob = await stockFactorExport(
+      searchForm.value.sku || undefined,
+      searchForm.value.vendorItemId || undefined
+    );
+    
+    // Create download link
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `库存因子数据_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+    
+    ElMessage.success("导出成功");
+  } catch (error) {
+    console.error("导出失败", error);
+    ElMessage.error("导出失败");
+  }
 };
 
 onMounted(() => {
