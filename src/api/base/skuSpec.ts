@@ -40,3 +40,24 @@ export function skuSpecExport(): Promise<Blob> {
         responseType: 'blob'
     })
 }
+
+export function skuSpecExportTemplate(): Promise<Blob> {
+    return request({
+        url: "/api/v1/base/sku-spec/exportTemplate",
+        method: 'get',
+        responseType: 'blob'
+    })
+}
+
+export function skuSpecImport(file: File): Promise<BaseResponse<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return request({
+        url: "/api/v1/base/sku-spec/import",
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+}

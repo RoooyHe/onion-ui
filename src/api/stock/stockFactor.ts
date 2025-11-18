@@ -6,9 +6,9 @@ import request from "@/utils/request";
 interface CreateStockFactorRequest {
   sku: string;
   vendorItemId: number;
-  zValue?: number;
+  zzValue?: number;
   ufValue?: number;
-  rValue?: number;
+  rrValue?: number;
 }
 
 interface UpdateStockFactorRequest extends CreateStockFactorRequest {
@@ -77,5 +77,26 @@ export function stockFactorExport(
       vendorItemId,
     },
     responseType: "blob",
+  });
+}
+
+export function stockFactorExportTemplate(): Promise<Blob> {
+  return request({
+    url: "/api/v1/stock/factor/exportTemplate",
+    method: "get",
+    responseType: "blob",
+  });
+}
+
+export function stockFactorImport(file: File): Promise<BaseResponse<any>> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return request({
+    url: "/api/v1/stock/factor/import",
+    method: "post",
+    data: formData,
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
   });
 }

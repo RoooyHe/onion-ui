@@ -37,6 +37,20 @@
             >
               导出
             </el-button>
+            <el-button
+              type="primary"
+              @click="exportTemplate"
+              style="margin-left: 8px"
+            >
+              导出模板
+            </el-button>
+            <el-button
+              type="success"
+              @click="openImportDialog"
+              style="margin-left: 8px"
+            >
+              导入
+            </el-button>
           </div>
         </div>
       </template>
@@ -509,33 +523,75 @@
         <el-button type="primary" @click="submitForm">确认</el-button>
       </template>
     </el-dialog>
+
+    <!-- 导入对话框 -->
+    <el-dialog
+      v-model="importDialogVisible"
+      title="导入SKU时间数据"
+      width="600px"
+      @close="importFile = null"
+    >
+      <el-alert
+        title="导入说明"
+        type="info"
+        :closable="false"
+        style="margin-bottom: 16px"
+      >
+        <template #default>
+          <ol style="margin: 0; padding-left: 20px; line-height: 1.6">
+            <li>请先下载导入模板，按照模板格式填写数据</li>
+            <li>必填字段：<strong>SKU、选项ID</strong></li>
+            <li>支持 .xlsx 和 .xls 格式的 Excel 文件</li>
+          </ol>
+        </template>
+      </el-alert>
+
+      <el-upload
+        :auto-upload="false"
+        :on-change="handleFileChange"
+        :file-list="[]"
+        accept=".xlsx,.xls"
+        :limit="1"
+        drag
+      >
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">
+          将文件拖到此处，或<em>点击上传</em>
+        </div>
+        <template #tip>
+          <div class="el-upload__tip">
+            只能上传 Excel 文件，且不超过 10MB
+          </div>
+        </template>
+      </el-upload>
+
+      <template #footer>
+        <el-button @click="importDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleImport" :loading="importLoading">
+          确认导入
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed, watch } from "vue";
-import type { FormInstance } from "element-plus";
-import { ElMessage, ElMessageBox } from "element-plus";
-import {
-  Timer,
-  Search,
-  InfoFilled,
-  SuccessFilled,
-  WarningFilled,
-} from "@element-plus/icons-vue";
+import {computed, onMounted, ref, watch} from "vue";
+import type {FormInstance} from "element-plus";
+import {ElMessage, ElMessageBox} from "element-plus";
+import {InfoFilled, Search, SuccessFilled, Timer, UploadFilled, WarningFilled,} from "@element-plus/icons-vue";
 import {
   stockSkuTimeCreate,
   stockSkuTimeDelete,
+  stockSkuTimeExport,
+  stockSkuTimeExportTemplate,
+  stockSkuTimeImport,
   stockSkuTimePage,
   stockSkuTimeUpdate,
-  stockSkuTimeExport,
 } from "@/api/stock/stockSkuTime";
-import { getListBySku } from "@/api/base/sku";
-import type {
-  StockSkuTime,
-  StockSkuTimeQueryParams,
-} from "@/types/stock/stockSkuTime";
-import type { Sku } from "@/types/base/sku";
+import {getListBySku} from "@/api/base/sku";
+import type {StockSkuTime, StockSkuTimeQueryParams,} from "@/types/stock/stockSkuTime";
+import type {Sku} from "@/types/base/sku";
 
 const formRef = ref<FormInstance>();
 
@@ -587,15 +643,12 @@ const calculatedLeadTime = computed(() => {
     launchTime,
   } = formData.value;
 
-  const total =
-    (productTime || 0) +
-    (consolidationTime || 0) +
-    (freightTime || 0) +
-    (clearanceTime || 0) +
-    (warehousingTime || 0) +
-    (launchTime || 0);
-
-  return total;
+  return (productTime || 0) +
+      (consolidationTime || 0) +
+      (freightTime || 0) +
+      (clearanceTime || 0) +
+      (warehousingTime || 0) +
+      (launchTime || 0);
 });
 
 // 监听计算结果并更新formData中的leadTime
@@ -618,15 +671,12 @@ const calculateRowLeadTime = (row: StockSkuTime) => {
     launchTime,
   } = row;
 
-  const total =
-    (productTime || 0) +
-    (consolidationTime || 0) +
-    (freightTime || 0) +
-    (clearanceTime || 0) +
-    (warehousingTime || 0) +
-    (launchTime || 0);
-
-  return total;
+  return (productTime || 0) +
+      (consolidationTime || 0) +
+      (freightTime || 0) +
+      (clearanceTime || 0) +
+      (warehousingTime || 0) +
+      (launchTime || 0);
 };
 
 const pagination = ref({
@@ -929,6 +979,95 @@ const exportData = async () => {
   } catch (error) {
     console.error("导出失败", error);
     ElMessage.error("导出失败");
+  }
+};
+
+const exportTemplate = async () => {
+  try {
+    const blob = await stockSkuTimeExportTemplate();
+    
+    // Create download link
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `SKU时间导入模板.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+    
+    ElMessage.success("模板导出成功");
+  } catch (error) {
+    console.error("导出模板失败", error);
+    ElMessage.error("导出模板失败");
+  }
+};
+
+const importDialogVisible = ref(false);
+const importFile = ref<File | null>(null);
+const importLoading = ref(false);
+
+const openImportDialog = () => {
+  importDialogVisible.value = true;
+  importFile.value = null;
+};
+
+const handleFileChange = (uploadFile: any) => {
+  if (uploadFile && uploadFile.raw) {
+    importFile.value = uploadFile.raw as File;
+  } else if (uploadFile instanceof File) {
+    importFile.value = uploadFile;
+  }
+  return false; // 阻止自动上传
+};
+
+const handleImport = async () => {
+  if (!importFile.value) {
+    ElMessage.warning("请选择要导入的文件");
+    return;
+  }
+
+  // 验证文件类型
+  const fileName = importFile.value.name;
+  const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase();
+  if (fileExtension !== 'xlsx' && fileExtension !== 'xls') {
+    ElMessage.error("请选择 Excel 文件 (.xlsx 或 .xls)");
+    return;
+  }
+
+  importLoading.value = true;
+  try {
+    const res = await stockSkuTimeImport(importFile.value);
+    if (res && res.success !== false) {
+      const result = res.data || {};
+      const total = result.total || 0;
+      const successCount = result.successCount || 0;
+      const failCount = result.failCount || 0;
+      
+      let message = `导入完成！总计: ${total} 条，成功: ${successCount} 条，失败: ${failCount} 条`;
+      
+      if (failCount > 0 && result.fail) {
+        const failList = Array.isArray(result.fail) ? result.fail : [];
+        if (failList.length > 0) {
+          message += `\n失败详情：\n${failList.slice(0, 5).join('\n')}`;
+          if (failList.length > 5) {
+            message += `\n... 还有 ${failList.length - 5} 条失败记录`;
+          }
+        }
+      }
+      
+      ElMessage.success(message);
+      importDialogVisible.value = false;
+      importFile.value = null;
+      searchData(); // 刷新列表
+    } else {
+      ElMessage.error(res?.message || "导入失败");
+    }
+  } catch (error: any) {
+    console.error("导入失败", error);
+    ElMessage.error(error?.response?.data?.message || "导入失败，请检查文件格式");
+  } finally {
+    importLoading.value = false;
   }
 };
 
