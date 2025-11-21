@@ -69,7 +69,7 @@ export const setupAuthGuard = (router: Router): void => {
                     // 生成动态路由
                     if (menuTree && menuTree.length > 0) {
                         console.log('📤 准备添加动态路由...')
-                        addDynamicRoutes(menuTree)
+                        await addDynamicRoutes(menuTree)
                         console.log('✅ 动态路由添加完成')
 
                         // 打印当前所有路由

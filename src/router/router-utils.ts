@@ -3,53 +3,74 @@ import type {RouteRecordRaw} from 'vue-router'
 import router from './index'
 import type {MenuItem} from "@/types/router";
 
-let modules = import.meta.glob('../views/**/*.vue', { eager: true })
+// 使用动态导入，而不是 eager 加载，这样可以在任何时候加载模块
+const viewsModules = import.meta.glob('../views/**/*.vue')
 
 /**
- * 找到最匹配的组件模块路径
- * 支持大小写不敏感和多种路径格式的模块查找
+ * 根据多种路径格式尝试动态加载组件
+ * 支持大小写不敏感的路径匹配
  */
-function findComponentModule(componentPath: string): any {
-    // 首先尝试精确匹配
-    let moduleEntry = modules[componentPath]
-    if (moduleEntry) {
-        // 处理 eager: true 情况，模块的 default 属性包含组件
-        return moduleEntry.default || moduleEntry
+async function loadComponentModule(componentPath: string): Promise<any> {
+    // 尝试的路径列表（多种格式）
+    const pathVariations = [
+        componentPath,
+        componentPath.toLowerCase(),
+        componentPath.replaceAll('-', ''),
+        // 尝试去掉 .vue 后缀再加回
+        componentPath.endsWith('.vue') ? componentPath : componentPath + '.vue',
+        (componentPath.endsWith('.vue') ? componentPath.slice(0, -4) : componentPath).toLowerCase() + '.vue',
+    ]
+
+    // 获取所有可用的键
+    const availableKeys = Object.keys(viewsModules)
+    const normalizeKey = (key: string) => key.toLowerCase().replace(/\\/g, '/').replace(/-/g, '')
+
+    const normalizedSearch = normalizeKey(componentPath)
+
+    // 第一阶段：精确匹配或标准化匹配
+    for (const path of pathVariations) {
+        if (viewsModules[path]) {
+            console.log('✅ 精确匹配成功:', componentPath, '->', path)
+            const module = await viewsModules[path]()
+            return module.default || module
+        }
     }
 
-    // 标准化路径：转换为统一格式用于比较
-    const normalizeKey = (key: string) => key.toLowerCase().replace(/\\/g, '/')
-
-    const searchKey = normalizeKey(componentPath)
-    const matchedKey = Object.keys(modules).find(key => normalizeKey(key) === searchKey)
-
-    if (matchedKey) {
-        console.log('📍 路径匹配成功:', componentPath, '->', matchedKey)
-        moduleEntry = modules[matchedKey]
-        return moduleEntry.default || moduleEntry
-    }
-
-    // 如果还没找到，尝试从modules的键中模糊匹配
-    const filenamePart = componentPath.split('/').pop() || ''
-    const fuzzyMatched = Object.keys(modules).find(key =>
-        normalizeKey(key).includes(normalizeKey(filenamePart))
+    // 第二阶段：模糊匹配（通过标准化路径匹配）
+    const fuzzyMatched = availableKeys.find(key =>
+        normalizeKey(key) === normalizedSearch
     )
 
     if (fuzzyMatched) {
-        console.warn('⚠️ 使用模糊匹配:', componentPath, '->', fuzzyMatched)
-        moduleEntry = modules[fuzzyMatched]
-        return moduleEntry.default || moduleEntry
+        console.log('✅ 模糊匹配成功:', componentPath, '->', fuzzyMatched)
+        const module = await viewsModules[fuzzyMatched]()
+        return module.default || module
+    }
+
+    // 第三阶段：通过文件名部分匹配
+    const filenamePart = componentPath.split('/').pop() || ''
+    const normalizedFileName = normalizeKey(filenamePart)
+
+    const filenameMatched = availableKeys.find(key =>
+        normalizeKey(key).includes(normalizedFileName)
+    )
+
+    if (filenameMatched) {
+        console.warn('⚠️ 文件名匹配:', componentPath, '->', filenameMatched)
+        const module = await viewsModules[filenameMatched]()
+        return module.default || module
     }
 
     console.error('❌ 找不到组件:', componentPath)
+    console.error('   可用的模块:', availableKeys)
     return null
 }
 
 /**
- * 添加动态路由
+ * 添加动态路由（异步版本）
  * 确保所有动态路由都添加为MainLayout的子路由，这样在路由跳转时侧边栏和顶部导航栏才会保持不动
  */
-export function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLayout'): void {
+export async function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLayout'): Promise<void> {
     console.group('🔄 添加动态路由')
     if (!Array.isArray(menus) || menus.length === 0) {
         console.warn('⚠️ 菜单数据为空或无效')
@@ -69,8 +90,8 @@ export function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLa
         window.__dynamicRouteNames__ = []
     }
 
-    const processMenu = (menuItems: MenuItem[], parent: string) => {
-        menuItems.forEach(menu => {
+    const processMenu = async (menuItems: MenuItem[], parent: string): Promise<void> => {
+        for (const menu of menuItems) {
             // 只处理类型为2(页面)且有路径的菜单项
             if (menu.type === 2 && menu.path) {
                 // 处理组件路径
@@ -78,75 +99,74 @@ export function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLa
 
                 // 标准化路径处理
                 if (!componentPath.startsWith('@') && !componentPath.startsWith('.')) {
-                    componentPath = `../views/${componentPath}.vue`
+                    componentPath = `../views/${componentPath}`
                 } else if (componentPath.startsWith('@/views/')) {
                     // 将@/views/转换为../views/
                     componentPath = componentPath.replace('@/views/', '../views/')
-                    if (!componentPath.endsWith('.vue')) {
-                        componentPath += '.vue'
-                    }
                 } else if (componentPath.startsWith('@/')) {
                     // 处理其他@开头的路径
                     componentPath = componentPath.replace('@/', '../')
-                    if (!componentPath.endsWith('.vue')) {
-                        componentPath += '.vue'
-                    }
                 }
 
-                console.log('📂 查找组件:', componentPath)
-
-                // 查找实际的模块
-                const component = findComponentModule(componentPath)
-
-                // 生成唯一路由名称
-                const routeName = menu.permName || `dynamic_page_${menu.id || Date.now()}_${Math.random().toString(36).substr(2, 5)}`
-                let uniqueRouteName = routeName
-                let counter = 1
-
-                // 确保路由名称唯一
-                while (router.hasRoute(uniqueRouteName)) {
-                    uniqueRouteName = `${routeName}_${counter++}`
+                // 确保不重复添加 .vue 扩展名
+                if (!componentPath.endsWith('.vue')) {
+                    componentPath += '.vue'
                 }
 
-                // 创建路由配置
-                const notFoundModule = modules['../views/error/404.vue']
-                const fallbackComponent = notFoundModule?.default || notFoundModule
-
-                const route: RouteRecordRaw = {
-                    path: menu.path.startsWith('/') ? menu.path.substring(1) : menu.path, // 确保子路由路径不以/开头
-                    name: uniqueRouteName,
-                    component: component || fallbackComponent,
-                    meta: {
-                        title: menu.permName || '未命名页面',
-                        permKey: menu.permKey,
-                        icon: menu.icon || 'Document',
-                        requiresAuth: true
-                    }
-                }
+                console.log('📂 加载组件:', componentPath)
 
                 try {
-                    // 添加为父路由的子路由
-                    router.addRoute(parent, route)
-                    window.__dynamicRouteNames__.push(uniqueRouteName)
-                    console.log('✅ 成功添加页面路由:', route.path, '名称:', uniqueRouteName)
+                    // 异步加载组件
+                    const component = await loadComponentModule(componentPath)
+
+                    // 生成唯一路由名称
+                    const routeName = menu.permName || `dynamic_page_${menu.id || Date.now()}_${Math.random().toString(36).substr(2, 5)}`
+                    let uniqueRouteName = routeName
+                    let counter = 1
+
+                    // 确保路由名称唯一
+                    while (router.hasRoute(uniqueRouteName)) {
+                        uniqueRouteName = `${routeName}_${counter++}`
+                    }
+
+                    // 定义fallback组件（动态导入）
+                    const route: RouteRecordRaw = {
+                        path: menu.path.startsWith('/') ? menu.path.substring(1) : menu.path,
+                        name: uniqueRouteName,
+                        component: component || (() => import('@/views/error/404.vue')),
+                        meta: {
+                            title: menu.permName || '未命名页面',
+                            permKey: menu.permKey,
+                            icon: menu.icon || 'Document',
+                            requiresAuth: true
+                        }
+                    }
+
+                    try {
+                        // 添加为父路由的子路由
+                        router.addRoute(parent, route)
+                        window.__dynamicRouteNames__.push(uniqueRouteName)
+                        console.log('✅ 成功添加页面路由:', route.path, '名称:', uniqueRouteName)
+                    } catch (error) {
+                        console.error('❌ 添加路由失败:', error, route)
+                    }
                 } catch (error) {
-                    console.error('❌ 添加路由失败:', error, route)
+                    console.error('❌ 加载组件失败:', componentPath, error)
                 }
             }
 
             // 递归处理子菜单（包括目录下的页面）
             if (menu.children && menu.children.length > 0) {
-                processMenu(menu.children, parent)
+                await processMenu(menu.children, parent)
             }
-        })
+        }
     }
 
     // 开始处理菜单树
-    processMenu(menus, parentName)
+    await processMenu(menus, parentName)
 
     // 调试：打印所有已注册的模块
-    console.log('📚 已注册的模块数:', Object.keys(modules).length)
-    console.log('🗂️ 已注册的模块列表:', Object.keys(modules))
+    console.log('📚 已注册的模块数:', Object.keys(viewsModules).length)
 
     console.groupEnd()
 }
