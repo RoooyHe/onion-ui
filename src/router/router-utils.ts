@@ -1,5 +1,6 @@
 // src/router/router-utils.ts
 import type {RouteRecordRaw} from 'vue-router'
+import { defineAsyncComponent } from 'vue'
 import router from './index'
 import type {MenuItem} from "@/types/router";
 
@@ -11,59 +12,57 @@ const viewsModules = import.meta.glob('../views/**/*.vue')
  * 支持大小写不敏感的路径匹配
  */
 async function loadComponentModule(componentPath: string): Promise<any> {
-    // 尝试的路径列表（多种格式）
-    const pathVariations = [
-        componentPath,
-        componentPath.toLowerCase(),
-        componentPath.replaceAll('-', ''),
-        // 尝试去掉 .vue 后缀再加回
-        componentPath.endsWith('.vue') ? componentPath : componentPath + '.vue',
-        (componentPath.endsWith('.vue') ? componentPath.slice(0, -4) : componentPath).toLowerCase() + '.vue',
-    ]
+    try {
+        console.log('加载组件:', componentPath)
 
-    // 获取所有可用的键
-    const availableKeys = Object.keys(viewsModules)
-    const normalizeKey = (key: string) => key.toLowerCase().replace(/\\/g, '/').replace(/-/g, '')
+        // 获取所有可用的键
+        const availableKeys = Object.keys(viewsModules)
 
-    const normalizedSearch = normalizeKey(componentPath)
-
-    // 第一阶段：精确匹配或标准化匹配
-    for (const path of pathVariations) {
-        if (viewsModules[path]) {
-            console.log('✅ 精确匹配成功:', componentPath, '->', path)
-            const module = await viewsModules[path]()
-            return module.default || module
+        // 标准化路径以便比较
+        const normalizePath = (p: string): string => {
+            return p
+                .toLowerCase()
+                .replace(/\\/g, '/')           // 反斜杠转斜杠
+                .replace(/\.vue$/i, '')        // 移除.vue扩展
+                .replace(/\.\.\//g, '')        // 移除../
+                .replace(/^views\//i, '')      // 移除views/前缀
+                .trim()
         }
+
+        const searchPath = normalizePath(componentPath)
+        console.log('标准化搜索:', searchPath)
+
+        // 遍历所有可用的模块
+        for (const key of availableKeys) {
+            const normalizedKey = normalizePath(key)
+
+            // 检查是否匹配
+            if (normalizedKey === searchPath || normalizedKey.endsWith('/' + searchPath)) {
+                console.log('组件加载成功:', componentPath, '->', key)
+                const module = await viewsModules[key]()
+                return module.default || module
+            }
+        }
+
+        // 如果没找到，尝试仅通过文件名匹配
+        const fileName = componentPath.split('/').pop()?.toLowerCase() || ''
+        const fileNameWithoutVue = fileName.replace(/\.vue$/i, '')
+
+        for (const key of availableKeys) {
+            const keyFileName = key.split(/[\\/]/).pop()?.toLowerCase().replace(/\.vue$/i, '') || ''
+            if (keyFileName === fileNameWithoutVue) {
+                console.warn('通过文件名匹配组件:', componentPath, '->', key)
+                const module = await viewsModules[key]()
+                return module.default || module
+            }
+        }
+
+        console.error('组件加载失败:', componentPath)
+        return null
+    } catch (error) {
+        console.error('加载组件异常:', componentPath, error)
+        return null
     }
-
-    // 第二阶段：模糊匹配（通过标准化路径匹配）
-    const fuzzyMatched = availableKeys.find(key =>
-        normalizeKey(key) === normalizedSearch
-    )
-
-    if (fuzzyMatched) {
-        console.log('✅ 模糊匹配成功:', componentPath, '->', fuzzyMatched)
-        const module = await viewsModules[fuzzyMatched]()
-        return module.default || module
-    }
-
-    // 第三阶段：通过文件名部分匹配
-    const filenamePart = componentPath.split('/').pop() || ''
-    const normalizedFileName = normalizeKey(filenamePart)
-
-    const filenameMatched = availableKeys.find(key =>
-        normalizeKey(key).includes(normalizedFileName)
-    )
-
-    if (filenameMatched) {
-        console.warn('⚠️ 文件名匹配:', componentPath, '->', filenameMatched)
-        const module = await viewsModules[filenameMatched]()
-        return module.default || module
-    }
-
-    console.error('❌ 找不到组件:', componentPath)
-    console.error('   可用的模块:', availableKeys)
-    return null
 }
 
 /**
@@ -71,16 +70,16 @@ async function loadComponentModule(componentPath: string): Promise<any> {
  * 确保所有动态路由都添加为MainLayout的子路由，这样在路由跳转时侧边栏和顶部导航栏才会保持不动
  */
 export async function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLayout'): Promise<void> {
-    console.group('🔄 添加动态路由')
+    console.group('添加动态路由')
     if (!Array.isArray(menus) || menus.length === 0) {
-        console.warn('⚠️ 菜单数据为空或无效')
+        console.warn('菜单数据为空或无效')
         console.groupEnd()
         return
     }
 
     // 确保父路由存在
     if (!router.hasRoute(parentName)) {
-        console.error(`❌ 父路由 "${parentName}" 不存在，无法添加子路由`)
+        console.error(`父路由 "${parentName}" 不存在，无法添加子路由`)
         console.groupEnd()
         return
     }
@@ -94,8 +93,15 @@ export async function addDynamicRoutes(menus: MenuItem[], parentName: string = '
         for (const menu of menuItems) {
             // 只处理类型为2(页面)且有路径的菜单项
             if (menu.type === 2 && menu.path) {
+                // 检查组件路径
+                if (!menu.component) {
+                    console.warn('菜单项缺少component字段:', menu)
+                    // 跳过没有component的菜单项
+                    continue
+                }
+
                 // 处理组件路径
-                let componentPath = menu.component || 'error/404'
+                let componentPath = menu.component
 
                 // 标准化路径处理
                 if (!componentPath.startsWith('@') && !componentPath.startsWith('.')) {
@@ -113,11 +119,21 @@ export async function addDynamicRoutes(menus: MenuItem[], parentName: string = '
                     componentPath += '.vue'
                 }
 
-                console.log('📂 加载组件:', componentPath)
+                console.log('加载组件 - 菜单:', { permName: menu.permName, path: menu.path, component: componentPath })
 
                 try {
                     // 异步加载组件
                     const component = await loadComponentModule(componentPath)
+
+                    if (!component) {
+                        console.warn('组件加载失败，使用404作为fallback:', {
+                            permName: menu.permName,
+                            path: menu.path,
+                            component: componentPath
+                        })
+                        // 不要跳过，而是使用404组件作为fallback
+                        // continue
+                    }
 
                     // 生成唯一路由名称
                     const routeName = menu.permName || `dynamic_page_${menu.id || Date.now()}_${Math.random().toString(36).substr(2, 5)}`
@@ -129,11 +145,15 @@ export async function addDynamicRoutes(menus: MenuItem[], parentName: string = '
                         uniqueRouteName = `${routeName}_${counter++}`
                     }
 
-                    // 定义fallback组件（动态导入）
+                    // 定义路由
+                    // 注意：添加为MainLayout子路由时，路径不应该包含前导斜杠
+                    // 如果组件加载失败，使用动态导入404组件作为fallback
+                    const finalComponent = component || (() => import('@/views/error/404.vue'))
+
                     const route: RouteRecordRaw = {
                         path: menu.path.startsWith('/') ? menu.path.substring(1) : menu.path,
                         name: uniqueRouteName,
-                        component: component || (() => import('@/views/error/404.vue')),
+                        component: finalComponent,
                         meta: {
                             title: menu.permName || '未命名页面',
                             permKey: menu.permKey,
@@ -146,12 +166,20 @@ export async function addDynamicRoutes(menus: MenuItem[], parentName: string = '
                         // 添加为父路由的子路由
                         router.addRoute(parent, route)
                         window.__dynamicRouteNames__.push(uniqueRouteName)
-                        console.log('✅ 成功添加页面路由:', route.path, '名称:', uniqueRouteName)
+                        console.log('成功添加页面路由:', {
+                            path: route.path,
+                            name: uniqueRouteName,
+                            title: menu.permName
+                        })
                     } catch (error) {
-                        console.error('❌ 添加路由失败:', error, route)
+                        console.error('添加路由失败:', error)
                     }
                 } catch (error) {
-                    console.error('❌ 加载组件失败:', componentPath, error)
+                    console.error('处理菜单项失败:', {
+                        menuName: menu.permName,
+                        path: menu.path,
+                        error: error instanceof Error ? error.message : String(error)
+                    })
                 }
             }
 
@@ -166,7 +194,7 @@ export async function addDynamicRoutes(menus: MenuItem[], parentName: string = '
     await processMenu(menus, parentName)
 
     // 调试：打印所有已注册的模块
-    console.log('📚 已注册的模块数:', Object.keys(viewsModules).length)
+    console.log('已注册的模块数:', Object.keys(viewsModules).length)
 
     console.groupEnd()
 }
@@ -201,7 +229,7 @@ declare global {
  * @returns 路由配置数组
  */
 export function generateRoutes(menus: MenuItem[]): RouteRecordRaw[] {
-    console.group('🚀 生成路由配置')
+    console.group('生成路由配置')
     const routes: RouteRecordRaw[] = []
 
     const processMenu = (menuItems: MenuItem[]): void => {
@@ -231,11 +259,11 @@ export function generateRoutes(menus: MenuItem[]): RouteRecordRaw[] {
                 }
 
                 routes.push(route)
-                console.log('✅ 添加页面路由:', route.path, '名称:', route.name)
+                console.log('添加页面路由:', route.path, '名称:', route.name)
             } else if (menu.type === 1) {
-                console.log('📁 处理目录类型:', menu.permName)
+                console.log('处理目录类型:', menu.permName)
             } else {
-                console.log('⏭️ 跳过项 - 类型:', menu.type, '名称:', menu.permName)
+                console.log('跳过项 - 类型:', menu.type, '名称:', menu.permName)
             }
 
             // 递归处理子菜单（包括目录和页面的子项）
@@ -248,7 +276,7 @@ export function generateRoutes(menus: MenuItem[]): RouteRecordRaw[] {
     if (Array.isArray(menus) && menus.length > 0) {
         processMenu(menus)
     }
-    console.log('🎯 最终生成的路由:', routes)
+    console.log('最终生成的路由:', routes)
     console.groupEnd()
     return routes
 }

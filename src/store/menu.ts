@@ -23,6 +23,17 @@ export const useMenuStore = defineStore('menu', {
         flatMenus: []
     }),
 
+    persist: {
+        enabled: true,
+        strategies: [
+            {
+                key: 'menu_store',
+                storage: localStorage,
+                paths: ['menuTree', 'hasMenu', 'isMenuLoaded', 'flatMenus']
+            }
+        ]
+    },
+
     getters: {
         getMenuTree: (state): PermissionItem[] => state.menuTree,
         getRoutes: (state): any[] => state.routes,
@@ -37,7 +48,7 @@ export const useMenuStore = defineStore('menu', {
         async fetchMenuTree(): Promise<PermissionItem[]> {
             // 防止重复加载：如果正在加载中，等待完成
             if (this.isMenuLoading) {
-                console.log('⏳ 菜单正在加载中，等待完成...')
+                console.log('菜单正在加载中，等待完成...')
                 return new Promise((resolve) => {
                     const checkLoaded = () => {
                         if (!this.isMenuLoading) {
@@ -52,21 +63,22 @@ export const useMenuStore = defineStore('menu', {
 
             // 如果已经加载完成，直接返回缓存数据
             if (this.isMenuLoaded && this.menuTree.length > 0) {
-                console.log('💾 菜单已加载，返回缓存数据')
+                console.log('菜单已加载，返回缓存数据')
                 return this.menuTree
             }
 
             try {
-                console.group('🔄 获取菜单树')
-                console.log('🚀 开始请求菜单数据...')
+                console.group('获取菜单树')
+                console.log('开始请求菜单数据...')
 
                 // 设置加载状态
                 this.isMenuLoading = true
                 this.isMenuLoaded = false
 
                 // 获取权限列表
-                const response =await treePermissions()
-                console.log('📩 API响应:', response)
+                const response = await treePermissions()
+                console.log('API响应:', response)
+                console.log('菜单数据详情:', JSON.stringify(response.data, null, 2))
 
                 // 检查响应结构
                 if (response.code === 200) {
@@ -96,8 +108,8 @@ export const useMenuStore = defineStore('menu', {
                     // 生成扁平化菜单
                     this.flatMenus = this.flattenMenus(this.menuTree)
 
-                    console.log('✅ 菜单树获取成功，共', this.menuTree.length, '个顶级菜单')
-                    console.log('📋 扁平化菜单数量:', this.flatMenus.length)
+                    console.log('菜单树获取成功，共', this.menuTree.length, '个顶级菜单')
+                    console.log('扁平化菜单数量:', this.flatMenus.length)
                     console.groupEnd()
 
                     return this.menuTree
@@ -105,7 +117,7 @@ export const useMenuStore = defineStore('menu', {
                     throw new Error(response.message || '获取菜单失败')
                 }
             } catch (error) {
-                console.error('❌ 获取菜单树失败:', error)
+                console.error('获取菜单树失败:', error)
                 this.menuTree = []
                 this.hasMenu = false
                 this.flatMenus = []
@@ -122,26 +134,26 @@ export const useMenuStore = defineStore('menu', {
          */
         generateRoutes(): any[] {
             try {
-                console.group('🔄 开始生成路由')
+                console.group('开始生成路由')
 
                 // 如果菜单未加载，先加载菜单
                 if (!this.isMenuLoaded || !this.menuTree || this.menuTree.length === 0) {
-                    console.warn('⚠️ 菜单未加载，先执行加载...')
+                    console.warn('菜单未加载，先执行加载...')
                     return []
                 }
 
-                console.log('📂 当前菜单树:', JSON.parse(JSON.stringify(this.menuTree)))
+                console.log('当前菜单树:', JSON.parse(JSON.stringify(this.menuTree)))
 
                 const menuItems = convertPermissionsToMenuItems(this.menuTree)
-                console.log('🔄 转换后的菜单项:', JSON.parse(JSON.stringify(menuItems)))
+                console.log('转换后的菜单项:', JSON.parse(JSON.stringify(menuItems)))
 
                 this.routes = generateRoutes(menuItems)
-                console.log('🎯 最终路由列表数量:', this.routes.length)
+                console.log('最终路由列表数量:', this.routes.length)
                 console.groupEnd()
 
                 return this.routes
             } catch (error) {
-                console.error('❌ 生成路由失败:', error)
+                console.error('生成路由失败:', error)
                 this.routes = []
                 return []
             }
@@ -184,7 +196,7 @@ export const useMenuStore = defineStore('menu', {
          * 清除菜单缓存 - 重要！登出时调用
          */
         clearMenuCache(): void {
-            console.log('🧹 清除菜单缓存')
+            console.log('清除菜单缓存')
             this.menuTree = []
             this.hasMenu = false
             this.routes = []

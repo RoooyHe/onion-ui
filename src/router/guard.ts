@@ -16,7 +16,7 @@ export const setupAuthGuard = (router: Router): void => {
         from: RouteLocationNormalized,
         next: NavigationGuardNext
     ) => {
-        console.log('🚀 路由守卫触发:', { from: from.path, to: to.path })
+        console.log('路由守卫触发:', { from: from.path, to: to.path, toName: to.name })
         NProgress.start()
 
         const userStore = useUserStore()
@@ -25,7 +25,7 @@ export const setupAuthGuard = (router: Router): void => {
         try {
             // 1. 白名单直接放行
             if (whiteList.includes(to.path)) {
-                console.log('✅ 白名单路由，直接放行:', to.path)
+                console.log('白名单路由，直接放行:', to.path)
                 next()
                 NProgress.done()
                 return
@@ -34,11 +34,11 @@ export const setupAuthGuard = (router: Router): void => {
             // 2. 检查登录状态
             const token = getToken()
             const hasToken = !!token
-            console.log('🔐 Token状态:', hasToken)
+            console.log('Token状态:', hasToken)
 
             if (!hasToken) {
                 // 未登录用户重定向到登录页
-                console.log('❌ 用户未登录，重定向到登录页')
+                console.log('用户未登录，重定向到登录页')
                 const redirectPath = to.fullPath !== '/login' ? to.fullPath : '/home'
                 const cleanRedirect = redirectPath.replace(/^https?:\/\/[^/]+/, '')
                 next(`/login?redirect=${encodeURIComponent(cleanRedirect)}`)
@@ -48,57 +48,89 @@ export const setupAuthGuard = (router: Router): void => {
 
             // 3. 已登录用户访问登录页的情况
             if (to.path === '/login') {
-                console.log('🏠 已登录用户访问登录页，重定向到首页')
-                next({path: '/home', replace: true})
+                console.log('已登录用户访问登录页，重定向到首页')
+                next({path: '/', replace: true})
                 NProgress.done()
                 return
             }
 
-            // 4. 已登录用户，检查是否需要加载菜单
-            // 注意：这里检查 menuStore 的实际状态，而不是简单的 hasMenu
-            const needLoadMenu = !menuStore.menuTree || menuStore.menuTree.length === 0
+            // 3.5 处理根路径重定向
+            if (to.path === '/' || to.path === '') {
+                console.log('用户访问根路径，需要等待菜单加载后再导航')
+                // 不做任何操作，继续下面的菜单加载逻辑
+            }
+
+            // 4. 已登录用户，检查是否需要加载菜单和动态路由
+            // F5刷新时，菜单数据可能被恢复（持久化），但动态路由会丢失，需要重新添加
+            const hasMenuData = menuStore.menuTree && menuStore.menuTree.length > 0
+            const hasDynamicRoutes = window.__dynamicRouteNames__ && window.__dynamicRouteNames__.length > 0
+            const needLoadMenu = !hasMenuData || !hasDynamicRoutes
+
+            console.log('菜单和路由状态:', {
+                hasMenuData,
+                hasDynamicRoutes,
+                needLoadMenu,
+                isMenuLoaded: menuStore.isMenuLoaded
+            })
 
             if (needLoadMenu) {
                 try {
-                    console.group('🔄 首次加载菜单和动态路由')
+                    console.group('加载菜单和动态路由')
 
-                    // 获取菜单树
-                    const menuTree = await menuStore.fetchMenuTree()
-                    console.log('📋 菜单树获取完成:', JSON.parse(JSON.stringify(menuTree)))
+                    // 如果菜单数据不存在，需要重新获取
+                    let menuTree = menuStore.menuTree
+                    if (!hasMenuData) {
+                        console.log('从服务器获取菜单...')
+                        menuTree = await menuStore.fetchMenuTree()
+                        console.log('菜单树获取完成:', JSON.parse(JSON.stringify(menuTree)))
+                    } else {
+                        console.log('使用缓存的菜单数据')
+                    }
 
                     // 生成动态路由
                     if (menuTree && menuTree.length > 0) {
-                        console.log('📤 准备添加动态路由...')
-                        await addDynamicRoutes(menuTree)
-                        console.log('✅ 动态路由添加完成')
-
-                        // 打印当前所有路由
-                        const allRoutes = router.getRoutes()
-                        console.log('🛣️ 当前路由总数:', allRoutes.length)
+                        if (!hasDynamicRoutes) {
+                            console.log('准备添加动态路由...')
+                            await addDynamicRoutes(menuTree)
+                            console.log('动态路由添加完成')
+                        } else {
+                            console.log('动态路由已存在，跳过添加')
+                        }
                     }
 
                     console.groupEnd()
 
                     // 检查原目标路由是否存在
-                    const targetRouteExists = router.getRoutes().some(r =>
-                        r.path === to.path || r.name === to.name
-                    )
+                    // 注意：需要考虑到路由路径可能没有前导斜杠（子路由），也可能有（顶级路由）
+                    const normalizedToPath = to.path.startsWith('/') ? to.path.substring(1) : to.path
+                    const allRoutes = router.getRoutes()
 
-                    console.log('🎯 目标路由检查:', {
+                    console.log('所有注册的路由:', allRoutes.map(r => ({
+                        path: r.path,
+                        name: r.name
+                    })))
+
+                    const targetRouteExists = allRoutes.some(r => {
+                        const rPath = r.path.startsWith('/') ? r.path.substring(1) : r.path
+                        return rPath === normalizedToPath || r.name === to.name
+                    })
+
+                    console.log('目标路由检查:', {
                         targetPath: to.path,
+                        normalizedPath: normalizedToPath,
                         exists: targetRouteExists
                     })
 
                     if (targetRouteExists) {
-                        console.log('✅ 目标路由存在，继续导航')
+                        console.log('目标路由存在，继续导航')
                         next({...to, replace: true})
                     } else {
-                        console.log('⚠️ 目标路由不存在，重定向到首页')
+                        console.log('目标路由不存在，重定向到首页')
                         next({path: '/home', replace: true})
                     }
                     return
                 } catch (error) {
-                    console.error('❌ 获取菜单失败:', error)
+                    console.error('获取菜单失败:', error)
                     // 清除用户状态并重定向到登录页
                     userStore.resetState()
                     removeToken()
@@ -106,6 +138,11 @@ export const setupAuthGuard = (router: Router): void => {
                     NProgress.done()
                     return
                 }
+            } else {
+                // 菜单和动态路由都已加载，直接通行
+                console.log('菜单和动态路由已加载，直接通行')
+                next()
+                return
             }
 
             // 5. 检查路由权限
@@ -119,7 +156,7 @@ export const setupAuthGuard = (router: Router): void => {
                 )
                 
                 if (!hasPermission) {
-                    console.log('❌ 用户没有权限访问此页面，重定向到403页面')
+                    console.log('用户没有权限访问此页面，重定向到403页面')
                     next('/403')
                     NProgress.done()
                     return
@@ -127,11 +164,11 @@ export const setupAuthGuard = (router: Router): void => {
             }
 
             // 6. 已登录且已加载菜单，正常通行
-            console.log('✅ 已登录且菜单已加载，正常通行')
+            console.log('已登录且菜单已加载，正常通行')
             next()
 
         } catch (error) {
-            console.error('❌ 路由守卫错误:', error)
+            console.error('路由守卫错误:', error)
             next(false)
             NProgress.done()
         }
@@ -141,6 +178,6 @@ export const setupAuthGuard = (router: Router): void => {
         // 更新页面标题
         document.title = (to.meta?.title as string) || '管理系统'
         NProgress.done()
-        console.log('🏁 路由导航完成:', to.path)
+        console.log('路由导航完成:', to.path)
     })
 }
