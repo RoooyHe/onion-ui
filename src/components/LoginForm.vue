@@ -43,6 +43,7 @@
 import {reactive, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useUserStore} from '@store/user.ts'
+import {useMenuStore} from '@store/menu.ts'
 import type {FormInstance, FormRules} from 'element-plus'
 import {ElMessage} from 'element-plus'
 
@@ -79,21 +80,31 @@ const handleLogin = async (): Promise<void> => {
     if (valid) {
       loading.value = true
       try {
-        // 登录
+        // 第一步：用户登录
         await userStore.login(loginForm)
+        console.log('用户登录成功')
+
+        // 第二步：加载菜单和动态路由
+        const menuStore = useMenuStore()
+        console.log('开始加载菜单...')
+        await menuStore.fetchMenuTree()
+        console.log('菜单加载完成')
 
         // 登录成功提示
         ElMessage.success('登录成功，欢迎回来！')
 
-        const redirectPath = '/home'
+        // 第三步：等待一个事件周期，确保菜单已更新
+        await new Promise(resolve => setTimeout(resolve, 100))
 
+        // 第四步：导航到首页
+        console.log('准备跳转到首页...')
         try {
-          await router.push(redirectPath)
-          console.log('跳转成功')
-        } catch (fallbackError) {
-          console.error('跳转失败:', fallbackError)
-          // 最后尝试 replace 方式
-          window.location.href = `/#${redirectPath}`
+          await router.replace('/')
+          console.log('成功跳转到首页')
+        } catch (navigationError) {
+          console.error('导航失败:', navigationError)
+          // 备选方案：使用 window.location.href
+          window.location.href = '/#/'
         }
       } catch (error: any) {
         console.error('登录过程失败:', error)
