@@ -3,7 +3,47 @@ import type {RouteRecordRaw} from 'vue-router'
 import router from './index'
 import type {MenuItem} from "@/types/router";
 
-let modules = import.meta.glob('../views/**/*.vue')
+let modules = import.meta.glob('../views/**/*.vue', { eager: true })
+
+/**
+ * 找到最匹配的组件模块路径
+ * 支持大小写不敏感和多种路径格式的模块查找
+ */
+function findComponentModule(componentPath: string): any {
+    // 首先尝试精确匹配
+    let moduleEntry = modules[componentPath]
+    if (moduleEntry) {
+        // 处理 eager: true 情况，模块的 default 属性包含组件
+        return moduleEntry.default || moduleEntry
+    }
+
+    // 标准化路径：转换为统一格式用于比较
+    const normalizeKey = (key: string) => key.toLowerCase().replace(/\\/g, '/')
+
+    const searchKey = normalizeKey(componentPath)
+    const matchedKey = Object.keys(modules).find(key => normalizeKey(key) === searchKey)
+
+    if (matchedKey) {
+        console.log('📍 路径匹配成功:', componentPath, '->', matchedKey)
+        moduleEntry = modules[matchedKey]
+        return moduleEntry.default || moduleEntry
+    }
+
+    // 如果还没找到，尝试从modules的键中模糊匹配
+    const filenamePart = componentPath.split('/').pop() || ''
+    const fuzzyMatched = Object.keys(modules).find(key =>
+        normalizeKey(key).includes(normalizeKey(filenamePart))
+    )
+
+    if (fuzzyMatched) {
+        console.warn('⚠️ 使用模糊匹配:', componentPath, '->', fuzzyMatched)
+        moduleEntry = modules[fuzzyMatched]
+        return moduleEntry.default || moduleEntry
+    }
+
+    console.error('❌ 找不到组件:', componentPath)
+    return null
+}
 
 /**
  * 添加动态路由
@@ -35,31 +75,47 @@ export function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLa
             if (menu.type === 2 && menu.path) {
                 // 处理组件路径
                 let componentPath = menu.component || 'error/404'
-                // 如果路径不是以@开头，则添加前缀
-                if (!componentPath.startsWith('@')) {
+
+                // 标准化路径处理
+                if (!componentPath.startsWith('@') && !componentPath.startsWith('.')) {
                     componentPath = `../views/${componentPath}.vue`
-                } else {
+                } else if (componentPath.startsWith('@/views/')) {
                     // 将@/views/转换为../views/
-                    componentPath = componentPath.replace('@/views/', '../views/') + '.vue'
+                    componentPath = componentPath.replace('@/views/', '../views/')
+                    if (!componentPath.endsWith('.vue')) {
+                        componentPath += '.vue'
+                    }
+                } else if (componentPath.startsWith('@/')) {
+                    // 处理其他@开头的路径
+                    componentPath = componentPath.replace('@/', '../')
+                    if (!componentPath.endsWith('.vue')) {
+                        componentPath += '.vue'
+                    }
                 }
 
-                console.log('组件路径:', componentPath)
-                
+                console.log('📂 查找组件:', componentPath)
+
+                // 查找实际的模块
+                const component = findComponentModule(componentPath)
+
                 // 生成唯一路由名称
                 const routeName = menu.permName || `dynamic_page_${menu.id || Date.now()}_${Math.random().toString(36).substr(2, 5)}`
                 let uniqueRouteName = routeName
                 let counter = 1
-                
+
                 // 确保路由名称唯一
                 while (router.hasRoute(uniqueRouteName)) {
                     uniqueRouteName = `${routeName}_${counter++}`
                 }
 
                 // 创建路由配置
+                const notFoundModule = modules['../views/error/404.vue']
+                const fallbackComponent = notFoundModule?.default || notFoundModule
+
                 const route: RouteRecordRaw = {
                     path: menu.path.startsWith('/') ? menu.path.substring(1) : menu.path, // 确保子路由路径不以/开头
                     name: uniqueRouteName,
-                    component: modules[componentPath] || modules['../views/error/404.vue'], // 使用404作为后备
+                    component: component || fallbackComponent,
                     meta: {
                         title: menu.permName || '未命名页面',
                         permKey: menu.permKey,
@@ -77,7 +133,7 @@ export function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLa
                     console.error('❌ 添加路由失败:', error, route)
                 }
             }
-            
+
             // 递归处理子菜单（包括目录下的页面）
             if (menu.children && menu.children.length > 0) {
                 processMenu(menu.children, parent)
@@ -87,6 +143,11 @@ export function addDynamicRoutes(menus: MenuItem[], parentName: string = 'MainLa
 
     // 开始处理菜单树
     processMenu(menus, parentName)
+
+    // 调试：打印所有已注册的模块
+    console.log('📚 已注册的模块数:', Object.keys(modules).length)
+    console.log('🗂️ 已注册的模块列表:', Object.keys(modules))
+
     console.groupEnd()
 }
 
