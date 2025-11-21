@@ -8,46 +8,42 @@
             <el-button type="primary" @click="searchData">搜索</el-button>
             <el-button @click="resetSearch">重置</el-button>
             <el-button
-              type="success"
-              @click="openCreateDialog"
-              style="margin-left: 8px"
+                type="success"
+                @click="openCreateDialog"
+                style="margin-left: 8px"
             >
               新增
             </el-button>
             <el-button
-              type="warning"
-              @click="openUpdateDialog()"
-              :disabled="selectedRows.length !== 1"
-              style="margin-left: 8px"
+                type="warning"
+                @click="openUpdateDialog()"
+                :disabled="selectedRows.length !== 1"
+                style="margin-left: 8px"
             >
               编辑
             </el-button>
             <el-button
-              type="danger"
-              @click="deleteSelected"
-              :disabled="selectedRows.length === 0"
-              style="margin-left: 8px"
+                type="danger"
+                @click="deleteSelected"
+                :disabled="selectedRows.length === 0"
+                style="margin-left: 8px"
             >
               删除
             </el-button>
-            <el-button
-              type="info"
-              @click="exportData"
-              style="margin-left: 8px"
-            >
+            <el-button type="info" @click="exportData" style="margin-left: 8px">
               导出
             </el-button>
             <el-button
-              type="primary"
-              @click="exportTemplate"
-              style="margin-left: 8px"
+                type="primary"
+                @click="exportTemplate"
+                style="margin-left: 8px"
             >
               导出模板
             </el-button>
             <el-button
-              type="success"
-              @click="openImportDialog"
-              style="margin-left: 8px"
+                type="success"
+                @click="openImportDialog"
+                style="margin-left: 8px"
             >
               导入
             </el-button>
@@ -60,39 +56,39 @@
         <el-form :model="searchForm" inline>
           <el-form-item label="SKU">
             <el-input
-              v-model="searchForm.sku"
-              placeholder="请输入SKU"
-              clearable
+                v-model="searchForm.sku"
+                placeholder="请输入SKU"
+                clearable
             />
           </el-form-item>
           <el-form-item label="选项ID">
             <el-input
-              v-model.number="searchForm.vendorItemId"
-              placeholder="请输入选项ID"
-              clearable
+                v-model.number="searchForm.vendorItemId"
+                placeholder="请输入选项ID"
+                clearable
             />
           </el-form-item>
           <el-form-item label="仓库类型">
             <el-select
-              v-model="searchForm.warehouseType"
-              placeholder="请选择仓库类型"
-              clearable
+                v-model="searchForm.warehouseType"
+                placeholder="请选择仓库类型"
+                clearable
             >
-              <el-option label="RG" value="RG" />
-              <el-option label="CGF" value="CGF" />
+              <el-option label="RG" value="RG"/>
+              <el-option label="CGF" value="CGF"/>
             </el-select>
           </el-form-item>
           <el-form-item label="运输方式">
             <el-select
-              v-model="searchForm.transportMode"
-              placeholder="请选择运输方式"
-              clearable
+                v-model="searchForm.transportMode"
+                placeholder="请选择运输方式"
+                clearable
             >
-              <el-option label="LCL" value="LCL" />
-              <el-option label="集运" value="集运" />
-              <el-option label="20尺普柜" value="20尺普柜" />
-              <el-option label="40尺普柜" value="40尺普柜" />
-              <el-option label="海运快递" value="海运快递" />
+              <el-option label="LCL" value="LCL"/>
+              <el-option label="集运" value="集运"/>
+              <el-option label="20尺普柜" value="20尺普柜"/>
+              <el-option label="40尺普柜" value="40尺普柜"/>
+              <el-option label="海运快递" value="海运快递"/>
             </el-select>
           </el-form-item>
         </el-form>
@@ -100,72 +96,90 @@
 
       <!-- 数据表格 -->
       <el-table
-        :data="tableData"
-        v-loading="loading"
-        @selection-change="handleSelectionChange"
-        row-key="id"
-        style="width: 100%; margin-top: 20px"
-        max-height="600"
+          :data="tableData"
+          v-loading="loading"
+          @selection-change="handleSelectionChange"
+          row-key="id"
+          style="width: 100%; margin-top: 20px"
+          max-height="600"
       >
-        <el-table-column type="selection" width="50" />
+        <el-table-column type="selection" width="50"/>
         <el-table-column
-          prop="sku"
-          label="SKU"
-          width="120"
-          show-overflow-tooltip
+            prop="sku"
+            label="SKU"
+            width="120"
+            show-overflow-tooltip
         />
         <el-table-column
-          prop="vendorItemId"
-          label="选项ID"
-          width="100"
-          align="center"
+            prop="vendorItemId"
+            label="选项ID"
+            width="100"
+            align="center"
         />
         <el-table-column
-          prop="productTime"
-          label="生产时间(天)"
-          width="100"
-          align="center"
+            prop="optionName"
+            label="选项名称"
+            width="120"
+            show-overflow-tooltip
         />
         <el-table-column
-          prop="consolidationTime"
-          label="整合时间(天)"
-          width="100"
-          align="center"
+            prop="sellerProductId"
+            label="销售商品ID"
+            width="120"
+            show-overflow-tooltip
         />
         <el-table-column
-          prop="freightTime"
-          label="运费时间(天)"
-          width="100"
-          align="center"
+            prop="productName"
+            label="商品名称"
+            width="120"
+            show-overflow-tooltip
         />
         <el-table-column
-          prop="clearanceTime"
-          label="清关时间(天)"
-          width="100"
-          align="center"
+            prop="productTime"
+            label="生产时间(天)"
+            width="100"
+            align="center"
         />
         <el-table-column
-          prop="warehousingTime"
-          label="入库时间(天)"
-          width="100"
-          align="center"
+            prop="consolidationTime"
+            label="整合时间(天)"
+            width="100"
+            align="center"
         />
         <el-table-column
-          prop="launchTime"
-          label="发布时间(天)"
-          width="100"
-          align="center"
+            prop="freightTime"
+            label="运费时间(天)"
+            width="100"
+            align="center"
         />
         <el-table-column
-          prop="leadTime"
-          label="提前期(天)"
-          width="120"
-          align="center"
+            prop="clearanceTime"
+            label="清关时间(天)"
+            width="100"
+            align="center"
+        />
+        <el-table-column
+            prop="warehousingTime"
+            label="入库时间(天)"
+            width="100"
+            align="center"
+        />
+        <el-table-column
+            prop="launchTime"
+            label="发布时间(天)"
+            width="100"
+            align="center"
+        />
+        <el-table-column
+            prop="leadTime"
+            label="提前期(天)"
+            width="120"
+            align="center"
         >
           <template #default="scope">
             <el-tooltip
-              content="生产+整合+运费+清关+入库+发布时间总和"
-              placement="top"
+                content="生产+整合+运费+清关+入库+发布时间总和"
+                placement="top"
             >
               <span style="font-weight: bold; color: #409eff">
                 {{ calculateRowLeadTime(scope.row) }}
@@ -174,36 +188,48 @@
           </template>
         </el-table-column>
         <el-table-column
-          prop="warehouseType"
-          label="仓库类型"
-          width="120"
-          show-overflow-tooltip
+            prop="warehouseType"
+            label="仓库类型"
+            width="120"
+            show-overflow-tooltip
         />
         <el-table-column
-          prop="transportMode"
-          label="运输方式"
-          width="120"
-          show-overflow-tooltip
+            prop="transportMode"
+            label="运输方式"
+            width="120"
+            show-overflow-tooltip
         />
         <el-table-column
-          prop="chargePerson"
-          label="负责人"
-          width="120"
-          show-overflow-tooltip
+            prop="chargePerson"
+            label="负责人"
+            width="120"
+            show-overflow-tooltip
+        />
+        <el-table-column
+            prop="chargePersonTel"
+            label="负责人电话"
+            width="120"
+            show-overflow-tooltip
+        />
+        <el-table-column
+            prop="viewSort"
+            label="显示排序"
+            width="100"
+            align="center"
         />
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="scope">
             <el-button
-              type="primary"
-              size="small"
-              @click="openUpdateDialog(scope.row)"
+                type="primary"
+                size="small"
+                @click="openUpdateDialog(scope.row)"
             >
               编辑
             </el-button>
             <el-button
-              type="danger"
-              size="small"
-              @click="deleteSingle(scope.row)"
+                type="danger"
+                size="small"
+                @click="deleteSingle(scope.row)"
             >
               删除
             </el-button>
@@ -217,31 +243,31 @@
           已选择 {{ selectedRows.length }} 条
         </div>
         <el-pagination
-          v-model:current-page="pagination.pageNum"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
+            v-model:current-page="pagination.pageNum"
+            v-model:page-size="pagination.pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="pagination.total"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
         />
       </div>
     </el-card>
 
     <!-- 创建/编辑对话框 -->
     <el-dialog
-      v-model="dialogVisible"
-      :title="isCreateMode ? '新增SKU时间' : '编辑SKU时间'"
-      width="900px"
-      @close="resetForm"
+        v-model="dialogVisible"
+        :title="isCreateMode ? '新增SKU时间' : '编辑SKU时间'"
+        width="900px"
+        @close="resetForm"
     >
       <!-- 使用说明 -->
       <el-alert
-        v-if="isCreateMode"
-        title="使用说明"
-        type="info"
-        :closable="false"
-        style="margin-bottom: 16px"
+          v-if="isCreateMode"
+          title="使用说明"
+          type="info"
+          :closable="false"
+          style="margin-bottom: 16px"
       >
         <template #default>
           <ol style="margin: 0; padding-left: 20px; line-height: 1.6">
@@ -257,27 +283,27 @@
       </el-alert>
 
       <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="130px"
+          ref="formRef"
+          :model="formData"
+          :rules="formRules"
+          label-width="130px"
       >
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="SKU" prop="sku">
               <el-input
-                v-model="formData.sku"
-                placeholder="请输入SKU"
-                class="sku-input-group"
-                @blur="handleSkuChange"
-                @keyup.enter="handleSkuChange"
+                  v-model="formData.sku"
+                  placeholder="请输入SKU"
+                  class="sku-input-group"
+                  @blur="handleSkuChange"
+                  @keyup.enter="handleSkuChange"
               >
                 <template #append>
                   <el-button
-                    @click="handleSkuChange"
-                    :loading="loadingVendorItems"
-                    :icon="Search"
-                    type="primary"
+                      @click="handleSkuChange"
+                      :loading="loadingVendorItems"
+                      :icon="Search"
+                      type="primary"
                   >
                     查询
                   </el-button>
@@ -285,60 +311,103 @@
               </el-input>
             </el-form-item>
           </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="选项ID" prop="vendorItemId">
               <el-select
-                v-model="formData.vendorItemId"
-                placeholder="请先输入SKU查询"
-                class="vendor-item-select"
-                :loading="loadingVendorItems"
-                @change="handleVendorItemChange"
-                clearable
-                :disabled="vendorItemOptions.length === 0"
-                style="width: 100%"
+                  v-model="formData.vendorItemId"
+                  placeholder="请先输入SKU查询"
+                  class="vendor-item-select"
+                  :loading="loadingVendorItems"
+                  @change="handleVendorItemChange"
+                  clearable
+                  :disabled="vendorItemOptions.length === 0"
+                  style="width: 100%"
               >
                 <el-option
-                  v-for="item in vendorItemOptions"
-                  :key="item.vendorItemId"
-                  :label="`${item.vendorItemId} - ${item.itemName}`"
-                  :value="item.vendorItemId"
+                    v-for="item in vendorItemOptions"
+                    :key="item.vendorItemId"
+                    :label="`${item.vendorItemId} - ${item.itemName}`"
+                    :value="item.vendorItemId"
                 />
               </el-select>
               <div
-                v-if="vendorItemOptions.length > 1"
-                class="sku-query-result info"
+                  v-if="vendorItemOptions.length > 1"
+                  class="sku-query-result info"
               >
-                <el-icon><InfoFilled /></el-icon>
+                <el-icon>
+                  <InfoFilled/>
+                </el-icon>
                 找到 {{ vendorItemOptions.length }} 个匹配商品，请选择其中一个
               </div>
               <div
-                v-else-if="vendorItemOptions.length === 1"
-                class="sku-query-result success"
+                  v-else-if="vendorItemOptions.length === 1"
+                  class="sku-query-result success"
               >
-                <el-icon><SuccessFilled /></el-icon>
+                <el-icon>
+                  <SuccessFilled/>
+                </el-icon>
                 已自动选择唯一匹配商品
               </div>
               <div
-                v-else-if="
+                  v-else-if="
                   formData.sku &&
                   vendorItemOptions.length === 0 &&
                   !loadingVendorItems
                 "
-                class="sku-query-result warning"
+                  class="sku-query-result warning"
               >
-                <el-icon><WarningFilled /></el-icon>
+                <el-icon>
+                  <WarningFilled/>
+                </el-icon>
                 未找到匹配的商品，请检查SKU是否正确
               </div>
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="选项名称">
+              <el-input
+                  v-model="formData.optionName"
+                  placeholder="自动填充"
+                  readonly
+                  :disabled="vendorItemOptions.length === 0"
+              />
+            </el-form-item>
+          </el-col>
         </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="销售商品ID">
+              <el-input
+                  v-model="formData.sellerProductId"
+                  placeholder="自动填充"
+                  readonly
+                  :disabled="vendorItemOptions.length === 0"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="商品名称">
+              <el-input
+                  v-model="formData.productName"
+                  placeholder="自动填充"
+                  readonly
+                  :disabled="vendorItemOptions.length === 0"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
 
         <el-divider>
           <span style="color: #409eff">时间周期配置(天)</span>
         </el-divider>
 
         <div
-          style="
+            style="
             background: #f5f7fa;
             padding: 16px;
             border-radius: 8px;
@@ -349,10 +418,10 @@
             <el-col :span="8">
               <el-form-item label="生产时间" prop="productTime">
                 <el-input-number
-                  v-model="formData.productTime"
-                  :min="0"
-                  style="width: 100%"
-                  placeholder="0"
+                    v-model="formData.productTime"
+                    :min="0"
+                    style="width: 100%"
+                    placeholder="0"
                 />
                 <div style="font-size: 11px; color: #909399; margin-top: 2px">
                   产品制造耗时
@@ -362,10 +431,10 @@
             <el-col :span="8">
               <el-form-item label="整合时间" prop="consolidationTime">
                 <el-input-number
-                  v-model="formData.consolidationTime"
-                  :min="0"
-                  style="width: 100%"
-                  placeholder="0"
+                    v-model="formData.consolidationTime"
+                    :min="0"
+                    style="width: 100%"
+                    placeholder="0"
                 />
                 <div style="font-size: 11px; color: #909399; margin-top: 2px">
                   货物整合耗时
@@ -375,10 +444,10 @@
             <el-col :span="8">
               <el-form-item label="运费时间" prop="freightTime">
                 <el-input-number
-                  v-model="formData.freightTime"
-                  :min="0"
-                  style="width: 100%"
-                  placeholder="0"
+                    v-model="formData.freightTime"
+                    :min="0"
+                    style="width: 100%"
+                    placeholder="0"
                 />
                 <div style="font-size: 11px; color: #909399; margin-top: 2px">
                   运输在途耗时
@@ -391,10 +460,10 @@
             <el-col :span="8">
               <el-form-item label="清关时间" prop="clearanceTime">
                 <el-input-number
-                  v-model="formData.clearanceTime"
-                  :min="0"
-                  style="width: 100%"
-                  placeholder="0"
+                    v-model="formData.clearanceTime"
+                    :min="0"
+                    style="width: 100%"
+                    placeholder="0"
                 />
                 <div style="font-size: 11px; color: #909399; margin-top: 2px">
                   海关通关耗时
@@ -404,10 +473,10 @@
             <el-col :span="8">
               <el-form-item label="入库时间" prop="warehousingTime">
                 <el-input-number
-                  v-model="formData.warehousingTime"
-                  :min="0"
-                  style="width: 100%"
-                  placeholder="0"
+                    v-model="formData.warehousingTime"
+                    :min="0"
+                    style="width: 100%"
+                    placeholder="0"
                 />
                 <div style="font-size: 11px; color: #909399; margin-top: 2px">
                   货物入库耗时
@@ -417,10 +486,10 @@
             <el-col :span="8">
               <el-form-item label="发布时间" prop="launchTime">
                 <el-input-number
-                  v-model="formData.launchTime"
-                  :min="0"
-                  style="width: 100%"
-                  placeholder="0"
+                    v-model="formData.launchTime"
+                    :min="0"
+                    style="width: 100%"
+                    placeholder="0"
                 />
                 <div style="font-size: 11px; color: #909399; margin-top: 2px">
                   商品上架耗时
@@ -434,18 +503,18 @@
           <el-col :span="12">
             <el-form-item label="总提前期" prop="leadTime">
               <el-input
-                :value="calculatedLeadTime + ' 天'"
-                readonly
-                style="width: 100%; font-weight: bold"
+                  :value="calculatedLeadTime + ' 天'"
+                  readonly
+                  style="width: 100%; font-weight: bold"
               >
                 <template #prepend>
                   <el-icon style="color: #409eff">
-                    <Timer />
+                    <Timer/>
                   </el-icon>
                 </template>
               </el-input>
               <div
-                style="
+                  style="
                   font-size: 12px;
                   color: #409eff;
                   margin-top: 4px;
@@ -467,51 +536,59 @@
           <el-col :span="12">
             <el-form-item label="仓库类型" prop="warehouseType">
               <el-select
-                v-model="formData.warehouseType"
-                placeholder="请选择仓库类型"
-                style="width: 100%"
+                  v-model="formData.warehouseType"
+                  placeholder="请选择仓库类型"
+                  style="width: 100%"
               >
-                <el-option label="RG" value="RG" />
-                <el-option label="CGF" value="CGF" />
+                <el-option label="RG" value="RG"/>
+                <el-option label="CGF" value="CGF"/>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="运输方式">
+              <el-select
+                  v-model="formData.transportMode"
+                  placeholder="请选择运输方式"
+                  style="width: 100%"
+              >
+                <el-option label="LCL" value="LCL"/>
+                <el-option label="集运" value="集运"/>
+                <el-option label="20尺普柜" value="20尺普柜"/>
+                <el-option label="40尺普柜" value="40尺普柜"/>
+                <el-option label="海运快递" value="海运快递"/>
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
 
-        <el-divider>其他信息</el-divider>
-
         <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="运输方式" prop="transportMode">
-              <el-select
-                v-model="formData.transportMode"
-                placeholder="请选择运输方式"
-                style="width: 100%"
-              >
-                <el-option label="LCL" value="LCL" />
-                <el-option label="集运" value="集运" />
-                <el-option label="20尺普柜" value="20尺普柜" />
-                <el-option label="40尺普柜" value="40尺普柜" />
-                <el-option label="海运快递" value="海运快递" />
-              </el-select>
-            </el-form-item>
-          </el-col>
           <el-col :span="12">
             <el-form-item label="负责人" prop="chargePerson">
               <el-input
-                v-model="formData.chargePerson"
-                placeholder="请输入负责人"
+                  v-model="formData.chargePerson"
+                  placeholder="请输入负责人"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="负责人电话" prop="chargePersonTel">
+              <el-input
+                  v-model.number="formData.chargePersonTel"
+                  placeholder="请输入负责人电话"
               />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="负责人电话" prop="chargePersonTel">
-              <el-input
-                v-model.number="formData.chargePersonTel"
-                placeholder="请输入负责人电话"
+            <el-form-item label="显示排序" prop="viewSort">
+              <el-input-number
+                  v-model="formData.viewSort"
+                  :step="1"
+                  :min="0"
+                  placeholder="请输入显示排序"
+                  style="width: 100%"
               />
             </el-form-item>
           </el-col>
@@ -526,16 +603,16 @@
 
     <!-- 导入对话框 -->
     <el-dialog
-      v-model="importDialogVisible"
-      title="导入SKU时间数据"
-      width="600px"
-      @close="importFile = null"
+        v-model="importDialogVisible"
+        title="导入SKU时间数据"
+        width="600px"
+        @close="importFile = null"
     >
       <el-alert
-        title="导入说明"
-        type="info"
-        :closable="false"
-        style="margin-bottom: 16px"
+          title="导入说明"
+          type="info"
+          :closable="false"
+          style="margin-bottom: 16px"
       >
         <template #default>
           <ol style="margin: 0; padding-left: 20px; line-height: 1.6">
@@ -547,27 +624,29 @@
       </el-alert>
 
       <el-upload
-        :auto-upload="false"
-        :on-change="handleFileChange"
-        :file-list="[]"
-        accept=".xlsx,.xls"
-        :limit="1"
-        drag
+          :auto-upload="false"
+          :on-change="handleFileChange"
+          :file-list="[]"
+          accept=".xlsx,.xls"
+          :limit="1"
+          drag
       >
-        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-        <div class="el-upload__text">
-          将文件拖到此处，或<em>点击上传</em>
-        </div>
+        <el-icon class="el-icon--upload">
+          <upload-filled/>
+        </el-icon>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <template #tip>
-          <div class="el-upload__tip">
-            只能上传 Excel 文件，且不超过 10MB
-          </div>
+          <div class="el-upload__tip">只能上传 Excel 文件，且不超过 10MB</div>
         </template>
       </el-upload>
 
       <template #footer>
         <el-button @click="importDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleImport" :loading="importLoading">
+        <el-button
+            type="primary"
+            @click="handleImport"
+            :loading="importLoading"
+        >
           确认导入
         </el-button>
       </template>
@@ -606,6 +685,9 @@ const formData = ref<StockSkuTime>({
   id: undefined,
   sku: "",
   vendorItemId: undefined,
+  optionName: undefined,
+  sellerProductId: undefined,
+  productName: undefined,
   productTime: undefined,
   consolidationTime: undefined,
   freightTime: undefined,
@@ -617,11 +699,12 @@ const formData = ref<StockSkuTime>({
   chargePerson: "",
   chargePersonTel: undefined,
   transportMode: "",
+  viewSort: undefined,
 });
 
 const formRules = ref({
-  sku: [{ required: true, message: "请输入SKU", trigger: "blur" }],
-  vendorItemId: [{ required: true, message: "请输入项目ID", trigger: "blur" }],
+  sku: [{required: true, message: "请输入SKU", trigger: "blur"}],
+  vendorItemId: [{required: true, message: "请输入项目ID", trigger: "blur"}],
 });
 
 const tableData = ref<StockSkuTime[]>([]);
@@ -643,21 +726,23 @@ const calculatedLeadTime = computed(() => {
     launchTime,
   } = formData.value;
 
-  return (productTime || 0) +
+  return (
+      (productTime || 0) +
       (consolidationTime || 0) +
       (freightTime || 0) +
       (clearanceTime || 0) +
       (warehousingTime || 0) +
-      (launchTime || 0);
+      (launchTime || 0)
+  );
 });
 
 // 监听计算结果并更新formData中的leadTime
 watch(
-  calculatedLeadTime,
-  (newValue) => {
-    formData.value.leadTime = newValue;
-  },
-  { immediate: true },
+    calculatedLeadTime,
+    (newValue) => {
+      formData.value.leadTime = newValue;
+    },
+    {immediate: true},
 );
 
 // 计算表格行中的leadTime
@@ -671,12 +756,14 @@ const calculateRowLeadTime = (row: StockSkuTime) => {
     launchTime,
   } = row;
 
-  return (productTime || 0) +
+  return (
+      (productTime || 0) +
       (consolidationTime || 0) +
       (freightTime || 0) +
       (clearanceTime || 0) +
       (warehousingTime || 0) +
-      (launchTime || 0);
+      (launchTime || 0)
+  );
 };
 
 const pagination = ref({
@@ -689,9 +776,9 @@ const searchData = async () => {
   loading.value = true;
   try {
     const res = await stockSkuTimePage(
-      pagination.value.pageNum,
-      pagination.value.pageSize,
-      searchForm.value,
+        pagination.value.pageNum,
+        pagination.value.pageSize,
+        searchForm.value,
     );
 
     if (res && res.data) {
@@ -736,13 +823,14 @@ const handleSkuChange = async () => {
     const res = await getListBySku(sku.trim());
     if (res && res.data && res.data.length > 0) {
       vendorItemOptions.value = res.data;
-      // 如果只有一个选项，自动选中
       if (res.data.length === 1) {
         const item = res.data[0];
         formData.value.vendorItemId = item.vendorItemId;
+        formData.value.optionName = item.itemName;
+        formData.value.sellerProductId = item.sellerProductId;
+        formData.value.productName = item.sellerProductName;
         ElMessage.success("已自动填充商品信息");
       } else {
-        // 多个选项时清空 vendorItemId，让用户选择
         formData.value.vendorItemId = undefined;
         ElMessage.info(`找到 ${res.data.length} 个匹配商品，请选择其中一个`);
       }
@@ -761,11 +849,24 @@ const handleSkuChange = async () => {
   }
 };
 
-// VendorItemId 选择变化时的处理
 const handleVendorItemChange = () => {
   const selectedVendorItemId = formData.value.vendorItemId;
   if (selectedVendorItemId) {
-    ElMessage.success("已选择商品");
+    const selectedItem = vendorItemOptions.value.find(
+        (item) => item.vendorItemId === selectedVendorItemId,
+    );
+    if (selectedItem) {
+      if (!formData.value.optionName && selectedItem.itemName) {
+        formData.value.optionName = selectedItem.itemName;
+      }
+      if (!formData.value.sellerProductId && selectedItem.sellerProductId) {
+        formData.value.sellerProductId = selectedItem.sellerProductId;
+      }
+      if (!formData.value.productName && selectedItem.sellerProductName) {
+        formData.value.productName = selectedItem.sellerProductName;
+      }
+      ElMessage.success("已选择商品并填充相关信息");
+    }
   } else {
     ElMessage.info("已清空商品选择");
   }
@@ -796,13 +897,18 @@ const openCreateDialog = () => {
 const openUpdateDialog = (row?: StockSkuTime) => {
   isCreateMode.value = false;
   if (row) {
-    formData.value = { ...row };
+    formData.value = {
+      ...row,
+    };
   } else if (selectedRows.value.length === 1) {
-    formData.value = { ...selectedRows.value[0] };
+    formData.value = {
+      ...selectedRows.value[0],
+    };
   } else {
-    ElMessage.warning("请选择一条数据进行编辑");
+    ElMessage.warning("请选择一条记录进行编辑");
     return;
   }
+  formRef.value?.clearValidate();
   dialogVisible.value = true;
 };
 
@@ -819,6 +925,9 @@ const submitForm = async () => {
         const createData = {
           sku: formData.value.sku!,
           vendorItemId: formData.value.vendorItemId!,
+          optionName: formData.value.optionName,
+          sellerProductId: formData.value.sellerProductId,
+          productName: formData.value.productName,
           productTime: formData.value.productTime,
           consolidationTime: formData.value.consolidationTime,
           freightTime: formData.value.freightTime,
@@ -830,8 +939,9 @@ const submitForm = async () => {
           chargePerson: formData.value.chargePerson,
           chargePersonTel: formData.value.chargePersonTel?.toString(),
           transportMode: formData.value.transportMode,
+          viewSort: formData.value.viewSort,
         };
-        
+
         const res = await stockSkuTimeCreate(createData);
         if (res) {
           ElMessage.success("新增成功");
@@ -844,6 +954,9 @@ const submitForm = async () => {
           id: formData.value.id!,
           sku: formData.value.sku!,
           vendorItemId: formData.value.vendorItemId!,
+          optionName: formData.value.optionName,
+          sellerProductId: formData.value.sellerProductId,
+          productName: formData.value.productName,
           productTime: formData.value.productTime,
           consolidationTime: formData.value.consolidationTime,
           freightTime: formData.value.freightTime,
@@ -855,8 +968,9 @@ const submitForm = async () => {
           chargePerson: formData.value.chargePerson,
           chargePersonTel: formData.value.chargePersonTel?.toString(),
           transportMode: formData.value.transportMode,
+          viewSort: formData.value.viewSort,
         };
-        
+
         const res = await stockSkuTimeUpdate(updateData);
         if (res) {
           ElMessage.success("编辑成功");
@@ -884,24 +998,24 @@ const deleteSingle = (row: StockSkuTime) => {
     cancelButtonText: "取消",
     type: "warning",
   })
-    .then(async () => {
-      loading.value = true;
-      try {
-        const res = await stockSkuTimeDelete(row.id!);
-        if (res) {
-          ElMessage.success("删除成功");
-          searchData();
+      .then(async () => {
+        loading.value = true;
+        try {
+          const res = await stockSkuTimeDelete(row.id!);
+          if (res) {
+            ElMessage.success("删除成功");
+            searchData();
+          }
+        } catch (error) {
+          console.error("删除失败", error);
+          ElMessage.error("删除失败");
+        } finally {
+          loading.value = false;
         }
-      } catch (error) {
-        console.error("删除失败", error);
-        ElMessage.error("删除失败");
-      } finally {
-        loading.value = false;
-      }
-    })
-    .catch(() => {
-      ElMessage.info("已取消删除");
-    });
+      })
+      .catch(() => {
+        ElMessage.info("已取消删除");
+      });
 };
 
 const deleteSelected = () => {
@@ -911,34 +1025,34 @@ const deleteSelected = () => {
   }
 
   ElMessageBox.confirm(
-    `确认删除选中的 ${selectedRows.value.length} 条记录吗?`,
-    "删除提示",
-    {
-      confirmButtonText: "确认",
-      cancelButtonText: "取消",
-      type: "warning",
-    },
+      `确认删除选中的 ${selectedRows.value.length} 条记录吗?`,
+      "删除提示",
+      {
+        confirmButtonText: "确认",
+        cancelButtonText: "取消",
+        type: "warning",
+      },
   )
-    .then(async () => {
-      loading.value = true;
-      try {
-        const ids = selectedRows.value.map((row) => row.id).filter(Boolean);
-        for (const id of ids) {
-          await stockSkuTimeDelete(id as string);
+      .then(async () => {
+        loading.value = true;
+        try {
+          const ids = selectedRows.value.map((row) => row.id).filter(Boolean);
+          for (const id of ids) {
+            await stockSkuTimeDelete(id as string);
+          }
+          ElMessage.success("删除成功");
+          selectedRows.value = [];
+          searchData();
+        } catch (error) {
+          console.error("删除失败", error);
+          ElMessage.error("删除失败");
+        } finally {
+          loading.value = false;
         }
-        ElMessage.success("删除成功");
-        selectedRows.value = [];
-        searchData();
-      } catch (error) {
-        console.error("删除失败", error);
-        ElMessage.error("删除失败");
-      } finally {
-        loading.value = false;
-      }
-    })
-    .catch(() => {
-      ElMessage.info("已取消删除");
-    });
+      })
+      .catch(() => {
+        ElMessage.info("已取消删除");
+      });
 };
 
 const resetForm = () => {
@@ -946,6 +1060,10 @@ const resetForm = () => {
     id: undefined,
     sku: "",
     vendorItemId: undefined,
+    optionName: undefined,
+    sellerProductId: undefined,
+    productName: undefined,
+    viewSort: undefined,
     productTime: undefined,
     consolidationTime: undefined,
     freightTime: undefined,
@@ -958,23 +1076,22 @@ const resetForm = () => {
     chargePersonTel: undefined,
     transportMode: "",
   };
-  formRef.value?.clearValidate();
 };
 
 const exportData = async () => {
   try {
     const blob = await stockSkuTimeExport(searchForm.value);
-    
+
     // Create download link
     const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = `SKU时间数据_${new Date().toISOString().slice(0, 10)}.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
-    
+
     ElMessage.success("导出成功");
   } catch (error) {
     console.error("导出失败", error);
@@ -985,17 +1102,17 @@ const exportData = async () => {
 const exportTemplate = async () => {
   try {
     const blob = await stockSkuTimeExportTemplate();
-    
+
     // Create download link
     const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = `SKU时间导入模板.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
-    
+
     ElMessage.success("模板导出成功");
   } catch (error) {
     console.error("导出模板失败", error);
@@ -1029,8 +1146,10 @@ const handleImport = async () => {
 
   // 验证文件类型
   const fileName = importFile.value.name;
-  const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase();
-  if (fileExtension !== 'xlsx' && fileExtension !== 'xls') {
+  const fileExtension = fileName
+      .substring(fileName.lastIndexOf(".") + 1)
+      .toLowerCase();
+  if (fileExtension !== "xlsx" && fileExtension !== "xls") {
     ElMessage.error("请选择 Excel 文件 (.xlsx 或 .xls)");
     return;
   }
@@ -1043,19 +1162,19 @@ const handleImport = async () => {
       const total = result.total || 0;
       const successCount = result.successCount || 0;
       const failCount = result.failCount || 0;
-      
+
       let message = `导入完成！总计: ${total} 条，成功: ${successCount} 条，失败: ${failCount} 条`;
-      
+
       if (failCount > 0 && result.fail) {
         const failList = Array.isArray(result.fail) ? result.fail : [];
         if (failList.length > 0) {
-          message += `\n失败详情：\n${failList.slice(0, 5).join('\n')}`;
+          message += `\n失败详情：\n${failList.slice(0, 5).join("\n")}`;
           if (failList.length > 5) {
             message += `\n... 还有 ${failList.length - 5} 条失败记录`;
           }
         }
       }
-      
+
       ElMessage.success(message);
       importDialogVisible.value = false;
       importFile.value = null;
@@ -1065,7 +1184,9 @@ const handleImport = async () => {
     }
   } catch (error: any) {
     console.error("导入失败", error);
-    ElMessage.error(error?.response?.data?.message || "导入失败，请检查文件格式");
+    ElMessage.error(
+        error?.response?.data?.message || "导入失败，请检查文件格式",
+    );
   } finally {
     importLoading.value = false;
   }

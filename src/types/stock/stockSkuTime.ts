@@ -2,6 +2,9 @@ export interface StockSkuTime {
   id?: string;
   sku?: string;
   vendorItemId?: number;
+  optionName?: string;
+  sellerProductId?: number | string;
+  productName?: string;
   productTime?: number;
   consolidationTime?: number;
   freightTime?: number;
@@ -13,6 +16,7 @@ export interface StockSkuTime {
   chargePerson?: string;
   chargePersonTel?: number;
   transportMode?: string;
+  viewSort?: number;
   createTime?: string;
   updateTime?: string;
 }
