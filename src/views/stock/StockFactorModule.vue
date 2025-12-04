@@ -15,23 +15,12 @@
               新增
             </el-button>
             <el-button
-                type="warning"
-                @click="openUpdateDialog()"
-                :disabled="selectedRows.length !== 1"
-                style="margin-left: 8px"
-            >
-              编辑
-            </el-button>
-            <el-button
                 type="danger"
                 @click="deleteSelected"
                 :disabled="selectedRows.length === 0"
                 style="margin-left: 8px"
             >
               删除
-            </el-button>
-            <el-button type="info" @click="exportData" style="margin-left: 8px">
-              导出
             </el-button>
             <el-button
                 type="primary"
@@ -320,7 +309,7 @@
               v-model="formData.productName"
               placeholder="自动填充"
               readonly
-              :disabled="vendorItemOptions.length === 0"
+              :disabled="vendorItemOptions.length === 0" s
           />
         </el-form-item>
 

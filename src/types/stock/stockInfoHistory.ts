@@ -1,3 +1,5 @@
+import type {StockTimeInfo} from "./stockTimeInfo";
+
 export interface StockInfoHistory {
   id: string;
   stockInfoId: string;
@@ -25,6 +27,7 @@ export interface StockInfoHistory {
   recordDate: string;
   createTime: string;
   updateTime: string;
+    timeInfoList?: StockTimeInfo[];
 }
 
 export interface StockInfoHistoryQuery {

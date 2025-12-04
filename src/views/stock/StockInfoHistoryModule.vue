@@ -1,17 +1,18 @@
 <template>
   <div class="stock-info-history-module">
-    <el-card>
+    <!-- 搜索和操作卡片 -->
+    <el-card class="mb-4">
       <template #header>
         <div class="card-header">
           <span>库存历史记录</span>
           <div class="button-group">
-            <el-button type="primary" @click="searchData">搜索</el-button>
+            <el-button type="primary" @click="handleSearch">搜索</el-button>
             <el-button @click="resetSearch">重置</el-button>
             <el-button
-              type="danger"
-              @click="deleteSelected"
-              :disabled="selectedRows.length === 0"
-              style="margin-left: 8px"
+                :disabled="selectedRows.length === 0"
+                style="margin-left: 8px"
+                type="danger"
+                @click="deleteSelected"
             >
               删除
             </el-button>
@@ -27,37 +28,37 @@
         <el-form :model="searchForm" inline>
           <el-form-item label="SKU">
             <el-input
-              v-model="searchForm.sku"
-              placeholder="请输入SKU"
-              clearable
+                v-model="searchForm.sku"
+                clearable
+                placeholder="请输入SKU"
             />
           </el-form-item>
           <el-form-item label="选项ID">
             <el-input
-              v-model.number="searchForm.vendorItemId"
-              placeholder="请输入选项ID"
-              clearable
+                v-model.number="searchForm.vendorItemId"
+                clearable
+                placeholder="请输入选项ID"
             />
           </el-form-item>
           <el-form-item label="仓库类型">
             <el-select
-              v-model="searchForm.warehouseType"
-              placeholder="请选择仓库类型"
-              clearable
+                v-model="searchForm.warehouseType"
+                clearable
+                placeholder="请选择仓库类型"
             >
-              <el-option label="RG" value="RG" />
-              <el-option label="CGF" value="CGF" />
+              <el-option label="RG" value="RG"/>
+              <el-option label="CGF" value="CGF"/>
             </el-select>
           </el-form-item>
           <el-form-item label="库存等级">
             <el-select
-              v-model="searchForm.stockLevel"
-              placeholder="请选择库存等级"
-              clearable
+                v-model="searchForm.stockLevel"
+                clearable
+                placeholder="请选择库存等级"
             >
-              <el-option label="高" value="高" />
-              <el-option label="中" value="中" />
-              <el-option label="低" value="低" />
+              <el-option label="高" value="HIGH"/>
+              <el-option label="中" value="MID"/>
+              <el-option label="低" value="LOW"/>
             </el-select>
           </el-form-item>
         </el-form>
@@ -65,49 +66,51 @@
 
       <!-- 数据表格 -->
       <el-table
-        :data="tableData"
-        v-loading="loading"
-        @selection-change="handleSelectionChange"
-        row-key="id"
-        style="width: 100%; margin-top: 20px"
-        max-height="600"
+          v-loading="loading"
+          :data="tableData"
+          :row-class-name="getRowClassName"
+          max-height="600"
+          row-key="id"
+          style="width: 100%; margin-top: 20px"
+          @selection-change="handleSelectionChange"
+          @row-click="handleRowClick"
       >
-        <el-table-column type="selection" width="50" />
+        <el-table-column type="selection" width="50"/>
         <el-table-column
-          prop="sku"
-          label="SKU"
-          width="120"
-          show-overflow-tooltip
+            label="SKU"
+            prop="sku"
+            show-overflow-tooltip
+            width="120"
         />
         <el-table-column
-          prop="vendorItemId"
-          label="选项ID"
-          width="100"
-          align="center"
+            align="center"
+            label="选项ID"
+            prop="vendorItemId"
+            width="110"
         />
         <el-table-column
-          prop="itemName"
-          label="商品名称"
-          width="150"
-          show-overflow-tooltip
+            label="选项名称"
+            prop="itemName"
+            show-overflow-tooltip
+            width="150"
         />
         <el-table-column
-          prop="currentQuantity"
-          label="当前库存"
-          width="100"
-          align="center"
+            align="center"
+            label="当前库存"
+            prop="currentQuantity"
+            width="100"
         />
         <el-table-column
-          prop="finalQuantity"
-          label="建议补货量"
-          width="100"
-          align="center"
+            align="center"
+            label="最终补货量"
+            prop="finalQuantity"
+            width="100"
         />
         <el-table-column
-          prop="stockLevel"
-          label="库存等级"
-          width="100"
-          align="center"
+            align="center"
+            label="库存等级"
+            prop="stockLevel"
+            width="100"
         >
           <template #default="scope">
             <el-tag :type="getStockLevelType(scope.row.stockLevel)">
@@ -116,50 +119,42 @@
           </template>
         </el-table-column>
         <el-table-column
-          prop="warehouseType"
-          label="仓库类型"
-          width="100"
-          align="center"
+            align="center"
+            label="仓库类型"
+            prop="warehouseType"
+            width="100"
         />
         <el-table-column
-          prop="purchaseOrderId"
-          label="订货单号"
-          width="140"
-          show-overflow-tooltip
+            label="订货单号"
+            prop="purchaseOrderId"
+            show-overflow-tooltip
+            width="140"
         />
         <el-table-column
-          prop="recordDate"
-          label="记录日期"
-          width="120"
-          align="center"
+            align="center"
+            label="记录日期"
+            prop="recordDate"
+            width="120"
         />
         <el-table-column
-          prop="createTime"
-          label="创建时间"
-          width="180"
-          align="center"
+            align="center"
+            label="创建时间"
+            prop="createTime"
+            width="180"
         >
           <template #default="scope">
             {{ formatDateTime(scope.row.createTime) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column fixed="right" label="操作" width="80">
           <template #default="scope">
             <el-button
-              type="primary"
-              size="small"
-              link
-              @click="openDetailDialog(scope.row)"
+                link
+                size="small"
+                type="primary"
+                @click.stop="openDetailPanel(scope.row)"
             >
               详情
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              link
-              @click="deleteRow(scope.row)"
-            >
-              删除
             </el-button>
           </template>
         </el-table-column>
@@ -171,225 +166,113 @@
           已选择 {{ selectedRows.length }} 条
         </div>
         <el-pagination
-          v-model:current-page="pagination.pageNum"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
+            v-model:current-page="pagination.pageNum"
+            v-model:page-size="pagination.pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="pagination.total"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
         />
       </div>
     </el-card>
 
-    <!-- 详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="库存历史详情" width="900px">
-      <el-tabs v-model="activeTab">
-        <!-- 基础信息 -->
-        <el-tab-pane label="基础信息" name="basic">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">SKU:</span>
-                <span class="value">{{ detailData.sku }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">选项ID:</span>
-                <span class="value">{{ detailData.vendorItemId }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">商品名称:</span>
-                <span class="value">{{ detailData.itemName }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">仓库类型:</span>
-                <span class="value">{{ detailData.warehouseType }}</span>
-              </div>
-            </el-col>
-          </el-row>
-        </el-tab-pane>
+    <!-- 详情面板 - 时间计划信息 -->
+    <el-card v-if="selectedDetail" class="detail-panel">
+      <template #header>
+        <div class="detail-header">
+          <span>{{ selectedDetail.sku }} - {{ selectedDetail.itemName }}</span>
+          <el-button type="text" @click="closeDetailPanel">关闭</el-button>
+        </div>
+      </template>
 
-        <!-- 库存数据 -->
-        <el-tab-pane label="库存数据" name="inventory">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">当前库存:</span>
-                <span class="value">{{ detailData.currentQuantity }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">待入仓库存:</span>
-                <span class="value">{{ detailData.waitInCargo }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">订单数量:</span>
-                <span class="value">{{ detailData.orderQuantity }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">建议补货量:</span>
-                <span class="value">{{ detailData.finalQuantity }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">安全库存:</span>
-                <span class="value">{{ detailData.safetyStock }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">补货触发点:</span>
-                <span class="value">{{ detailData.reorderPoint }}</span>
-              </div>
-            </el-col>
-          </el-row>
-        </el-tab-pane>
+      <div class="time-info-container">
+        <div
+            v-for="(timeInfo) in selectedDetail.timeInfoList"
+            :key="timeInfo.id"
+            class="time-info-card"
+        >
+          <div class="time-info-header">
+            <span class="phase-badge">{{ timeInfo.phase }}</span>
+            <div class="header-actions">
+              <el-tag
+                  :type="timeInfo.status ? 'success' : 'danger'"
+                  size="small"
+              >
+                {{ timeInfo.status ? '完成' : '未开始' }}
+              </el-tag>
+              <el-button
+                  :disabled="timeInfo.status === true"
+                  :type="timeInfo.status ? 'success' : 'success'"
+                  size="small"
+                  @click="toggleTimeInfoStatus(timeInfo)"
+              >
+                {{ timeInfo.status ? '完成' : '完成' }}
+              </el-button>
+            </div>
+          </div>
 
-        <!-- 预测和率计算 -->
-        <el-tab-pane label="预测和计算" name="forecast">
-          <el-row :gutter="20">
+          <el-row :gutter="20" class="time-info-content">
             <el-col :span="12">
-              <div class="info-item">
-                <span class="label">基础预测:</span>
-                <span class="value">{{ formatNumber(detailData.baseForecast) }}</span>
+              <div class="time-item">
+                <span class="label">主要任务:</span>
+                <span class="value">{{ timeInfo.mainTask }}</span>
               </div>
             </el-col>
             <el-col :span="12">
-              <div class="info-item">
-                <span class="label">销售预测:</span>
-                <span class="value">{{ detailData.salesForecast }}</span>
+              <div class="time-item">
+                <span class="label">责任方:</span>
+                <span class="value">{{ timeInfo.responsibleParty }}</span>
               </div>
             </el-col>
             <el-col :span="12">
-              <div class="info-item">
-                <span class="label">LT (前置期):</span>
-                <span class="value">{{ formatNumber(detailData.lt) }}</span>
+              <div class="time-item">
+                <span class="label">计划日期:</span>
+                <span class="value">{{ timeInfo.plannedDate }}</span>
               </div>
             </el-col>
             <el-col :span="12">
-              <div class="info-item">
-                <span class="label">缺货率:</span>
-                <span class="value">{{ formatNumber(detailData.stockoutRate, 2) }}%</span>
+              <div class="time-item">
+                <span class="label">最后日期:</span>
+                <span class="value">{{ timeInfo.lastDate }}</span>
               </div>
             </el-col>
             <el-col :span="12">
-              <div class="info-item">
-                <span class="label">体积 (Cube):</span>
-                <span class="value">{{ formatNumber(detailData.cube, 4) }}</span>
+              <div class="time-item">
+                <span class="label">负责人:</span>
+                <span class="value">{{ timeInfo.chargePerson }}</span>
               </div>
             </el-col>
             <el-col :span="12">
-              <div class="info-item">
-                <span class="label">库存等级:</span>
-                <span class="value">
-                  <el-tag :type="getStockLevelType(detailData.stockLevel)">
-                    {{ detailData.stockLevel }}
-                  </el-tag>
-                </span>
+              <div class="time-item">
+                <span class="label">负责人电话:</span>
+                <span class="value">{{ timeInfo.chargePersonTel }}</span>
+              </div>
+            </el-col>
+            <el-col v-if="timeInfo.des" :span="24">
+              <div class="time-item">
+                <span class="label">描述:</span>
+                <span class="value">{{ timeInfo.des }}</span>
               </div>
             </el-col>
           </el-row>
-        </el-tab-pane>
+        </div>
 
-        <!-- 时间信息 -->
-        <el-tab-pane label="时间信息" name="dates">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">可用日期:</span>
-                <span class="value">{{ detailData.stockCanUseDate }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">最新到达日期:</span>
-                <span class="value">{{ detailData.latestArrivalDate }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">最新订单日期:</span>
-                <span class="value">{{ detailData.latestOrderDate }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">记录日期:</span>
-                <span class="value">{{ detailData.recordDate }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">创建时间:</span>
-                <span class="value">{{ formatDateTime(detailData.createTime) }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">更新时间:</span>
-                <span class="value">{{ formatDateTime(detailData.updateTime) }}</span>
-              </div>
-            </el-col>
-          </el-row>
-        </el-tab-pane>
-
-        <!-- 订货单信息 -->
-        <el-tab-pane label="订货单信息" name="order">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">订货单号:</span>
-                <span class="value">{{ detailData.purchaseOrderId }}</span>
-              </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="info-item">
-                <span class="label">库存信息ID:</span>
-                <span class="value">{{ detailData.stockInfoId }}</span>
-              </div>
-            </el-col>
-            <el-col :span="24">
-              <div class="info-item">
-                <span class="label">商品图片:</span>
-                <div v-if="detailData.productImg" style="margin-top: 8px">
-                  <img
-                    :src="detailData.productImg"
-                    alt="产品图片"
-                    style="max-width: 200px; max-height: 200px; border-radius: 4px"
-                  />
-                </div>
-                <span v-else class="value">无图片</span>
-              </div>
-            </el-col>
-          </el-row>
-        </el-tab-pane>
-      </el-tabs>
-    </el-dialog>
+        <el-empty
+            v-if="!selectedDetail.timeInfoList || selectedDetail.timeInfoList.length === 0"
+            description="暂无时间信息"
+        />
+      </div>
+    </el-card>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
-import {
-  stockInfoHistoryPage,
-  stockInfoHistoryDelete,
-  stockInfoHistoryBatchDelete,
-  stockInfoHistoryExport,
-} from "@/api/stock/stockInfoHistory";
-import type { StockInfoHistory } from "@/types/stock/stockInfoHistory";
+import {onMounted, ref} from "vue";
+import {ElMessage, ElMessageBox} from "element-plus";
+import {stockInfoHistoryBatchDelete, stockInfoHistoryExport, stockInfoHistoryPage,} from "@/api/stock/stockInfoHistory";
+import {stockTimeInfoUpdateStatus} from "@/api/stock/stockTimeInfo";
+import type {StockInfoHistory} from "@/types/stock/stockInfoHistory";
 
 const searchForm = ref({
   sku: "",
@@ -401,22 +284,8 @@ const searchForm = ref({
 const tableData = ref<StockInfoHistory[]>([]);
 const loading = ref(false);
 const selectedRows = ref<StockInfoHistory[]>([]);
-const detailDialogVisible = ref(false);
-const activeTab = ref("basic");
-
-const detailData = ref<StockInfoHistory>({
-  id: "",
-  stockInfoId: "",
-  sku: "",
-  vendorItemId: 0,
-  itemName: "",
-  stockLevel: "",
-  warehouseType: "",
-  purchaseOrderId: "",
-  recordDate: "",
-  createTime: "",
-  updateTime: "",
-});
+const selectedDetail = ref<StockInfoHistory | null>(null);
+const updatingTimeInfoId = ref<string | null>(null);
 
 const pagination = ref({
   pageNum: 1,
@@ -424,16 +293,21 @@ const pagination = ref({
   total: 0,
 });
 
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  searchData();
+};
+
 const searchData = async () => {
   loading.value = true;
   try {
     const res = await stockInfoHistoryPage(
-      pagination.value.pageNum,
-      pagination.value.pageSize,
-      searchForm.value.sku || undefined,
-      searchForm.value.vendorItemId || undefined,
-      searchForm.value.warehouseType || undefined,
-      searchForm.value.stockLevel || undefined,
+        Math.max(pagination.value.pageNum - 1, 0),
+        pagination.value.pageSize,
+        searchForm.value.sku || undefined,
+        searchForm.value.vendorItemId || undefined,
+        searchForm.value.warehouseType || undefined,
+        searchForm.value.stockLevel || undefined,
     );
 
     if (res && res.data) {
@@ -458,6 +332,8 @@ const resetSearch = () => {
     warehouseType: "",
     stockLevel: "",
   };
+  pagination.value.pageNum = 1;
+  searchData();
 };
 
 const handleSelectionChange = (rows: StockInfoHistory[]) => {
@@ -475,36 +351,20 @@ const handleCurrentChange = (page: number) => {
   searchData();
 };
 
-const openDetailDialog = (row: StockInfoHistory) => {
-  detailData.value = { ...row };
-  activeTab.value = "basic";
-  detailDialogVisible.value = true;
+const openDetailPanel = (row: StockInfoHistory) => {
+  selectedDetail.value = JSON.parse(JSON.stringify(row));
 };
 
-const deleteRow = async (row: StockInfoHistory) => {
-  ElMessageBox.confirm(
-    "是否删除该记录？删除后无法恢复。",
-    "警告",
-    {
-      confirmButtonText: "确认",
-      cancelButtonText: "取消",
-      type: "warning",
-    },
-  )
-    .then(async () => {
-      loading.value = true;
-      try {
-        await stockInfoHistoryDelete(row.id);
-        ElMessage.success("删除成功");
-        searchData();
-      } catch (err) {
-        console.error("删除失败", err);
-        ElMessage.error("删除失败");
-      } finally {
-        loading.value = false;
-      }
-    })
-    .catch(() => {});
+const closeDetailPanel = () => {
+  selectedDetail.value = null;
+};
+
+const handleRowClick = (row: StockInfoHistory) => {
+  openDetailPanel(row);
+};
+
+const getRowClassName = ({row}: { row: StockInfoHistory }) => {
+  return selectedDetail.value?.id === row.id ? "highlight-row" : "";
 };
 
 const deleteSelected = async () => {
@@ -514,39 +374,40 @@ const deleteSelected = async () => {
   }
 
   ElMessageBox.confirm(
-    `是否删除选中的 ${selectedRows.value.length} 条记录？删除后无法恢复。`,
-    "警告",
-    {
-      confirmButtonText: "确认",
-      cancelButtonText: "取消",
-      type: "warning",
-    },
+      `是否删除选中的 ${selectedRows.value.length} 条记录？删除后无法恢复。`,
+      "警告",
+      {
+        confirmButtonText: "确认",
+        cancelButtonText: "取消",
+        type: "warning",
+      },
   )
-    .then(async () => {
-      loading.value = true;
-      try {
-        const ids = selectedRows.value.map((row) => row.id);
-        await stockInfoHistoryBatchDelete(ids);
-        ElMessage.success("删除成功");
-        selectedRows.value = [];
-        searchData();
-      } catch (err) {
-        console.error("删除失败", err);
-        ElMessage.error("删除失败");
-      } finally {
-        loading.value = false;
-      }
-    })
-    .catch(() => {});
+      .then(async () => {
+        loading.value = true;
+        try {
+          const ids = selectedRows.value.map((row) => row.id);
+          await stockInfoHistoryBatchDelete(ids);
+          ElMessage.success("删除成功");
+          selectedRows.value = [];
+          searchData();
+        } catch (err) {
+          console.error("删除失败", err);
+          ElMessage.error("删除失败");
+        } finally {
+          loading.value = false;
+        }
+      })
+      .catch(() => {
+      });
 };
 
 const exportData = async () => {
   try {
     const blob = await stockInfoHistoryExport(
-      searchForm.value.sku || undefined,
-      searchForm.value.vendorItemId || undefined,
-      searchForm.value.warehouseType || undefined,
-      searchForm.value.stockLevel || undefined,
+        searchForm.value.sku || undefined,
+        searchForm.value.vendorItemId || undefined,
+        searchForm.value.warehouseType || undefined,
+        searchForm.value.stockLevel || undefined,
     );
 
     const url = window.URL.createObjectURL(blob);
@@ -567,20 +428,15 @@ const exportData = async () => {
 
 const getStockLevelType = (level?: string) => {
   switch (level) {
-    case "高":
+    case "LOW":
       return "success";
-    case "中":
+    case "MID":
       return "warning";
-    case "低":
+    case "HIGH":
       return "danger";
     default:
       return "info";
   }
-};
-
-const formatNumber = (value?: number, digits = 2) => {
-  if (value === undefined || value === null) return "-";
-  return Number(value).toFixed(digits);
 };
 
 const formatDateTime = (dateTime?: string) => {
@@ -600,6 +456,29 @@ const formatDateTime = (dateTime?: string) => {
   }
 };
 
+const toggleTimeInfoStatus = async (timeInfo: any) => {
+  if (updatingTimeInfoId.value === timeInfo.id) return;
+
+  updatingTimeInfoId.value = timeInfo.id;
+  const newStatus = !timeInfo.status;
+  const statusText = newStatus ? "完成" : "未开始";
+
+  try {
+    await stockTimeInfoUpdateStatus({
+      id: timeInfo.id,
+      status: newStatus,
+    });
+
+    timeInfo.status = newStatus;
+    ElMessage.success(`状态已${statusText}`);
+  } catch (err) {
+    console.error(`${statusText}失败`, err);
+    ElMessage.error(`${statusText}失败`);
+  } finally {
+    updatingTimeInfoId.value = null;
+  }
+};
+
 onMounted(() => {
   searchData();
 });
@@ -608,6 +487,10 @@ onMounted(() => {
 <style scoped>
 .stock-info-history-module {
   padding: 16px;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
 }
 
 .card-header {
@@ -637,26 +520,79 @@ onMounted(() => {
   gap: 12px;
 }
 
-.info-item {
-  padding: 12px 0;
+.detail-panel {
+  margin-top: 20px;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.time-info-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.time-info-card {
+  border: 1px solid var(--el-border-color);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--el-bg-color-overlay);
+}
+
+.time-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--el-border-color);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phase-badge {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+
+.time-info-content {
+  margin-top: 12px;
+}
+
+.time-item {
+  padding: 8px 0;
   display: flex;
   align-items: flex-start;
 }
 
-.info-item:last-child {
-  border-bottom: none;
-}
-
-.info-item .label {
+.time-item .label {
   font-weight: 500;
   margin-right: 12px;
-  min-width: 120px;
+  min-width: 100px;
   color: var(--el-text-color-primary);
+  flex-shrink: 0;
 }
 
-.info-item .value {
+.time-item .value {
   color: var(--el-text-color-regular);
   word-break: break-all;
+  flex: 1;
+}
+
+:deep(.highlight-row) {
+  background-color: var(--el-color-primary-light-9) !important;
 }
 </style>

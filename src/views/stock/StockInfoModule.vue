@@ -161,8 +161,14 @@
             align="center"
         />
         <el-table-column
-            prop="finalQuantity"
+            align="center"
             label="建议补货量"
+            prop="orderQuantity"
+            width="100"
+        />
+        <el-table-column
+            prop="finalQuantity"
+            label="最终补货量"
             width="100"
             align="center"
         />
@@ -246,32 +252,12 @@
           <el-input v-model="formData.itemName" disabled/>
         </el-form-item>
 
-        <el-form-item label="基础预测" prop="baseForecast">
+        <el-form-item label="最终补货量" prop="finalQuantity">
           <el-input-number
-              v-model="formData.baseForecast"
-              :precision="2"
-              :step="0.01"
-              placeholder="请输入基础预测"
-              style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="安全库存" prop="safetyStock">
-          <el-input-number
-              v-model="formData.safetyStock"
+              v-model="formData.finalQuantity"
               :step="1"
               :min="0"
-              placeholder="请输入安全库存"
-              style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="再订购点" prop="reorderPoint">
-          <el-input-number
-              v-model="formData.reorderPoint"
-              :step="1"
-              :min="0"
-              placeholder="请输入再订购点"
+              placeholder="请输入最终补货量"
               style="width: 100%"
           />
         </el-form-item>
@@ -320,6 +306,7 @@ interface StockInfoFormData {
   itemName?: string;
   baseForecast?: number;
   safetyStock?: number;
+  finalQuantity: number;
   reorderPoint?: number;
   stockLevel?: string;
 }
@@ -330,20 +317,15 @@ const formData = ref<StockInfoFormData>({
   vendorItemId: undefined,
   itemName: "",
   baseForecast: undefined,
+  finalQuantity: undefined,
   safetyStock: undefined,
   reorderPoint: undefined,
   stockLevel: "",
 });
 
 const formRules = {
-  baseForecast: [
-    {required: false, message: "请输入基础预测", trigger: "blur"},
-  ],
-  safetyStock: [
-    {required: false, message: "请输入安全库存", trigger: "blur"},
-  ],
-  reorderPoint: [
-    {required: false, message: "请输入再订购点", trigger: "blur"},
+  finalQuantity: [
+    {required: false, message: "请输入最终补货量", trigger: "blur"},
   ],
   stockLevel: [{required: false, message: "请选择库存等级", trigger: "blur"}],
 };
@@ -424,6 +406,7 @@ const openUpdateDialog = (row?: StockInfo) => {
     vendorItemId: row.vendorItemId,
     itemName: row.itemName,
     baseForecast: row.baseForecast,
+    finalQuantity: row.finalQuantity,
     safetyStock: row.safetyStock,
     reorderPoint: row.reorderPoint,
     stockLevel: row.stockLevel,
@@ -444,6 +427,7 @@ const submitForm = async () => {
         baseForecast: formData.value.baseForecast,
         safetyStock: formData.value.safetyStock,
         reorderPoint: formData.value.reorderPoint,
+        finalQuantity: row.finalQuantity,
         stockLevel: formData.value.stockLevel,
       };
 

@@ -37,3 +37,15 @@ export const stockTimeInfoExport = (
         },
         responseType: "blob",
     });
+
+export const stockTimeInfoByStockInfoId = (
+    stockInfoId: string,
+    pageNum: number,
+    pageSize: number,
+) =>
+    request.get(`/api/v1/stock/time-info/by-stock-info/${stockInfoId}`, {
+        params: {
+            pageNum,
+            pageSize,
+        },
+    });

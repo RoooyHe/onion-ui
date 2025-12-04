@@ -8,17 +8,17 @@
             <el-button type="primary" @click="searchData">搜索</el-button>
             <el-button @click="resetSearch">重置</el-button>
             <el-button
-              type="warning"
-              @click="openUpdateDialog()"
-              :disabled="selectedRows.length !== 1"
-              style="margin-left: 8px"
+                :disabled="selectedRows.length !== 1"
+                style="margin-left: 8px"
+                type="warning"
+                @click="openUpdateDialog()"
             >
               编辑状态
             </el-button>
             <el-button
-              type="info"
-              @click="exportData"
-              style="margin-left: 8px"
+                style="margin-left: 8px"
+                type="info"
+                @click="exportData"
             >
               导出
             </el-button>
@@ -31,37 +31,37 @@
         <el-form :model="searchForm" inline>
           <el-form-item label="SKU">
             <el-input
-              v-model="searchForm.sku"
-              placeholder="请输入SKU"
-              clearable
+                v-model="searchForm.sku"
+                clearable
+                placeholder="请输入SKU"
             />
           </el-form-item>
           <el-form-item label="选项ID">
             <el-input
-              v-model.number="searchForm.vendorItemId"
-              placeholder="请输入选项ID"
-              clearable
+                v-model.number="searchForm.vendorItemId"
+                clearable
+                placeholder="请输入选项ID"
             />
           </el-form-item>
           <el-form-item label="阶段">
             <el-select
-              v-model="searchForm.phase"
-              placeholder="请选择阶段"
-              clearable
+                v-model="searchForm.phase"
+                clearable
+                placeholder="请选择阶段"
             >
-              <el-option label="计划" value="计划" />
-              <el-option label="进行中" value="进行中" />
-              <el-option label="已完成" value="已完成" />
+              <el-option label="计划" value="计划"/>
+              <el-option label="进行中" value="进行中"/>
+              <el-option label="已完成" value="已完成"/>
             </el-select>
           </el-form-item>
           <el-form-item label="状态">
             <el-select
-              v-model="searchForm.status"
-              placeholder="请选择状态"
-              clearable
+                v-model="searchForm.status"
+                clearable
+                placeholder="请选择状态"
             >
-              <el-option label="激活" :value="true" />
-              <el-option label="停用" :value="false" />
+              <el-option :value="true" label="激活"/>
+              <el-option :value="false" label="停用"/>
             </el-select>
           </el-form-item>
         </el-form>
@@ -69,61 +69,61 @@
 
       <!-- 数据表格 -->
       <el-table
-        :data="tableData"
-        v-loading="loading"
-        @selection-change="handleSelectionChange"
-        row-key="id"
-        style="width: 100%; margin-top: 20px"
-        max-height="600"
+          v-loading="loading"
+          :data="tableData"
+          max-height="600"
+          row-key="id"
+          style="width: 100%; margin-top: 20px"
+          @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="50" />
+        <el-table-column type="selection" width="50"/>
         <el-table-column
-          prop="sku"
-          label="SKU"
-          width="120"
-          show-overflow-tooltip
+            label="SKU"
+            prop="sku"
+            show-overflow-tooltip
+            width="120"
         />
         <el-table-column
-          prop="vendorItemId"
-          label="选项ID"
-          width="100"
-          align="center"
+            align="center"
+            label="选项ID"
+            prop="vendorItemId"
+            width="100"
         />
         <el-table-column
-          prop="phase"
-          label="阶段"
-          width="100"
-          align="center"
+            align="center"
+            label="阶段"
+            prop="phase"
+            width="100"
         />
         <el-table-column
-          prop="mainTask"
-          label="主要任务"
-          width="150"
-          show-overflow-tooltip
+            label="主要任务"
+            prop="mainTask"
+            show-overflow-tooltip
+            width="150"
         />
         <el-table-column
-          prop="responsibleParty"
-          label="责任方"
-          width="120"
-          show-overflow-tooltip
+            label="责任方"
+            prop="responsibleParty"
+            show-overflow-tooltip
+            width="120"
         />
         <el-table-column
-          prop="plannedDate"
-          label="计划日期"
-          width="120"
-          align="center"
+            align="center"
+            label="计划日期"
+            prop="plannedDate"
+            width="120"
         />
         <el-table-column
-          prop="lastDate"
-          label="最后日期"
-          width="120"
-          align="center"
+            align="center"
+            label="最后日期"
+            prop="lastDate"
+            width="120"
         />
         <el-table-column
-          prop="status"
-          label="状态"
-          width="100"
-          align="center"
+            align="center"
+            label="状态"
+            prop="status"
+            width="100"
         >
           <template #default="scope">
             <el-tag :type="scope.row.status ? 'success' : 'danger'">
@@ -132,17 +132,17 @@
           </template>
         </el-table-column>
         <el-table-column
-          prop="chargePerson"
-          label="负责人"
-          width="120"
-          show-overflow-tooltip
+            label="负责人"
+            prop="chargePerson"
+            show-overflow-tooltip
+            width="120"
         />
         <el-table-column label="操作" width="100" fixed="right">
           <template #default="scope">
             <el-button
-              type="primary"
-              size="small"
-              @click="openUpdateDialog(scope.row)"
+                size="small"
+                type="primary"
+                @click="openUpdateDialog(scope.row)"
             >
               编辑
             </el-button>
@@ -156,64 +156,64 @@
           已选择 {{ selectedRows.length }} 条
         </div>
         <el-pagination
-          v-model:current-page="pagination.pageNum"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
+            v-model:current-page="pagination.pageNum"
+            v-model:page-size="pagination.pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="pagination.total"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
         />
       </div>
     </el-card>
 
     <!-- 编辑对话框 -->
     <el-dialog
-      v-model="dialogVisible"
-      title="编辑状态"
-      width="500px"
+        v-model="dialogVisible"
+        title="编辑状态"
+        width="500px"
     >
       <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="120px"
+          ref="formRef"
+          :model="formData"
+          :rules="formRules"
+          label-width="120px"
       >
         <el-form-item label="SKU">
           <el-input
-            v-model="formData.sku"
-            disabled
+              v-model="formData.sku"
+              disabled
           />
         </el-form-item>
 
         <el-form-item label="选项ID">
           <el-input
-            v-model.number="formData.vendorItemId"
-            disabled
+              v-model.number="formData.vendorItemId"
+              disabled
           />
         </el-form-item>
 
         <el-form-item label="阶段">
           <el-input
-            v-model="formData.phase"
-            disabled
+              v-model="formData.phase"
+              disabled
           />
         </el-form-item>
 
         <el-form-item label="主要任务">
           <el-input
-            v-model="formData.mainTask"
-            disabled
+              v-model="formData.mainTask"
+              disabled
           />
         </el-form-item>
 
         <el-form-item label="状态" prop="status">
           <el-switch
-            v-model="formData.status"
-            active-text="激活"
-            inactive-text="停用"
-            :active-value="true"
-            :inactive-value="false"
+              v-model="formData.status"
+              :active-value="true"
+              :inactive-value="false"
+              active-text="激活"
+              inactive-text="停用"
           />
         </el-form-item>
       </el-form>
@@ -227,15 +227,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import type { FormInstance } from "element-plus";
-import { ElMessage } from "element-plus";
-import {
-  stockTimeInfoPage,
-  stockTimeInfoUpdateStatus,
-  stockTimeInfoExport,
-} from "@/api/stock/stockTimeInfo";
-import type { StockTimeInfo } from "@/types/stock/stockTimeInfo";
+import {onMounted, ref} from "vue";
+import type {FormInstance} from "element-plus";
+import {ElMessage} from "element-plus";
+import {stockTimeInfoExport, stockTimeInfoPage, stockTimeInfoUpdateStatus,} from "@/api/stock/stockTimeInfo";
+import type {StockTimeInfo} from "@/types/stock/stockTimeInfo";
 
 const formRef = ref<FormInstance>();
 
@@ -265,7 +261,7 @@ const formData = ref<StockTimeInfoFormData>({
 });
 
 const formRules = {
-  status: [{ required: false, message: "请选择状态", trigger: "blur" }],
+  status: [{required: false, message: "请选择状态", trigger: "blur"}],
 };
 
 const tableData = ref<StockTimeInfo[]>([]);
@@ -283,12 +279,12 @@ const searchData = async () => {
   loading.value = true;
   try {
     const res = await stockTimeInfoPage(
-      pagination.value.pageNum,
-      pagination.value.pageSize,
-      searchForm.value.sku || undefined,
-      searchForm.value.vendorItemId || undefined,
-      searchForm.value.phase || undefined,
-      searchForm.value.status,
+        pagination.value.pageNum - 1,
+        pagination.value.pageSize,
+        searchForm.value.sku || undefined,
+        searchForm.value.vendorItemId || undefined,
+        searchForm.value.phase || undefined,
+        searchForm.value.status,
     );
 
     if (res && res.data) {
@@ -380,10 +376,10 @@ const submitForm = async () => {
 const exportData = async () => {
   try {
     const blob = await stockTimeInfoExport(
-      searchForm.value.sku || undefined,
-      searchForm.value.vendorItemId || undefined,
-      searchForm.value.phase || undefined,
-      searchForm.value.status,
+        searchForm.value.sku || undefined,
+        searchForm.value.vendorItemId || undefined,
+        searchForm.value.phase || undefined,
+        searchForm.value.status,
     );
 
     const url = window.URL.createObjectURL(blob);

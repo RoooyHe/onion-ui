@@ -15,23 +15,12 @@
               新增
             </el-button>
             <el-button
-                type="warning"
-                @click="openUpdateDialog()"
-                :disabled="selectedRows.length !== 1"
-                style="margin-left: 8px"
-            >
-              编辑
-            </el-button>
-            <el-button
                 type="danger"
                 @click="deleteSelected"
                 :disabled="selectedRows.length === 0"
                 style="margin-left: 8px"
             >
               删除
-            </el-button>
-            <el-button type="info" @click="exportData" style="margin-left: 8px">
-              导出
             </el-button>
             <el-button
                 type="primary"
@@ -662,7 +651,6 @@ import {InfoFilled, Search, SuccessFilled, Timer, UploadFilled, WarningFilled,} 
 import {
   stockSkuTimeCreate,
   stockSkuTimeDelete,
-  stockSkuTimeExport,
   stockSkuTimeExportTemplate,
   stockSkuTimeImport,
   stockSkuTimePage,
@@ -700,6 +688,7 @@ const formData = ref<StockSkuTime>({
   chargePersonTel: undefined,
   transportMode: "",
   viewSort: undefined,
+  createTime: undefined,
 });
 
 const formRules = ref({
@@ -940,6 +929,7 @@ const submitForm = async () => {
           chargePersonTel: formData.value.chargePersonTel?.toString(),
           transportMode: formData.value.transportMode,
           viewSort: formData.value.viewSort,
+          createTime: formData.value.createTime,
         };
 
         const res = await stockSkuTimeCreate(createData);
@@ -969,6 +959,7 @@ const submitForm = async () => {
           chargePersonTel: formData.value.chargePersonTel?.toString(),
           transportMode: formData.value.transportMode,
           viewSort: formData.value.viewSort,
+          createTime: formData.value.createTime,
         };
 
         const res = await stockSkuTimeUpdate(updateData);
@@ -1076,27 +1067,6 @@ const resetForm = () => {
     chargePersonTel: undefined,
     transportMode: "",
   };
-};
-
-const exportData = async () => {
-  try {
-    const blob = await stockSkuTimeExport(searchForm.value);
-
-    // Create download link
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `SKU时间数据_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-
-    ElMessage.success("导出成功");
-  } catch (error) {
-    console.error("导出失败", error);
-    ElMessage.error("导出失败");
-  }
 };
 
 const exportTemplate = async () => {
